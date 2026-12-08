@@ -6,7 +6,11 @@ Este espacio está reservado para el trabajo, soluciones y contribuciones de tod
 
 ## 📂 ¿Qué encuentras aquí?
 
-* [**🏆 Soluciones de Retos (`./soluciones-retos/`)**](./soluciones-retos/): Las entregas de los miembros a los **"Retos Rotos"** semanales, organizadas por usuario de GitHub y por semana (`semana-00`, `semana-01`, etc.).
+* [**🏆 Soluciones de Retos y Portafolios (`./soluciones-retos/`)**](./soluciones-retos/): Las entregas de los miembros a los **"Retos Rotos"** semanales y sus **Portafolios Profesionales K8s (`README.md`)** + **Bitácoras (`bitacora.md`)**, organizadas por usuario de GitHub y por semana (`semana-00`, `semana-01`, etc.).
+* [**📔 Formulario Visual de Bitácora Semanal (1 minuto)**](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml): Registra lo que aprendiste esta semana desde el navegador; el bot creará tu `bitacora.md`, actualizará tu portafolio y te dará tu insignia para compartir en LinkedIn y redes.
+* [**🎖️ Insignias Oficiales y Portafolio Profesional (`../recursos/portafolio-y-badges.md`)**](../recursos/portafolio-y-badges.md): Cómo lucir tu insignia en tu perfil de GitHub y compartir tus avances en LinkedIn, X/Twitter, WhatsApp y Telegram.
+* [**🔄 Cómo Sincronizar tu Fork sin Conflictos (`../recursos/como-sincronizar-tu-fork.md`)**](../recursos/como-sincronizar-tu-fork.md): Guía dedicada para mantener tu repositorio al día cada semana.
+* [**⚡ Guía Shell DX: Toca tu Terminal como un Instrumento (`../recursos/guia-shell-dx-kubernetes.md`)**](../recursos/guia-shell-dx-kubernetes.md): Autocompletado, Starship, `fzf`, `krew` y alias veloces para `kubectl`.
 * [**🧰 Cheatsheets (`./cheatsheets/`)**](./cheatsheets/): Atajos de terminal, alias de `kubectl`, comandos salvavidas y apuntes compartidos por la comunidad.
 
 ---
@@ -36,9 +40,10 @@ flowchart TD
 ### ⚠️ La Regla de Oro Antes de Empezar
 
 > [!IMPORTANT]
-> **¡NUNCA modifiques ni borres los archivos originales dentro de `semana-XX-.../2.reto-roto/`!**  
-> Esos archivos son los ejercicios base para todos tus compañeros.  
-> **Siempre debes copiar los archivos a tu propia carpeta personal** dentro de `aportes-comunidad/soluciones-retos/TU-USUARIO/semana-XX/` y arreglarlos allí.
+> **¡NUNCA modifiques archivos originales ni archivos del ranking!**  
+> - No edites los archivos base dentro de `semana-XX-.../2.reto-roto/` (cópialos siempre a `aportes-comunidad/soluciones-retos/TU-USUARIO/semana-XX/`).  
+> - **Tampoco edites** `ASISTENTES.md`, `README.md` ni `asistentes.json`: el bot de GitHub Actions los actualiza automáticamente al hacer merge, y si los tocas en tu PR el check de validación automática te pedirá revertirlos para evitar conflictos.
+> - Al abrir tu PR, el bot comentará al instante una tabla indicando qué ejercicios pasaron (`✅ OK`) y cuáles requieren ajuste (`❌ FAIL`).
 
 ---
 
@@ -93,13 +98,25 @@ mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-00
 cp -r semana-00-fundamentos-docker/2.reto-roto/0* aportes-comunidad/soluciones-retos/TU-USUARIO/semana-00/
 ```
 
-#### ☸️ Si vas a resolver la Semana 01 (Kubernetes):
+#### ☸️ Si vas a resolver la Semana 01 (Pods):
 ```bash
 # 1. Crea tu carpeta personal para la Semana 01
 mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01
 
 # 2. Copia los archivos YAML rotos dentro de tu carpeta
 cp semana-01-arquitectura/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01/
+```
+
+#### 🔄 Si vas a resolver la Semana 02 (Deployments):
+```bash
+mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-02
+cp semana-02-deployments/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-02/
+```
+
+#### 🌐 Si vas a resolver la Semana 03 (Services y Gateway API):
+```bash
+mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-03
+cp semana-03-services-gateway/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-03/
 ```
 
 *(Para semanas futuras —`semana-02`, `semana-03`, etc.— el proceso es idéntico: creas la carpeta `semana-XX` y copias allí los archivos desde `semana-XX-.../2.reto-roto/`).*

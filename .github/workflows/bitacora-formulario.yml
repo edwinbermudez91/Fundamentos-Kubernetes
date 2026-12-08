@@ -1,0 +1,352 @@
+name: 📔 Bitácora Semanal y Portafolio Automático desde Formulario (Issue Form)
+
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: write-main
+  cancel-in-progress: false
+
+jobs:
+  procesar-bitacora:
+    name: Generar Bitácora, Actualizar Portafolio y Responder con Badges
+    if: contains(github.event.issue.labels.*.name, 'bitacora-semanal')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: 📥 Clonar repositorio
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+
+      - name: 🛠️ Crear bitacora.md, actualizar Portafolio Profesional y sincronizar ASISTENTES.md
+        id: bitacora
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const {
+              INSTRUCTORS,
+              WEEK_METADATA,
+              cleanGithubUser,
+              isValidGithubUsername,
+              sanitizeText,
+              buildShareLinks,
+              syncAllFiles
+            } = require('./scripts/generar-asistentes.js');
+
+            const issue = context.payload.issue;
+            const authorUser = issue.user.login;
+            const body = issue.body || '';
+            const isInstructor = INSTRUCTORS.map(u => u.toLowerCase()).includes(authorUser.toLowerCase());
+
+            function extractField(labelFragment, preserveNewlines = true) {
+              const regex = new RegExp(`###\\s+.*${labelFragment}.*\\r?\\n+([\\s\\S]*?)(?=\\r?\\n###\\s+|$)`, 'i');
+              const match = body.match(regex);
+              if (!match) return '';
+              let val = match[1].trim();
+              if (val.toLowerCase() === '_no response_' || val.toLowerCase() === 'no response') {
+                return '';
+              }
+              // Si GitHub envolvió el bloque con ```bash ... ``` por el atributo render: bash, limpiar cercas exteriores
+              val = val.replace(/^```[a-zA-Z]*\r?\n([\s\S]*?)\r?\n```$/m, '$1').trim();
+              return preserveNewlines ? val : val.replace(/\r?\n/g, ' ').trim();
+            }
+
+            const githubInput = extractField('Usuario de GitHub', false);
+            const requestedUser = cleanGithubUser(githubInput, authorUser);
+            const user = isInstructor ? requestedUser : authorUser;
+            if (!isValidGithubUsername(user)) {
+              core.setFailed(`Usuario de GitHub inválido: ${user}`);
+              return;
+            }
+            const semanaRaw = extractField('semana estás documentando', false) || 'semana-00';
+            const weekMatch = semanaRaw.match(/(semana-\d+)/i);
+            const weekKey = weekMatch ? weekMatch[1].toLowerCase() : 'semana-00';
+            const weekMeta = WEEK_METADATA[weekKey] || { title: semanaRaw };
+
+            const aprendizaje = sanitizeText(extractField('aprendiste esta semana')) || '- Conceptos fundamentales de contenedores y Kubernetes.';
+            const desafio = sanitizeText(extractField('retador o qué error')) || '- Diagnóstico y resolución de manifiestos en el laboratorio.';
+            const comandos = extractField('Comandos o herramientas');
+            const aplicacion = sanitizeText(extractField('aplicarías esto'));
+            const dudas = sanitizeText(extractField('Te quedó alguna duda'));
+
+            const solBaseDir = path.join('aportes-comunidad', 'soluciones-retos');
+            if (!fs.existsSync(solBaseDir)) {
+              fs.mkdirSync(solBaseDir, { recursive: true });
+            }
+
+            const existingDirs = fs.readdirSync(solBaseDir, { withFileTypes: true });
+            const foundUserDir = existingDirs.find(d => d.isDirectory() && d.name.toLowerCase() === user.toLowerCase());
+            const userFolderName = foundUserDir ? foundUserDir.name : user;
+            const userDirPath = path.join(solBaseDir, userFolderName);
+            const weekDirPath = path.join(userDirPath, weekKey);
+            fs.mkdirSync(weekDirPath, { recursive: true });
+
+            const today = new Date().toISOString().split('T')[0];
+
+            async function localizeAttachments(text) {
+              if (!text) return text;
+              const matches = [...new Set([...text.matchAll(/https:\/\/github\.com\/user-attachments\/assets\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi)].map(m => m[1].toLowerCase()))].slice(0, 15);
+              if (!matches.length) return text;
+              const assetsDir = path.join(weekDirPath, 'assets');
+              fs.mkdirSync(assetsDir, { recursive: true });
+              const ALLOWED_MIME = {
+                'image/png': 'png',
+                'image/jpeg': 'jpg',
+                'image/gif': 'gif',
+                'image/webp': 'webp',
+              };
+              const MAX_BYTES = 2 * 1024 * 1024;
+              let out = text;
+              for (const uid of matches) {
+                const url = `https://github.com/user-attachments/assets/${uid}`;
+                try {
+                  const resp = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(10000) });
+                  if (!resp.ok) continue;
+                  const ctype = (resp.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+                  const ext = ALLOWED_MIME[ctype];
+                  if (!ext) {
+                    core.warning(`Adjunto omitido por Content-Type no permitido (${ctype}): ${url}`);
+                    continue;
+                  }
+                  const buf = Buffer.from(await resp.arrayBuffer());
+                  if (buf.length === 0 || buf.length > MAX_BYTES) {
+                    core.warning(`Adjunto omitido por tamaño (${buf.length} bytes > ${MAX_BYTES}): ${url}`);
+                    continue;
+                  }
+                  const dest = path.join(assetsDir, `${uid}.${ext}`);
+                  if (!fs.existsSync(dest)) {
+                    fs.writeFileSync(dest, buf);
+                  }
+                  out = out.replaceAll(url, `./assets/${uid}.${ext}`);
+                } catch (e) {
+                  core.warning(`No se pudo descargar adjunto ${url}: ${e.message}`);
+                }
+              }
+              return out;
+            }
+
+            const aprendizajeLoc = await localizeAttachments(aprendizaje);
+            const desafioLoc = await localizeAttachments(desafio);
+            const rawComandosLoc = await localizeAttachments(comandos);
+            const comandosWithLocalImgs = rawComandosLoc.replace(
+              /<img\b[^>]*\bsrc=["'](\.\/assets\/[0-9a-f-]+\.(?:png|jpg|gif|webp))["'][^>]*>/gi,
+              '![captura]($1)'
+            );
+            const comandosSafe = sanitizeText(comandosWithLocalImgs)
+              .replace(/&#96;/g, '`')
+              .replace(/javascript:/gi, 'blocked:');
+            const aplicacionLoc = await localizeAttachments(aplicacion);
+            const dudasLoc = await localizeAttachments(dudas);
+
+            const hasRichMarkdown = /!\[[^\]]*\]\(|```|^\s*#{1,6}\s|^\s*-\s+\*\*/m.test(comandosSafe);
+            const comandosBlock = comandosSafe
+              ? (hasRichMarkdown ? comandosSafe : `\`\`\`bash\n${comandosSafe}\n\`\`\``)
+              : `\`\`\`bash\nkubectl get pods -o wide\nkubectl describe pod <nombre-pod>\n\`\`\``;
+            const aplicacionBlock = aplicacionLoc || 'Seguir practicando en los laboratorios del workshop y aplicando buenas prácticas Cloud Native.';
+
+            const dudasSection = dudasLoc
+              ? [
+                  '',
+                  '---',
+                  '',
+                  '## 5️⃣ ❓ Dudas abiertas para revisar en clase',
+                  '',
+                  dudasLoc
+                ]
+              : [];
+
+            const bitacoraMarkdown = [
+              `# 📔 Bitácora de Aprendizaje — ${weekMeta.title}`,
+              '',
+              `> ⛵ **Tripulante:** [\`@${userFolderName}\`](https://github.com/${userFolderName})  `,
+              `> 🗓️ **Fecha de registro:** \`${today}\`  `,
+              `> 🎓 **Portafolio Principal:** [⬅️ Volver a mi Portafolio Profesional K8s](../README.md)`,
+              '',
+              '---',
+              '',
+              '## 1️⃣ 💡 ¿Qué aprendí esta semana?',
+              '',
+              aprendizajeLoc,
+              '',
+              '---',
+              '',
+              '## 2️⃣ 🧩 ¿Qué fue lo más retador y cómo lo resolví?',
+              '',
+              desafioLoc,
+              '',
+              '---',
+              '',
+              '## 3️⃣ 💻 Comandos y herramientas que practiqué',
+              '',
+              comandosBlock,
+              '',
+              '---',
+              '',
+              '## 4️⃣ 🚀 Aplicación real y próximos pasos',
+              '',
+              aplicacionBlock,
+              ...dudasSection,
+              '',
+              '---',
+              '',
+              '<div align="center">',
+              `  <sub>🏔️☕ Bitácora registrada en <b><a href="https://github.com/${context.repo.owner}/${context.repo.repo}">De Cero a Capitán en Kubernetes — Cloud Native Medellín (CNCF)</a></b></sub>`,
+              '</div>',
+              ''
+            ].join('\n');
+
+            const bitacoraFilePath = path.join(weekDirPath, 'bitacora.md');
+            fs.writeFileSync(bitacoraFilePath, bitacoraMarkdown, 'utf8');
+
+            let data = JSON.parse(fs.readFileSync('asistentes.json', 'utf8'));
+            const existingIndex = data.findIndex(item => item.github.toLowerCase() === user.toLowerCase());
+            if (existingIndex < 0) {
+              data.push({
+                github: userFolderName,
+                nombre: issue.user.name || userFolderName,
+                rol: 'Tripulante de la Comunidad',
+                linkedin: '',
+                redes: [],
+                rango: '⛵ Marinero',
+                motivacion: `Construyendo mi Portafolio Cloud Native en KubeCafé (${weekKey}).`
+              });
+            }
+
+            const { students } = syncAllFiles(data);
+            const currentStudent = students.find(s => s.github.toLowerCase() === user.toLowerCase());
+            const xp = currentStudent ? currentStudent.puntos : 10;
+            const rango = currentStudent ? currentStudent.rango : '⛵ Marinero';
+            const nombre = currentStudent ? currentStudent.nombre : userFolderName;
+
+            core.setOutput('user', userFolderName);
+            core.setOutput('nombre', nombre);
+            core.setOutput('week_key', weekKey);
+            core.setOutput('week_title', weekMeta.title);
+            core.setOutput('xp', xp.toString());
+            core.setOutput('rango', rango);
+            core.setOutput('aprendizaje', aprendizaje);
+            core.setOutput('has_dudas', dudas ? 'true' : 'false');
+
+      - name: 💾 Guardar bitácora y portafolio en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add aportes-comunidad/soluciones-retos/ asistentes.json ASISTENTES.md README.md
+          if ! git diff --staged --quiet; then
+            git commit -m "docs(portafolio): registrar bitácora ${WEEK_KEY} y actualizar portafolio de @${GH_USER} [skip ci]"
+            git pull --rebase origin "${DEFAULT_BRANCH}"
+            git push origin "HEAD:${DEFAULT_BRANCH}"
+          fi
+        env:
+          GH_USER: ${{ steps.bitacora.outputs.user }}
+          WEEK_KEY: ${{ steps.bitacora.outputs.week_key }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+
+      - name: 🎉 Publicar Portafolio e Insignias para Redes Sociales y cerrar Issue
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          GH_USER: ${{ steps.bitacora.outputs.user }}
+          NOMBRE: ${{ steps.bitacora.outputs.nombre }}
+          WEEK_KEY: ${{ steps.bitacora.outputs.week_key }}
+          WEEK_TITLE: ${{ steps.bitacora.outputs.week_title }}
+          XP: ${{ steps.bitacora.outputs.xp }}
+          RANGO: ${{ steps.bitacora.outputs.rango }}
+          APRENDIZAJE: ${{ steps.bitacora.outputs.aprendizaje }}
+          HAS_DUDAS: ${{ steps.bitacora.outputs.has_dudas }}
+        with:
+          script: |
+            const { buildShareLinks } = require('./scripts/generar-asistentes.js');
+            const user = process.env.GH_USER || '';
+            const nombre = process.env.NOMBRE || user;
+            const weekKey = process.env.WEEK_KEY || 'semana-00';
+            const weekTitle = process.env.WEEK_TITLE || weekKey;
+            const xp = parseInt(process.env.XP || '10', 10);
+            const rango = process.env.RANGO || '⛵ Marinero';
+            const aprendizaje = (process.env.APRENDIZAJE || '').trim();
+
+            const share = buildShareLinks(user, nombre, rango, xp, true, user);
+            const bitacoraUrl = `https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/aportes-comunidad/soluciones-retos/${user}/${weekKey}/bitacora.md`;
+            const cardGeneratorUrl = `https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/tarjeta-portafolio.html?user=${encodeURIComponent(user)}&nombre=${encodeURIComponent(nombre)}&rango=${encodeURIComponent(rango)}&xp=${encodeURIComponent(String(xp))}&portfolio=${encodeURIComponent(share.portfolioUrl)}`;
+
+            const blank = '\u2800';
+            const customLinkedinPost = [
+              `☸️ ¡Avanzando en el workshop "De Cero a Capitán en Kubernetes" (${weekTitle})! 🏔️☕`,
+              blank,
+              '💡 Lo que aprendí y practiqué esta semana:',
+              aprendizaje || '- Dominando contenedores, Kubernetes y buenas prácticas Cloud Native.',
+              blank,
+              `🎖️ Rango actual: ${rango} (${xp} XP — +10 XP Bonus por Bitácora)`,
+              blank,
+              '📂 Mi Portafolio de Laboratorios y Bitácora verificada:',
+              share.portfolioUrl,
+              blank,
+              'Agradecimientos a Cloud Native Colombia (Armenia, Bogota, Cali, Medellin) por este espacio de formación abierta:',
+              blank,
+              '🏢 LinkedIn: https://www.linkedin.com/company/cloud-native-colombia/',
+              '📸 Instagram: https://www.instagram.com/colombiacloudnative/',
+              '▶️ YouTube: https://www.youtube.com/@CloudNativeColombia',
+              '🔗 Capítulo oficial CNCF: https://ocgroups.dev/cncf/group/2majk4r',
+              blank,
+              '#Kubernetes #Docker #CloudNative #DevOps #KubeCafe #CNCFMedellin #OpenSource'
+            ].join('\n');
+
+            const comment = [
+              `### 📔 ¡Excelente trabajo, **${nombre}** (@${user})! Sumaste **+10 XP Bonus** y tu Portafolio KubeCafé ya está actualizado 🏔️☕`,
+              '',
+              `Tu reflexión de **${weekTitle}** ha sido guardada automáticamente:`,
+              '',
+              `- 🎓 **[Abrir mi Portafolio Profesional K8s (\`${user}/README.md\`)](${share.portfolioUrl})**`,
+              `- 📔 **[Ver mi Bitácora de ${weekKey}](${bitacoraUrl})**`,
+              `- 🎖️ **Rango actual:** **${rango}** (**${xp} XP** — incluye **+10 XP Bonus** por bitácora)`,
+              '',
+              '---',
+              '',
+              '### 📣 ¡Comparte tu aprendizaje personalizado en LinkedIn y Redes con 1 clic!',
+              '',
+              `[![Descargar Tarjeta PNG](https://img.shields.io/badge/☸️_1._Descargar_Tarjeta_PNG-(1200x630)-2ea44f?style=for-the-badge&logo=kubernetes&logoColor=white)](${cardGeneratorUrl}) ${share.badgesBar}`,
+              '',
+              '#### 📋 Post personalizado para LinkedIn (con tus aprendizajes de esta semana):',
+              '```text',
+              customLinkedinPost,
+              '```',
+              '',
+              '#### 🐙 Insignia para el `README.md` de tu perfil personal de GitHub:',
+              '```markdown',
+              share.githubProfileSnippet,
+              '```',
+              '',
+              '> 💡 *Cerramos este ticket automáticamente porque tu bitácora y tu portafolio ya quedaron publicados en el repositorio. Puedes volver a usar este formulario cada semana para documentar nuevos aprendizajes.*'
+            ].join('\n');
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.issue.number,
+              body: comment
+            });
+
+            if (process.env.HAS_DUDAS === 'true') {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.payload.issue.number,
+                labels: ['duda-bitacora']
+              });
+            }
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.issue.number,
+              state: 'closed',
+              state_reason: 'completed'
+            });
+

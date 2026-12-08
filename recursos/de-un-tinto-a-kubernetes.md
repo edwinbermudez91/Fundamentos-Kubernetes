@@ -6,7 +6,8 @@ Una guía intuitiva, visual e interactiva para comprender toda la arquitectura d
 
 > [!TIP]
 > **¿Cómo usar esta guía?**  
-> Este documento es el **hilo conductor de todo el workshop (Semanas 00 a 06)**. Úsalo para traducir cualquier concepto técnico de Kubernetes a una situación real que puedes imaginar en segundos, y pon a prueba tu intuición con los **Retos Interactivos de Gerencia** al final.
+> Este documento es el **hilo conductor de todo el workshop (Semanas 00 a 06)**. Úsalo para traducir cualquier concepto técnico de Kubernetes a una situación real que puedes imaginar en segundos, y pon a prueba tu intuición con los **Retos Interactivos de Gerencia** al final.  
+> 🎮 **¡Nuevo!** Explora también el [**Simulador Visual Interactivo de Kubernetes (Edición KubeCafé)**](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) ([`simulador-interactivo-kubernetes.html`](./simulador-interactivo-kubernetes.html)) para ver en movimiento cómo viaja cada orden desde `kubectl` hasta el `Pod`, el tráfico de un cliente, la auto-curación y el diagnóstico de los Retos Rotos.
 
 ---
 
@@ -17,12 +18,12 @@ En esta guía usamos algunos términos propios de las cafeterías y restaurantes
 | Término en la historia | ¿Qué significa en la vida diaria? | ¿A qué representa en Kubernetes / Docker? |
 | :--- | :--- | :--- |
 | **👨‍🍳 Barista** | Es la **persona que prepara el café** detrás de la barra y maneja la máquina cafetera. | Representa al **`kubelet`**: el agente encargado dentro de cada servidor de encender y cuidar tus contenedores. |
-| **🪵 Barismo / Mesa de barismo** | El *barismo* es el oficio de preparar buen café. Una **mesa de barismo** es el **mesón o estación de trabajo** donde están conectados los molinos y el agua para preparar las bebidas. | Representa a un **`Worker Node` (Nodo trabajador)**: el servidor físico o virtual que aporta **CPU** (molinos) y **RAM** (agua). |
+| **🪵 Barismo / Mesa de barismo** | El *barismo* es el oficio de preparar buen café. Una **mesa de barismo** es el **mesón o estación de trabajo** donde están conectadas las cafeteras y el agua para preparar las bebidas. | Representa a un **`Worker Node` (Nodo trabajador)**: el servidor físico o virtual que aporta **CPU** (cafeteras / máquinas de café) y **RAM** (agua). |
 | **📜 Tostador / Tostar y moler** | El café recién cosechado es un grano verde y duro. El **tostador** es quien lo cocina con calor (*tostar*) y lo tritura (*moler*) para que quede listo para colar. | Representa el proceso de **construir tu aplicación (`docker build`)** siguiendo las instrucciones del **`Dockerfile`**. |
-| **🧾 Comanda** | En los restaurantes, es el **papelito u orden escrita** donde se anota exactamente qué pidió el cliente para pasarlo a la cocina. | Representa tu **archivo manifiesto `.yaml`** donde escribes qué quieres desplegar en el clúster. |
+| **🧾 Orden de pedido** | En una cafetería, es el **papelito u orden escrita** donde se anota exactamente qué pidió el cliente para pasarlo a la barra. | Representa tu **archivo manifiesto `.yaml`** donde escribes qué quieres desplegar en el clúster. |
 | **📦 Inmutable (Sellado al vacío)** | Significa que una vez cerrada la bolsa en la fábrica, **nadie puede abrirla para meterle ni quitarle nada**; si quieres otra mezcla, fabricas una bolsa nueva con otra etiqueta. | Así funcionan las **Imágenes de Docker**: nunca se editan por dentro; siempre se construye una versión nueva (`v1`, `v2`). |
 | **🥛 Acompañante (*Sidecar*)** | En muchas cafeterías te sirven la taza de café acompañada de un **vasito de agua** en la misma bandeja. | Es un **contenedor secundario (*Sidecar*)** que vive dentro del mismo **`Pod`** (bandeja) para apoyar al contenedor principal (ej. enviar logs o cifrar tráfico). |
-| **🚪 Anfitriona (*Hostess*)** | Es la persona en la **puerta de entrada del restaurante** que te da la bienvenida y te indica hacia qué salón o barra caminar según lo que vayas a pedir. | Representa al **`Ingress`**: la puerta de entrada de internet que dirige las peticiones web (`/pagos`, `/catalogo`) al servicio correcto. |
+| **🚪 Puerta y Recepción (*Gateway & HTTPRoute*)** | La **puerta principal** recibe al cliente de la calle y la **recepción** te indica hacia qué salón o barra caminar según lo que vayas a pedir. | Representa a **Gateway API (`Gateway` + `HTTPRoute`)**: la evolución oficial del antiguo `Ingress`, que separa la puerta de entrada con TLS (`Gateway`) de las reglas web (`/pagos`, `/catalogo`) en `HTTPRoute`. |
 
 ---
 
@@ -36,29 +37,29 @@ En esta guía usamos algunos términos propios de las cafeterías y restaurantes
 | **S00** | **Registry (Harbor / Hub)** | 🏪 Bodega Mayorista | Catálogo central donde se almacenan, versionan y escanean las bolsas selladas. |
 | **S00** | **Contenedor** | ☕ Taza de café servida | La bebida caliente, lista y ejecutándose en memoria/CPU. |
 | **S01** | **Pod** | 🍽️ Bandeja de servicio | Unidad mínima que se lleva a la mesa: **taza de café principal** + **vaso de agua** (*Sidecar*). |
-| **S01** | **Worker Node** | 🪵 Mesa de barismo | Estación física de trabajo equipada con agua (**RAM**) y molinos (**CPU**). |
+| **S01** | **Worker Node** | 🪵 Mesa de barismo | Estación física de trabajo equipada con agua (**RAM**) y cafeteras (**CPU**). |
 | **S01** | **Kubelet** | 👨‍🍳 Barista de la mesa | Recibe órdenes de la gerencia, prepara la bandeja y vigila que las tazas no se enfríen. |
 | **S01** | **Control Plane** | 🏢 Oficina de Gerencia | Coordina toda la cafetería sin preparar café directamente. |
 | **S01** | **kube-apiserver** | 🛎️ Caja / Mostrador | Ventanilla única: todos los pedidos (`kubectl`) y reportes entran y salen por aquí. |
-| **S01** | **etcd** | 📖 Libro contable | Registro absoluto, oficial e inmutable de todas las comandas, recetas y estado de las mesas. |
-| **S01** | **kube-scheduler** | 📋 Despachador de mesas | Revisa qué mesa de barismo tiene molino (CPU) y agua (RAM) libre para asignar la bandeja. |
+| **S01** | **etcd** | 📖 Libro contable | Registro absoluto, oficial e inmutable de todas las órdenes, recetas y estado de las mesas. |
+| **S01** | **kube-scheduler** | 📋 Despachador de mesas | Revisa qué mesa de barismo tiene cafetera (CPU) y agua (RAM) libre para asignar la bandeja. |
 | **S01** | **Controller Manager** | 🧐 Supervisor de salón | Vigila que todo coincida con el libro contable; si una taza se derrama, ordena otra al instante. |
 | **S02** | **Deployment y ReplicaSet** | 📝 Orden de Producción | *"Mantengan siempre 3 bandejas listas en barra"* y actualicen la receta sin cerrar el local (*Rolling Update*). |
 | **S02** | **HPA (Autoscaler)** | 📈 Refuerzo de Hora Pico | Si la fila de clientes sube a las 7:00 a. m., multiplica las bandejas automáticamente de 3 a 10. |
 | **S03** | **Service (`ClusterIP`)** | 🤵 Mesero de barra fija | Atiende a los clientes con un menú fijo y lleva el pedido a cualquier bandeja disponible y sana. |
-| **S03** | **Ingress** | 🚪 Puerta y Anfitriona | Recibe a los clientes de la calle (`https://kubecafe.com`) y los guía según lo que pidan (`/frio`, `/postres`). |
+| **S03** | **Gateway API (`Gateway` + `HTTPRoute`)** | 🚪 Puerta y Recepción | Sucesor oficial del `Ingress`: recibe a los clientes de la calle (`https://kubecafe.com`) y los guía según lo que pidan (`/frio`, `/postres`). |
 | **S04** | **ConfigMap** | 🧂 Azúcar, canela y especias | Ajusta el sabor o las opciones del día sin tener que abrir ni volver a tostar la bolsa sellada. |
 | **S04** | **Secret** | 🔐 Caja fuerte con llaves | Recetas secretas de la casa, claves del Wi-Fi y credenciales guardadas bajo llave. |
 | **S04** | **Persistent Volume (PV/PVC)** | 🏬 Bodega externa | Sacos de café y registros permanentes que **no se pierden** aunque se caiga una taza o se cambie la mesa. |
 | **S05** | **Probes (`Liveness/Readiness`)** | 🌡️ Termómetro de calidad | Comprueba si el café sigue caliente (`liveness`) y si la bandeja ya está completa para entregarse (`readiness`). |
-| **S05** | **Resources y RBAC** | ⚖️ Dosificador y 🪪 Carnets | Cuánta agua/molino puede usar cada taza (`requests/limits`) y quién tiene permiso de entrar a Gerencia (`RBAC`). |
+| **S05** | **Resources y RBAC** | ⚖️ Dosificador y 🪪 Carnets | Cuánta agua/cafetera puede usar cada taza (`requests/limits`) y quién tiene permiso de entrar a Gerencia (`RBAC`). |
 | **S06** | **Helm Chart** | 🍱 Kit de Franquicia | Plano maestro parametrizado para inaugurar una sucursal completa de KubeCafé en un solo comando. |
 
 ---
 
 ## 🏗️ 2. Diagrama de Arquitectura Completa (KubeCafé en Acción)
 
-Observa cómo fluye todo dentro de **KubeCafé**: por un lado la **Oficina de Gerencia (`Control Plane`)** organiza las mesas; por otro, los **Clientes (`Tráfico HTTP`)** entran por la puerta principal (`Ingress`) y son atendidos por los meseros (`Service`) que toman las bandejas (`Pods`) preparadas por los baristas (`kubelet`):
+Observa cómo fluye todo dentro de **KubeCafé**: por un lado la **Oficina de Gerencia (`Control Plane`)** organiza las mesas; por otro, los **Clientes (`Tráfico HTTP`)** entran por la puerta principal (**Gateway API**: `Gateway` + `HTTPRoute`) y son atendidos por los meseros (`Service`) que toman las bandejas (`Pods`) preparadas por los baristas (`kubelet`):
 
 ```mermaid
 flowchart TD
@@ -67,7 +68,7 @@ flowchart TD
     end
 
     subgraph Entrada["🚪 Entrada y Salón del KubeCafé (Semana 03)"]
-        Ingress["🚪 Ingress: Anfitriona / Puerta\n(Rutas: /espresso, /postres)"]
+        Gateway["🚪 Gateway + HTTPRoute: Puerta y Recepción\n(Rutas: /expreso, /postres)"]
         Service["🤵 Service: Mesero con Menú Fijo\n(IP y DNS estables)"]
     end
 
@@ -104,8 +105,8 @@ flowchart TD
         PV["🏬 PersistentVolume (Bodega Externa)"]
     end
 
-    Req --> Ingress
-    Ingress --> Service
+    Req --> Gateway
+    Gateway --> Service
     Service --> PodA
     Service --> PodB
     APIServer -.->|"Órdenes y estado"| Kubelet1
@@ -158,10 +159,10 @@ En **KubeCafé** está prohibido dejar tazas sueltas por ahí. Toda bebida se si
 * **🍽️ ¿Por qué una Bandeja (`Pod`) y no la taza sola?**  
   Porque un buen café de especialidad se sirve acompañado de un **🥛 vasito de agua con gas o una galleta (`Contenedor Sidecar`)**. Ambos van sobre la **misma bandeja (`misma IP / localhost`)**, comparten la misma servilleta (`volumen emptyDir`) y se entregan o retiran juntos.
 * **🪵 Las Mesas de Barismo (`Worker Nodes`):**  
-  Son las estaciones físicas donde trabajan los **👨‍🍳 Baristas (`kubelet`)**. Cada mesa tiene un límite de agua (**RAM**) y de molinos (**CPU**).
+  Son las estaciones físicas donde trabajan los **👨‍🍳 Baristas (`kubelet`)**. Cada mesa tiene un límite de agua (**RAM**) y de cafeteras (**CPU**).
 * **🏢 La Oficina de Gerencia (`Control Plane`):**  
   Cuando tú (`kubectl`) pides una bandeja:
-  1. Entregas la comanda en la **🛎️ Caja Registradora (`kube-apiserver`)** (en **modo imperativo** dando la orden verbalmente con `k run`, o en **modo declarativo** entregando el formulario oficial impreso con `k apply -f`).
+  1. Entregas la orden en la **🛎️ Caja Registradora (`kube-apiserver`)** (en **modo imperativo** dando la orden verbalmente con `k run`, o en **modo declarativo** entregando el formulario oficial impreso con `k apply -f`).
   2. La Caja la anota en el **📖 Libro Contable (`etcd`)**.
   3. El **📋 Despachador (`kube-scheduler`)** revisa qué mesa tiene espacio y asigna la tarea.
   4. El **👨‍🍳 Barista (`kubelet`)** de esa mesa abre la **📦 Bolsa de café (`Imagen`)** y sirve la **🍽️ Bandeja (`Pod`)**.
@@ -173,19 +174,21 @@ En **KubeCafé** está prohibido dejar tazas sueltas por ahí. Toda bebida se si
 
 Si creas una bandeja suelta (`Pod`) y alguien la tropieza, nadie prepara otra. Por eso en la Semana 02 contratamos al **🧐 Supervisor de Salón (`Controller Manager`)** mediante un **`Deployment`**:
 
-* **📝 `Deployment` y `ReplicaSet`:** Dejas una orden permanente: *"Quiero que SIEMPRE haya 3 bandejas de Espresso listas"*.
+* **📝 `Deployment` y `ReplicaSet`:** Dejas una orden permanente: *"Quiero que SIEMPRE haya 3 bandejas de Expreso listas"*.
 * **⚡ Auto-Curación (*Self-Healing*):** Si una taza se derrama (`CrashLoopBackOff`) o una mesa entera se queda sin luz (`Node NotReady`), el Supervisor cuenta solo 2 bandejas y ordena preparar la 3.ª de inmediato en una mesa sana.
 * **🔄 Cambio de Receta sin Cerrar (*Rolling Update*):** ¿Pasamos de *Café Origen Huila v1* a *Café Origen Antioquia v2*? El Supervisor va reemplazando bandeja por bandeja sin que ningún cliente se quede sin servicio. Y si el café v2 salió amargo, haces **`kubectl rollout undo`** (*Rollback*) y vuelves a la v1 en segundos.
+
+👉 **Módulo práctico disponible:** Revisa la [**Semana 02: Despliegues sin Caídas y Autorreparación**](../semana-02-deployments/) con ejemplos listos y 4 retos de diagnóstico (+40 XP).
 </details>
 
 <details>
-<summary><b>🌐 Semana 03 — Los Meseros y la Anfitriona (Services e Ingress)</b></summary>
+<summary><b>🌐 Semana 03 — Los Meseros y la Recepción (Services y Gateway API)</b></summary>
 <br>
 
 Las bandejas (`Pods`) son efímeras: cada vez que se sirve una nueva bandeja, tiene un número de ticket distinto (una IP distinta). ¡No puedes mandar a los clientes a meterse a la cocina a buscar qué bandeja está libre!
 
 * **🤵 El Mesero de Barra Fija (`Service`):** Tiene una ubicación fija y conocida por todos. Recibe el pedido y lo toma de cualquiera de las bandejas listas (`Endpoints`) que tengan la etiqueta (`label`) correcta.
-* **🚪 La Puerta y Anfitriona (`Ingress`):** Es la única entrada desde la calle (` puerto 80/443`). Si el cliente pide `kubecafe.com/calientes`, la Anfitriona llama al Mesero de Bebidas Calientes; si pide `kubecafe.com/postres`, lo dirige al Mesero de Repostería.
+* **🚪 La Puerta (`Gateway`) y la Recepción (`HTTPRoute`):** Evolución oficial del antiguo `Ingress` en Kubernetes. El **`Gateway`** gestiona la entrada desde la calle (puertos `80`/`443` y certificados TLS), mientras que **`HTTPRoute`** decide el enrutamiento: si el cliente pide `kubecafe.com/calientes`, lo envía al Mesero de Bebidas Calientes; si pide `kubecafe.com/postres`, lo dirige al Mesero de Repostería.
 </details>
 
 <details>
@@ -208,9 +211,9 @@ Una cafetería profesional necesita estándares de calidad, control de costos y 
 * **🌡️ Termómetros de Calidad (`Probes`):**
   * **`readinessProbe` (¿Ya está lista la bandeja?):** El mesero (`Service`) **no** se lleva la bandeja a la mesa del cliente hasta que el café haya terminado de filtrarse al 100%.
   * **`livenessProbe` (¿Sigue caliente el café?):** Si el café se enfrió o la máquina se trabó, el barista retira la taza y sirve una fresca automáticamente.
-  * **`startupProbe` (Tiempo de precalentamiento):** Espera con paciencia mientras la máquina de espresso calienta el agua al inicio de la mañana.
+  * **`startupProbe` (Tiempo de precalentamiento):** Espera con paciencia mientras la máquina de expreso calienta el agua al inicio de la mañana.
 * **⚖️ Dosificadores (`requests` y `limits`):** Garantizan que cada bandeja tenga su mínima agua asegurada (`requests`) y que ninguna taza desbordada gaste toda el agua de la mesa (`limits` / `OOMKilled`).
-* **🪪 Carnets de Personal (`RBAC`):** El barista puede ver comandas de su mesa, pero solo el Gerente tiene llave para modificar el Libro Contable o borrar sucursales.
+* **🪪 Carnets de Personal (`RBAC`):** El barista puede ver órdenes de su mesa, pero solo el Gerente tiene llave para modificar el Libro Contable o borrar sucursales.
 </details>
 
 <details>
@@ -254,7 +257,7 @@ sequenceDiagram
 
 1. **💥 El Accidente:** Una taza de café se cae al piso (`CrashLoopBackOff` o falla del contenedor).
 2. **🧐 La Detección:** El **Supervisor de Salón (`Controller Manager`)** nota que el menú pide 3 tazas pero solo hay 2 tazas sanas en las mesas.
-3. **📋 La Asignación:** El **Despachador (`kube-scheduler`)** revisa las mesas y asigna la preparación a la mesa que tenga molino y agua disponible.
+3. **📋 La Asignación:** El **Despachador (`kube-scheduler`)** revisa las mesas y asigna la preparación a la mesa que tenga cafetera y agua disponible.
 4. **👨‍🍳 La Ejecución:** El **Barista (`kubelet`)** toma la bolsa de café (`Image`), sirve una nueva taza en una bandeja (`Pod`), y notifica a la caja (`kube-apiserver`).
 5. **🤵 El Cliente:** Nunca se enteró de la caída porque el **Mesero (`Service`)** solo entrega tazas que pasaron la prueba de calidad (`readinessProbe`).
 
@@ -284,11 +287,11 @@ kubectl describe pod <nombre-del-pod>
 </details>
 
 <details>
-<summary><b>🧩 Reto 3: "Acabas de pedir una bandeja gigante que requiere 64 molinos de café (64 CPUs), pero tus mesas solo tienen 4 molinos cada una. ¿Qué pasa con tu pedido?"</b></summary>
+<summary><b>🧩 Reto 3: "Acabas de pedir una bandeja gigante que requiere 64 cafeteras (64 CPUs), pero tus mesas solo tienen 4 cafeteras cada una. ¿Qué pasa con tu pedido?"</b></summary>
 <br>
 
 ✅ **Respuesta:** El Pod se queda en estado **`Pending` (Pendiente)** indefinidamente.  
-El **📋 Despachador (`kube-scheduler`)** busca en todas las mesas (`Worker Nodes`), ve que ninguna tiene `64 CPUs` libres (`Insufficient cpu`) y deja la comanda en sala de espera hasta que ajustes los `resources.requests` o agregues una mesa más grande.
+El **📋 Despachador (`kube-scheduler`)** busca en todas las mesas (`Worker Nodes`), ve que ninguna tiene `64 CPUs` libres (`Insufficient cpu`) y deja la orden en sala de espera hasta que ajustes los `resources.requests` o agregues una mesa más grande.
 </details>
 
 <details>

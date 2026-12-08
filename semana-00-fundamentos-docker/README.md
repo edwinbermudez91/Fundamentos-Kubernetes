@@ -4,7 +4,10 @@
 
 En este módulo aprenderás qué es realmente un contenedor, cómo escribir un `Dockerfile`, cómo construir y correr imágenes con Docker, y el truco fundamental para conectar tus imágenes locales directamente con tu clúster de **Kind**.
 
-> 📊 **Presentación de la Semana 00 (PDF):** [**Descargar `0.Fundamentos-Docker.pdf`**](../recursos/diapositivas/0.Fundamentos-Docker.pdf)
+> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
+> 📊 **Presentación de la Semana 00 (PDF):** [**Descargar `0.Fundamentos-Docker.pdf`**](../recursos/diapositivas/0.Fundamentos-Docker.pdf)  
+> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
+> 📚 **Documentación Oficial de Docker:** [**Docker Docs**](https://docs.docker.com/) • [**Referencia de Dockerfile**](https://docs.docker.com/reference/dockerfile/) • [**Referencia de CLI de Docker**](https://docs.docker.com/reference/cli/docker/) • [**Guía de Volúmenes**](https://docs.docker.com/engine/storage/volumes/) • [**Guía de Redes**](https://docs.docker.com/engine/network/) • [**Mejores Prácticas de Dockerfile**](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
 
 ---
 
@@ -58,7 +61,7 @@ Para entender Docker y cómo se conecta con Kubernetes, imagina que estamos mont
 > 💡 **¿Qué significan estos términos de cafetería?**
 > * **📜 Tostador:** Es quien toma el grano de café crudo, lo cocina con calor (*tostar*) y lo tritura (*moler*) para que quede listo (`docker build`).
 > * **📦 Inmutable (Sellado al vacío):** Significa que una vez cerrada la bolsa en fábrica, **no se modifica por dentro**; si cambias la receta, empacas una bolsa nueva con otra etiqueta (`v2`).
-> * **👨‍🍳 Barista y 🪵 Mesa de barismo:** El *barista* es la persona experta que prepara el café detrás de la barra (`kubelet`), y la *mesa de barismo* es su estación o mesón de trabajo equipado con molinos (**CPU**) y agua (**RAM**), es decir, el servidor (`Worker Node`).
+> * **👨‍🍳 Barista y 🪵 Mesa de barismo:** El *barista* es la persona experta que prepara el café detrás de la barra (`kubelet`), y la *mesa de barismo* es su estación o mesón de trabajo equipado con **cafeteras / máquinas de café** (**CPU**) y agua (**RAM**), es decir, el servidor (`Worker Node`).
 
 👉 *¿Quieres ver cómo se conecta toda la cafetería hasta la Semana 06? Explora la guía interactiva: [**☕ Kubernetes explicado con la Analogía del Café (KubeCafé)**](../recursos/de-un-tinto-a-kubernetes.md).*
 
@@ -200,3 +203,11 @@ En la carpeta [`2.reto-roto/`](./2.reto-roto/README.md) encontrarás 5 desafíos
 | **El archivo no existe dentro del contenedor** | Olvidaste la instrucción `COPY` en el `Dockerfile` o el archivo fue excluido por `.dockerignore`. | Revisa tu `Dockerfile` y valida que la ruta de origen y destino existan. |
 
 
+
+---
+
+<div align="center">
+
+🏠 [Inicio del Workshop](../README.md) • ➡️ [**Siguiente: Semana 01 — Arquitectura & Pods**](../semana-01-arquitectura/README.md)
+
+</div>

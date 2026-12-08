@@ -7,6 +7,20 @@ En esta carpeta aprenderás las dos formas de trabajar con Kubernetes (**Modo Im
 
 ---
 
+## 📦 Paso 0: Prepara tu Entorno (Clonar y Ruta de Trabajo)
+
+Todos los comandos de esta semana se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**:
+
+```bash
+# 1. Clonar el repositorio oficial del workshop
+git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
+
+# 2. Entrar a la raíz del repositorio (ruta de trabajo)
+cd Fundamentos-Kubernetes
+```
+
+---
+
 ## 🧭 Índice Rápido
 
 1. [⚖️ Modo Imperativo (Interactivo) vs. Modo Declarativo](#️-1-modo-imperativo-interactivo-vs-modo-declarativo)
@@ -14,31 +28,35 @@ En esta carpeta aprenderás las dos formas de trabajar con Kubernetes (**Modo Im
 3. [🧪 Simulación con `--dry-run` y Exportación a YAML (`> file.yaml`)](#-3-simulación-con---dry-run-y-exportación-a-yaml--fileyaml)
 4. [📖 Ayuda Integrada en Terminal: `--help`, `kubectl explain` y `--recursive`](#-4-ayuda-integrada-en-terminal---help-kubectl-explain-y---recursive)
 5. [🔄 Ciclo de Vida con Manifiestos (`-f`): `apply`, `create`, `replace/edit` y `delete`](#-5-ciclo-de-vida-con-manifiestos--f-apply-create-replaceedit-y-delete)
-6. [📑 Catálogo de Manifiestos YAML de Ejemplo](#-6-catálogo-de-manifiestos-yaml-de-ejemplo-las-bandejas-de-kubecafé)
-7. [🔍 Detalle del Pod con 2 Contenedores (Patrón Sidecar)](#-7-detalle-del-pod-con-2-contenedores-la-bandeja-de-servicio-patrón-sidecar)
-8. [🤖 Pod de Inferencia de IA Local en Kubernetes (Ollama)](#-8-pod-de-inferencia-de-ia-local-en-kubernetes-ollama)
-9. [📊 Observabilidad Sencilla en tus Ejercicios (Métricas, Logs y Eventos)](#-9-observabilidad-sencilla-en-tus-ejercicios-métricas-logs-y-eventos)
+6. [📑 Catálogo de Manifiestos YAML de Ejemplo (Las Bandejas de KubeCafé)](#-6-catálogo-de-manifiestos-yaml-de-ejemplo-las-bandejas-de-kubecafé)
+7. [☕ Ejemplo 01: Tu Primer Pod Básico (`hola-medellin`)](#-7-detalle-y-ejecución-de-ejemplo-01-tu-primer-pod-básico-01-mi-primer-podyaml)
+8. [🥛 Ejemplo 02: Multi-Contenedor y Sidecar (`pod-dos-contenedores`)](#-8-detalle-y-ejecución-de-ejemplo-02-pod-multi-contenedor--patrón-sidecar-02-pod-multi-contenedoryaml)
+9. [⚖️ Ejemplo 03: Recursos y Variables con Downward API (`pod-recursos-y-variables`)](#-9-detalle-y-ejecución-de-ejemplo-03-recursos-y-variables-con-downward-api-03-pod-con-recursos-y-envyaml)
+10. [🧼 Ejemplo 04: Inicialización con InitContainers (`pod-con-init-container`)](#-10-detalle-y-ejecución-de-ejemplo-04-inicialización-con-initcontainers-04-pod-con-init-containeryaml)
+11. [🌡️ Ejemplo 05: Sondas de Salud y Auto-Recuperación (`pod-con-health-checks`)](#-11-detalle-y-ejecución-de-ejemplo-05-sondas-de-salud-y-auto-recuperación-05-pod-con-health-checksyaml)
+12. [🤖 Ejemplo 06: Pod de Inferencia de IA Local con Ollama (`pod-inferencia-ia`)](#-12-detalle-y-ejecución-de-ejemplo-06-pod-de-inferencia-de-ia-local-en-kubernetes-ollama)
+13. [📊 Ejemplo 07: Observabilidad Completa (`pod-observabilidad-kubecafe`)](#-13-detalle-y-ejecución-de-ejemplo-07-observabilidad-sencilla-métricas-logs-y-eventos)
 
 ---
 
 ## ⚖️ 1. Modo Imperativo (Interactivo) vs. Modo Declarativo
 
-En Kubernetes existen dos filosofías para crear y administrar recursos. En [**☕ KubeCafé**](../../recursos/de-un-tinto-a-kubernetes.md), imagínalo como la diferencia entre **gritarle un pedido rápido al cajero** vs. **entregar la comanda oficial impresa y archivada en el Libro Contable (`etcd`)**:
+En Kubernetes existen dos filosofías para crear y administrar recursos. En [**☕ KubeCafé**](../../recursos/de-un-tinto-a-kubernetes.md), imagínalo como la diferencia entre **gritarle un pedido rápido al cajero** vs. **entregar la orden oficial impresa y archivada en el Libro Contable (`etcd`)**:
 
 ```mermaid
 flowchart LR
     subgraph Imperativo ["⚡ Modo Imperativo / Interactivo (Pedido a viva voz)"]
         I1["👤 Ingeniero"] -->|"k run / k create / k edit\n(Cómo hacerlo paso a paso)"| API1["🛎️ kube-apiserver (Caja)"]
     end
-    subgraph Declarativo ["📜 Modo Declarativo (Comanda Oficial en Git)"]
-        D1["👤 Ingeniero"] -->|"Escribe estado deseado"| Y["📄 archivo.yaml (Comanda)"]
+    subgraph Declarativo ["📜 Modo Declarativo (Orden Oficial en Git)"]
+        D1["👤 Ingeniero"] -->|"Escribe estado deseado"| Y["📄 archivo.yaml (Orden)"]
         Y -->|"k apply -f archivo.yaml\n(Qué bandeja final quiero)"| API2["🛎️ kube-apiserver (Caja)"]
     end
 ```
 
 | Característica | ⚡ Modo Imperativo / Interactivo | 📜 Modo Declarativo |
 | :--- | :--- | :--- |
-| **En ☕ KubeCafé** | Pides en el mostrador a viva voz: *"¡Sírvanme un espresso rápido!"*. | Entregas una comanda escrita y firmada con la receta exacta que queda archivada. |
+| **En ☕ KubeCafé** | Pides en el mostrador a viva voz: *"¡Sírvanme un expreso rápido!"*. | Entregas una orden escrita y firmada con la receta exacta que queda archivada. |
 | **¿Qué le dices a K8s?** | **Cómo** hacer algo mediante órdenes directas en la terminal. | **Qué** estado final deseas alcanzar descrito en un archivo `.yaml`. |
 | **Comandos típicos** | `k run`, `k create`, `k expose`, `k scale`, `k edit`, `k delete pod X` | `k apply -f archivo.yaml`, `k diff -f archivo.yaml`, `k delete -f archivo.yaml` |
 | **Trazabilidad / Auditoría** | ❌ Baja (si no guardas el comando, nadie sabe qué cambiaste). | ✅ Alta (el archivo YAML vive en Git con historial de commits y PRs). |
@@ -213,24 +231,72 @@ k delete -f .
 
 ## 📑 6. Catálogo de Manifiestos YAML de Ejemplo (Las Bandejas de KubeCafé)
 
-| Archivo | Tipo de Pod | En ☕ KubeCafé | Concepto Técnico Clave |
-| :--- | :--- | :--- | :--- |
-| [`01-mi-primer-pod.yaml`](./01-mi-primer-pod.yaml) | Pod Básico (1 Contenedor) | 🍽️ Bandeja con 1 ☕ taza de café | Estructura básica mínima de un Pod en Kubernetes. |
-| [`02-pod-multi-contenedor.yaml`](./02-pod-multi-contenedor.yaml) | **Multi-Contenedor (2 Contenedores)** | 🍽️ Bandeja con ☕ taza principal + 🥛 vaso de agua | Patrón *Sidecar* con volumen temporal compartido (`emptyDir`). |
-| [`03-pod-con-recursos-y-env.yaml`](./03-pod-con-recursos-y-env.yaml) | Pod con Variables y Recursos | ⚖️ Medidor de agua/molino y 🧂 azúcar del día | `requests`, `limits` de CPU/RAM y Downward API (`fieldRef`). |
-| [`04-pod-con-init-container.yaml`](./04-pod-con-init-container.yaml) | Pod con `initContainers` | 🧼 Calentar y limpiar la máquina antes de servir | Tareas previas bloqueantes antes de iniciar la app principal. |
-| [`05-pod-con-health-checks.yaml`](./05-pod-con-health-checks.yaml) | Pod con Sondas de Salud | 🌡️ Termómetro para saber si el café sigue caliente | `readinessProbe` y `livenessProbe` para auto-recuperación. |
-| [`06-pod-inferencia-ia-ollama.yaml`](./06-pod-inferencia-ia-ollama.yaml) | **🤖 Pod de Inferencia de IA (LLM)** | 🤖 Barista Sommelier con IA Local en la bandeja | Inferencia LLM en CPU con **Ollama**, volumen `emptyDir`, `resources` y `Probes`. |
-| [`07-pod-observabilidad-metricas-logs.yaml`](./07-pod-observabilidad-metricas-logs.yaml) | **📊 Pod con Observabilidad (3 Contenedores)** | 📈 Manómetro de máquina + Bitácora JSON en vivo | Exportador de métricas **Prometheus (`:9113/metrics`)** + simulador de logs JSON. |
+> ⚠️ **¡Atención a los nombres!**  
+> El **nombre del archivo `.yaml`** es lo que pasas con la bandera `-f` (ej: `k apply -f 01-mi-primer-pod.yaml`).  
+> El **nombre del Pod en el clúster (`metadata.name`)** es lo que le pides a Kubernetes en comandos de inspección (ej: `k get pod hola-medellin`, `k logs`, `k port-forward`). No son necesariamente iguales.
+
+| # | Archivo YAML | Nombre del Pod (`metadata.name`) | Tipo de Pod | En ☕ KubeCafé | Concepto Técnico Clave |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| **01** | [`01-mi-primer-pod.yaml`](./01-mi-primer-pod.yaml) | `hola-medellin` | Pod Básico (1 Contenedor) | 🍽️ Bandeja con 1 ☕ taza de café | Estructura básica mínima de un Pod en Kubernetes. |
+| **02** | [`02-pod-multi-contenedor.yaml`](./02-pod-multi-contenedor.yaml) | `pod-dos-contenedores` | **Multi-Contenedor (2 Contenedores)** | 🍽️ Bandeja con ☕ taza principal + 🥛 vaso de agua | Patrón *Sidecar* con volumen temporal compartido (`emptyDir`). |
+| **03** | [`03-pod-con-recursos-y-env.yaml`](./03-pod-con-recursos-y-env.yaml) | `pod-recursos-y-variables` | Pod con Variables y Recursos | ⚖️ Medidor de agua/cafetera y 🧂 azúcar del día | `requests`, `limits` de CPU/RAM y Downward API (`fieldRef`). |
+| **04** | [`04-pod-con-init-container.yaml`](./04-pod-con-init-container.yaml) | `pod-con-init-container` | Pod con `initContainers` | 🧼 Calentar y limpiar la máquina antes de servir | Tareas previas bloqueantes antes de iniciar la app principal. |
+| **05** | [`05-pod-con-health-checks.yaml`](./05-pod-con-health-checks.yaml) | `pod-con-health-checks` | Pod con Sondas de Salud | 🌡️ Termómetro para saber si el café sigue caliente | `readinessProbe` y `livenessProbe` para auto-recuperación. |
+| **06** | [`06-pod-inferencia-ia-ollama.yaml`](./06-pod-inferencia-ia-ollama.yaml) | `pod-inferencia-ia` | **🤖 Pod de Inferencia de IA (LLM)** | 🤖 Barista Sommelier con IA Local en la bandeja | Inferencia LLM en CPU con **Ollama**, volumen `emptyDir`, `resources` y `Probes`. |
+| **07** | [`07-pod-observabilidad-metricas-logs.yaml`](./07-pod-observabilidad-metricas-logs.yaml) | `pod-observabilidad-kubecafe` | **📊 Pod con Observabilidad (3 Contenedores)** | 📈 Manómetro de máquina + Bitácora JSON en vivo | Exportador de métricas **Prometheus (`:9113/metrics`)** + simulador de logs JSON. |
 
 ---
 
-## 🔍 7. Detalle del Pod con 2 Contenedores: La Bandeja de Servicio (Patrón Sidecar)
+## ☕ 7. Detalle y Ejecución de Ejemplo 01: Tu Primer Pod Básico (`01-mi-primer-pod.yaml`)
 
-En **☕ KubeCafé**, un **Pod** es una **🍽️ Bandeja de servicio**: lleva la **☕ taza de café principal** acompañada de un **🥛 vaso de agua o galleta (*Sidecar*)**. El archivo [`02-pod-multi-contenedor.yaml`](./02-pod-multi-contenedor.yaml) implementa exactamente esto con dos contenedores que colaboran en la misma bandeja:
+* **Archivo YAML:** [`01-mi-primer-pod.yaml`](./01-mi-primer-pod.yaml)
+* **Nombre del Pod en el clúster:** **`hola-medellin`**
+* **Contenedor:** `servidor-web` (`nginx:alpine` escuchando en puerto `80`)
+* **En ☕ KubeCafé:** Es la orden más sencilla: una bandeja (`Pod`) con una sola taza de café (`servidor-web`).
 
-1. **`servidor-web` (Nginx — ☕ Taza Principal):** Sirve tráfico HTTP en el puerto 80 desde la ruta `/usr/share/nginx/html`.
-2. **`generador-contenido` (Busybox — 🥛 Vaso de Agua / Sidecar):** Ejecuta un bucle cada 5 segundos que actualiza un archivo `index.html` en la ruta `/datos`.
+### 🚀 Paso a Paso de Ejecución:
+
+#### 1. Aplicar el manifiesto
+```bash
+k apply -f 01-mi-primer-pod.yaml
+```
+
+#### 2. Verificar que esté corriendo y revisar sus etiquetas (Labels)
+```bash
+# Ver el Pod con su IP interna y el Nodo donde fue asignado:
+k get pod hola-medellin -o wide
+
+# Ver las etiquetas configuradas (comunidad=cloud-native-medellin, semana=1):
+k get pod hola-medellin --show-labels
+```
+
+#### 3. Probar el servidor web desde tu navegador con `port-forward`
+Abre un túnel temporal hacia el puerto `80` del contenedor:
+```bash
+k port-forward pod/hola-medellin 8080:80
+```
+👉 Abre en tu navegador **[http://localhost:8080](http://localhost:8080)** (o ejecuta en otra terminal `curl http://localhost:8080`) y verás la pantalla de bienvenida de Nginx. Presiona `Ctrl + C` para cerrar el túnel.
+
+#### 4. Inspeccionar los metadatos y eventos del Pod
+```bash
+k describe pod hola-medellin
+```
+
+#### 5. Limpiar el recurso cuando termines
+```bash
+k delete -f 01-mi-primer-pod.yaml
+```
+
+---
+
+## 🥛 8. Detalle y Ejecución de Ejemplo 02: Pod Multi-Contenedor / Patrón Sidecar (`02-pod-multi-contenedor.yaml`)
+
+* **Archivo YAML:** [`02-pod-multi-contenedor.yaml`](./02-pod-multi-contenedor.yaml)
+* **Nombre del Pod en el clúster:** **`pod-dos-contenedores`**
+* **Contenedores:**
+  1. `servidor-web` (Nginx en puerto 80 — ☕ Taza Principal)
+  2. `generador-contenido` (Busybox actualizando `index.html` cada 5s — 🥛 Sidecar / Vaso de Agua)
+* **Volumen compartido:** `contenido-compartido` (`emptyDir`)
 
 ```mermaid
 graph LR
@@ -249,50 +315,234 @@ graph LR
 * **Almacenamiento:** Mediante volúmenes de tipo `emptyDir`, pueden leer y escribir en el mismo directorio del sistema de archivos.
 * **Ciclo de vida:** Son programados juntos en el mismo Worker Node y mueren juntos.
 
----
-
-### 🚀 Comandos Útiles para Interactuar con el Pod Multi-Contenedor
+### 🚀 Paso a Paso de Ejecución:
 
 #### 1. Aplicar el manifiesto
 ```bash
 k apply -f 02-pod-multi-contenedor.yaml
 ```
 
-#### 2. Ver el estado de los contenedores
+#### 2. Ver el estado de los contenedores (`READY 2/2`)
 Observa la columna `READY` (marcará `2/2` cuando ambos contenedores estén listos):
 ```bash
-k get pods
+k get pod pod-dos-contenedores
 ```
 
-#### 3. Ver logs de un contenedor específico (`-c`)
-Cuando un Pod tiene más de un contenedor, debes especificar el contenedor con `-c`:
+#### 3. Ver logs de un contenedor específico con `-c`
+Cuando un Pod tiene más de un contenedor, debes especificar a cuál le pides logs usando `-c`:
 ```bash
-# Logs del servidor web:
+# Logs del servidor web principal:
 k logs pod-dos-contenedores -c servidor-web
 
-# Logs o salida del contenedor generador:
+# Logs o salida del contenedor generador sidecar:
 k logs pod-dos-contenedores -c generador-contenido
 ```
 
 #### 4. Entrar a la terminal de un contenedor específico
 ```bash
 k exec -it pod-dos-contenedores -c servidor-web -- sh
+# Dentro puedes ver el archivo compartido:
+# cat /usr/share/nginx/html/index.html
+# exit
 ```
 
-#### 5. Probar el resultado en tu navegador
+#### 5. Probar el resultado en vivo en tu navegador
 ```bash
 k port-forward pod/pod-dos-contenedores 8080:80
 ```
-Abre en tu navegador **[http://localhost:8080](http://localhost:8080)** y refresca cada pocos segundos para ver la fecha/hora actualizarse dinámicamente.
+Abre en tu navegador **[http://localhost:8080](http://localhost:8080)** y refresca cada pocos segundos para ver la fecha y hora actualizarse dinámicamente gracias al trabajo en equipo de ambos contenedores.
+
+#### 6. Limpiar el recurso
+```bash
+k delete -f 02-pod-multi-contenedor.yaml
+```
 
 ---
 
-## 🤖 8. Pod de Inferencia de IA Local en Kubernetes (Ollama)
+## ⚖️ 9. Detalle y Ejecución de Ejemplo 03: Recursos y Variables con Downward API (`03-pod-con-recursos-y-env.yaml`)
 
-En la **Semana 00** ejecutamos un modelo de Inteligencia Artificial local con Docker ([`06-ia-local-ollama`](../../semana-00-fundamentos-docker/1.ejemplos/06-ia-local-ollama/README.md)). Ahora en la **Semana 01**, llevamos ese motor de inferencia directamente a **Kubernetes** con [`06-pod-inferencia-ia-ollama.yaml`](./06-pod-inferencia-ia-ollama.yaml).
+* **Archivo YAML:** [`03-pod-con-recursos-y-env.yaml`](./03-pod-con-recursos-y-env.yaml)
+* **Nombre del Pod en el clúster:** **`pod-recursos-y-variables`**
+* **Contenedor:** `app-demo` (`busybox:1.36`)
+* **En ☕ KubeCafé:** Es como calibrar la cafetera con la cantidad exacta de agua y café (**Requests y Limits**) para no desbordar la mesa, y pasarle notas adhesivas con el menú del día (**Variables de Entorno**).
 
-### ☕ En KubeCafé: El Barista Sommelier con IA
-Imagina tener un **🤖 Barista Sommelier con Inteligencia Artificial** dentro de tu propia cafetería que responde preguntas sobre recetas y Kubernetes en tiempo real, **100% gratis (cero costo por token)**, **privado** y corriendo en **CPU** (sin requerir tarjeta gráfica GPU).
+### Conceptos Clave:
+1. **Variables Estáticas:** Valores fijos (`ENTORNO_APP="laboratorio-medellin"`, `MENSAJE_BIENVENIDA`).
+2. **Downward API (`valueFrom.fieldRef`):** Permite que el contenedor conozca información sobre sí mismo generada por Kubernetes en tiempo de ejecución (su propio nombre `metadata.name` y su IP asignada `status.podIP`).
+3. **`requests` (Garantía mínima):** Lo que el Scheduler busca que tenga libre el nodo para poder colocar el Pod (`50m` de CPU = 0.05 núcleos, `64Mi` de RAM).
+4. **`limits` (Techo máximo):** Si el contenedor intenta usar más de `200m` de CPU será limitado (*throttling*); si supera `128Mi` de RAM será terminado por el sistema (*OOMKilled*).
+
+### 🚀 Paso a Paso de Ejecución:
+
+#### 1. Aplicar el manifiesto
+```bash
+k apply -f 03-pod-con-recursos-y-env.yaml
+```
+
+#### 2. Verificar que esté en ejecución
+```bash
+k get pod pod-recursos-y-variables
+```
+
+#### 3. Ver en los logs las variables inyectadas y la IP del Pod
+El contenedor ejecuta un script que imprime sus variables de entorno cada 15 segundos:
+```bash
+k logs pod-recursos-y-variables -f
+```
+Verás una salida similar a:
+```text
+=== Contenedor con variables y límites configurados ===
+Entorno: laboratorio-medellin
+Mensaje: Bienvenidos a Fundamentos de Kubernetes
+Nombre del Pod (Downward API): pod-recursos-y-variables
+IP del Pod: 10.244.0.7
+[Wed Nov 11 21:00:00 UTC 2026] Pod 'pod-recursos-y-variables' operando normalmente con memoria y CPU limitadas...
+```
+*(Presiona `Ctrl + C` para salir del seguimiento de logs).*
+
+#### 4. Validar las variables directamente dentro del contenedor (`k exec`)
+```bash
+k exec pod-recursos-y-variables -- env | grep -E "ENTORNO|MENSAJE|MI_POD"
+```
+
+#### 5. Comprobar los límites y peticiones de recursos
+```bash
+k describe pod pod-recursos-y-variables | grep -A 8 "Limits:"
+```
+
+#### 6. Limpiar el recurso
+```bash
+k delete -f 03-pod-con-recursos-y-env.yaml
+```
+
+---
+
+## 🧼 10. Detalle y Ejecución de Ejemplo 04: Inicialización con InitContainers (`04-pod-con-init-container.yaml`)
+
+* **Archivo YAML:** [`04-pod-con-init-container.yaml`](./04-pod-con-init-container.yaml)
+* **Nombre del Pod en el clúster:** **`pod-con-init-container`**
+* **InitContainer:** `inicializador` (`busybox:1.36` preparando `/trabajo/index.html`)
+* **Contenedor Principal:** `servidor-web` (`nginx:alpine` montando `/usr/share/nginx/html`)
+* **Volumen compartido:** `datos-inicio` (`emptyDir`)
+* **En ☕ KubeCafé:** Antes de que el barista principal abra la estación al público, un asistente de limpieza enjuaga la máquina, calienta el agua y coloca los vasos limpios (**`initContainers`**). Solo cuando termina con éxito, entra a operar el barista principal.
+
+### Reglas de los `initContainers`:
+* Siempre se ejecutan **antes** de los contenedores de la sección `containers`.
+* Si hay varios `initContainers`, se ejecutan **en orden secuencial estricto**, uno tras otro.
+* **Deben finalizar con código de salida 0**. Si fallan, Kubernetes reinicia el Pod hasta que tengan éxito.
+
+```mermaid
+flowchart TD
+    S1_INIT["1️⃣ initContainer: inicializador\n(Prepara /trabajo/index.html)"] -->|"Exit 0 ✅"| S1_VOL["📁 Volumen emptyDir\ndatos-inicio"]
+    S1_VOL -->|"Montado en /usr/share/nginx/html"| S1_MAIN["2️⃣ Contenedor Principal:\nservidor-web (Nginx)"]
+
+    style S1_INIT fill:#d97706,color:#fff
+    style S1_VOL fill:#7c3aed,color:#fff
+    style S1_MAIN fill:#16a34a,color:#fff
+```
+
+### 🚀 Paso a Paso de Ejecución:
+
+#### 1. Aplicar el manifiesto y vigilar la transición de estados en vivo
+Ejecuta el `apply` y de inmediato quédate observando el estado con `-w` (*watch*):
+```bash
+k apply -f 04-pod-con-init-container.yaml && k get pod pod-con-init-container -w
+```
+Observarás la secuencia exacta de vida:
+```text
+NAME                     READY   STATUS     RESTARTS   AGE
+pod-con-init-container   0/1     Init:0/1   0          1s   <-- El initContainer está trabajando (duerme 4s)
+pod-con-init-container   0/1     PodInitializing 0     5s   <-- El initContainer terminó con código 0
+pod-con-init-container   1/1     Running    0          6s   <-- Arrancó el servidor web principal
+```
+*(Presiona `Ctrl + C` para detener el modo watch).*
+
+#### 2. Inspeccionar los logs del InitContainer que ya finalizó
+Para pedirle logs a un initContainer, usa `-c <nombre-del-init-container>`:
+```bash
+k logs pod-con-init-container -c inicializador
+```
+Salida esperada:
+```text
+[InitContainer] Preparando archivos y verificando dependencias...
+[InitContainer] Finalizado con éxito.
+```
+
+#### 3. Comprobar que Nginx está sirviendo el archivo generado por el InitContainer
+Abre un túnel y pruébalo:
+```bash
+k port-forward pod/pod-con-init-container 8080:80
+```
+Abre en tu navegador **[http://localhost:8080](http://localhost:8080)** o ejecuta:
+```bash
+curl http://localhost:8080
+```
+Verás la página que dice: `✅ Inicialización Exitosa - Este archivo fue generado por el initContainer antes de que Nginx iniciara.`
+
+#### 4. Limpiar el recurso
+```bash
+k delete -f 04-pod-con-init-container.yaml
+```
+
+---
+
+## 🌡️ 11. Detalle y Ejecución de Ejemplo 05: Sondas de Salud y Auto-Recuperación (`05-pod-con-health-checks.yaml`)
+
+* **Archivo YAML:** [`05-pod-con-health-checks.yaml`](./05-pod-con-health-checks.yaml)
+* **Nombre del Pod en el clúster:** **`pod-con-health-checks`**
+* **Contenedor:** `servidor-saludable` (`nginx:alpine` escuchando en puerto `80`)
+* **En ☕ KubeCafé:** Son los controles de calidad del barista:
+  * **`readinessProbe` (¿Listo para servir?):** Termómetro que revisa si el agua está a 90°C antes de dejar pasar a los clientes a la mesa. Si el agua está fría, el mesero no lleva clientes a esa mesa (el Pod no recibe tráfico de Services).
+  * **`livenessProbe` (¿Sigue viva la máquina?):** Si la máquina cafetera se traba o saca humo, el supervisor la reinicia de fábrica inmediatamente (**Self-Healing / Auto-recuperación**).
+
+### Diferencia Vital entre Sondas:
+| Sonda | Pregunta que hace K8s | ¿Qué pasa si falla? |
+| :--- | :--- | :--- |
+| **`readinessProbe`** | ¿Está la aplicación lista para atender peticiones? | El Pod pasa a `0/1 NotReady` y Kubernetes **deja de enviarle tráfico**, pero **NO lo reinicia**. |
+| **`livenessProbe`** | ¿Está la aplicación viva o se quedó congelada/bloqueada? | Kubernetes **mata el contenedor y lo reinicia automáticamente** para restaurar el servicio. |
+
+### 🚀 Paso a Paso de Ejecución:
+
+#### 1. Aplicar el manifiesto y observar el retardo inicial
+```bash
+k apply -f 05-pod-con-health-checks.yaml && k get pod pod-con-health-checks -w
+```
+Nota que durante los primeros 3 segundos (`initialDelaySeconds: 3`) el Pod figura como `0/1 Running` (no listo aún). Tan pronto la `readinessProbe` recibe el primer `HTTP 200 OK`, cambia a **`1/1 Running`**.
+
+#### 2. Inspeccionar la configuración de las sondas
+```bash
+k describe pod pod-con-health-checks | grep -E "Liveness|Readiness" -A 3
+```
+
+#### 3. 🧪 Experimento en Vivo: Simular una falla y ver la Auto-Recuperación (Self-Healing)
+Vamos a entrar al contenedor y "romper" intencionalmente el archivo que vigilan las sondas para ver cómo reacciona Kubernetes:
+
+```bash
+# 1. En una terminal, deja corriendo la vigilancia del Pod:
+k get pod pod-con-health-checks -w
+
+# 2. En otra terminal, renombra el archivo index.html para que devuelva error 404:
+k exec pod-con-health-checks -- mv /usr/share/nginx/html/index.html /usr/share/nginx/html/index.bak
+```
+
+**¿Qué verás suceder en pocos segundos?**
+1. A los 5 segundos (`periodSeconds: 5`), la **`readinessProbe`** falla con código 404. El Pod pasa de `1/1` a **`0/1 NotReady`**.
+2. A los 10-15 segundos, la **`livenessProbe`** también falla consecutivamente. Kubernetes detecta que la aplicación está rota, **mata el contenedor y lo vuelve a crear desde cero**.
+3. Verás en la terminal que la columna **`RESTARTS` pasa a `1`** y el Pod vuelve a estar `1/1 Running` con su archivo original restaurado. ¡Magia de alta disponibilidad!
+
+#### 4. Limpiar el recurso
+```bash
+k delete -f 05-pod-con-health-checks.yaml
+```
+
+---
+
+## 🤖 12. Detalle y Ejecución de Ejemplo 06: Pod de Inferencia de IA Local en Kubernetes (Ollama)
+
+* **Archivo YAML:** [`06-pod-inferencia-ia-ollama.yaml`](./06-pod-inferencia-ia-ollama.yaml)
+* **Nombre del Pod en el clúster:** **`pod-inferencia-ia`**
+* **Contenedor:** `motor-ollama` (`ollama/ollama:latest` en puerto `11434`)
+* **En ☕ KubeCafé:** Es nuestro **Barista Sommelier con Inteligencia Artificial** dentro de la cafetería, capaz de responder preguntas técnicas sobre recetas y Kubernetes en tiempo real, **100% gratis**, **privado** y corriendo en **CPU**.
 
 ```mermaid
 flowchart LR
@@ -304,7 +554,7 @@ flowchart LR
     end
 ```
 
-### 🚀 Paso a Paso: Despliega y Chatea con tu Pod de IA
+### 🚀 Paso a Paso de Ejecución:
 
 #### 1. Desplegar el Pod de Inferencia
 ```bash
@@ -315,14 +565,13 @@ k get pod pod-inferencia-ia -w
 ```
 
 #### 2. Descargar un micro-modelo ultra ligero (~90 MB, ideal para CPU)
-Usaremos **`smollm2:135m`** (solo ~90 MB) o **`qwen2.5:0.5b`** (~390 MB) para que descargue en pocos segundos y corra fluido en cualquier portátil:
+Usaremos **`smollm2:135m`** (solo ~90 MB) o **`qwen2.5:0.5b`** (~390 MB) para que descargue en pocos segundos y corra fluido en cualquier computador:
 ```bash
 k exec -it pod-inferencia-ia -- ollama pull smollm2:135m
 ```
 
 #### 3. Opción A — Chatear de forma interactiva desde la terminal (`k exec -it`)
 ```bash
-# Hacer una pregunta directa:
 k exec -it pod-inferencia-ia -- ollama run smollm2:135m "Explain what a Kubernetes Pod is in two short sentences"
 ```
 
@@ -331,7 +580,7 @@ Abre un túnel hacia el puerto `11434` del Pod:
 ```bash
 k port-forward pod/pod-inferencia-ia 11434:11434
 ```
-Y en otra pestaña de tu terminal, envíale una petición HTTP JSON igual que lo haría un microservicio de tu empresa:
+Y en otra pestaña de tu terminal, envíale una petición HTTP JSON:
 ```bash
 curl http://localhost:11434/api/generate -d '{
   "model": "smollm2:135m",
@@ -340,54 +589,22 @@ curl http://localhost:11434/api/generate -d '{
 }'
 ```
 
-#### 5. Limpiar el laboratorio cuando termines
+#### 5. Limpiar el recurso cuando termines
 ```bash
 k delete -f 06-pod-inferencia-ia-ollama.yaml
 ```
 
 ---
 
-## 📊 9. Observabilidad Sencilla en tus Ejercicios (Métricas, Logs y Eventos)
+## 📊 13. Detalle y Ejecución de Ejemplo 07: Observabilidad Sencilla (Métricas, Logs y Eventos)
 
-En un entorno local como **Kind**, no necesitas instalar plataformas pesadas que consuman 8 GB de RAM para tener **observabilidad real**. Podemos aplicar los **3 pilares de observabilidad** (**Métricas**, **Logs** y **Eventos**) directamente sobre los ejercicios `01` al `07`:
-
-| Pilar | En ☕ KubeCafé | Herramienta Ligera en nuestro Laboratorio |
-| :--- | :--- | :--- |
-| **1. Métricas (CPU, RAM y Tráfico)** | 📈 Manómetro de presión y báscula de agua/café en cada mesa | **`Metrics Server`** (`kubectl top`) + Exportador **Prometheus** en [`07-pod-observabilidad-metricas-logs.yaml`](./07-pod-observabilidad-metricas-logs.yaml) |
-| **2. Logs (Bitácora en vivo)** | 📢 Comandas cantadas por los baristas en tiempo real | **`stern`** (logs multi-contenedor a color) y `kubectl logs -f` |
-| **3. Eventos y Estado Visual** | 📋 Libro de novedades de gerencia y pantallas del salón | `kubectl get events -w`, **`k9s`** y consola web **[Headlamp](../headlamp.md)** |
-
----
-
-### Paso 1: Activar `Metrics Server` en Kind (Para habilitar `kubectl top`, `k9s` y `Headlamp`)
-
-Por defecto, Kind viene sin recolector de métricas para ahorrar batería. Actívalo en **10 segundos** con estos dos comandos:
-
-```bash
-# 1. Instalar el Metrics Server oficial de Kubernetes:
-k apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
-
-# 2. Habilitar certificados locales de Kind (--kubelet-insecure-tls):
-k patch deployment metrics-server -n kube-system --type='json' \
-  -p='[{"op": "add", "path": "/spec/template/spec/containers/0/args/-", "value": "--kubelet-insecure-tls"}]'
-```
-
-Espera ~20 segundos a que el Pod de `metrics-server` esté `1/1 Running` (`k get pods -n kube-system -l k8s-app=metrics-server`) y prueba:
-
-```bash
-# Ver cuánta CPU y RAM consume cada Nodo (Mesa de barismo):
-k top nodes
-
-# Ver cuánta CPU y RAM consume cada Pod y cada Contenedor individual:
-k top pods --containers
-```
-> 💡 **Truco:** Si ahora abres **`k9s`** o **[Headlamp](../headlamp.md)**, verás que las gráficas y barras de porcentaje de CPU y Memoria RAM se encienden automáticamente en tiempo real.
-
----
-
-### Paso 2: Laboratorio Práctico con `07-pod-observabilidad-metricas-logs.yaml`
-
-El archivo [`07-pod-observabilidad-metricas-logs.yaml`](./07-pod-observabilidad-metricas-logs.yaml) despliega una bandeja (`Pod`) con **3 contenedores** que trabajan juntos para enseñarte cómo funciona la observabilidad moderna en producción:
+* **Archivo YAML:** [`07-pod-observabilidad-metricas-logs.yaml`](./07-pod-observabilidad-metricas-logs.yaml)
+* **Nombre del Pod en el clúster:** **`pod-observabilidad-kubecafe`**
+* **Contenedores:**
+  1. `configurar-medidor-nginx` (*initContainer* que configura `/stub_status` en Nginx)
+  2. `app-cafetera` (Nginx en puerto 80 — Servidor principal)
+  3. `exportador-metricas` (*Sidecar* Prometheus exporter en puerto 9113)
+  4. `simulador-pedidos` (*Sidecar* Busybox generando pedidos cada 3s y logs JSON)
 
 ```mermaid
 flowchart LR
@@ -399,52 +616,63 @@ flowchart LR
     U -->|"stern / kubectl logs"| S
 ```
 
-#### A. Desplegar el Pod de Observabilidad
+### 🚀 Paso a Paso de Ejecución:
+
+#### Paso 1: Activar `Metrics Server` en Kind (Para habilitar `kubectl top`, `k9s` y `Headlamp`)
+Si aún no tienes `metrics-server` en tu clúster Kind, actívalo en **10 segundos**:
+```bash
+# 1. Instalar el Metrics Server oficial de Kubernetes:
+k apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+
+# 2. Habilitar certificados locales de Kind (--kubelet-insecure-tls):
+k patch deployment metrics-server -n kube-system --type='json' \
+  -p='[{"op": "add", "path": "/spec/template/spec/containers/0/args/-", "value": "--kubelet-insecure-tls"}]'
+```
+
+Verifica el consumo de tus nodos y pods:
+```bash
+k top nodes
+k top pods --containers
+```
+
+#### Paso 2: Desplegar el Pod de Observabilidad
 ```bash
 k apply -f 07-pod-observabilidad-metricas-logs.yaml
-k get pods
-```
-*(Verás `READY 3/3` porque tiene el servidor web, el exportador de métricas y el simulador de pedidos).*
 
-#### B. Observar Logs Estructurados (JSON) en Tiempo Real
-En la industria los logs se emiten en **formato JSON** para poder filtrarlos fácilmente:
+# Observa que alcance READY 3/3:
+k get pod pod-observabilidad-kubecafe
+```
+
+#### Paso 3: Observar Logs Estructurados (JSON) en Tiempo Real
 ```bash
 # Opción 1: Con kubectl nativo viendo el contenedor simulador:
 k logs -f pod-observabilidad-kubecafe -c simulador-pedidos
 
-# Opción 2: Con 'stern' viendo los 3 contenedores simultáneamente y a color:
+# Opción 2: Con 'stern' viendo los contenedores simultáneamente a color:
 stern pod-observabilidad-kubecafe
 ```
-Verás fluir líneas como:
+Verás fluir líneas JSON estructuradas:
 ```json
-{"timestamp":"2026-11-02T14:00:03Z","nivel":"INFO","servicio":"kubecafe","pedido_id":14,"bebida":"espresso","estado":"servido_200_ok"}
+{"timestamp":"2026-11-11T21:00:03Z","nivel":"INFO","servicio":"kubecafe","pedido_id":14,"bebida":"expreso","estado":"servido_200_ok"}
 ```
 
-#### C. Inspeccionar las Métricas en Formato Prometheus (`:9113/metrics`)
+#### Paso 4: Inspeccionar Métricas en Formato Prometheus (`:9113/metrics`)
 Abre un túnel hacia el contenedor `exportador-metricas`:
 ```bash
 k port-forward pod/pod-observabilidad-kubecafe 9113:9113
 ```
-En otra terminal (o en tu navegador en **[http://localhost:9113/metrics](http://localhost:9113/metrics)**), consulta las métricas reales de la cafetera:
+En otra terminal (o en tu navegador en **[http://localhost:9113/metrics](http://localhost:9113/metrics)**):
 ```bash
 curl -s http://localhost:9113/metrics | grep ^nginx_
 ```
-Verás cómo `nginx_http_requests_total` aumenta cada 3 segundos automáticamente:
-```text
-nginx_connections_accepted 42
-nginx_connections_active 1
-nginx_connections_handled 42
-nginx_http_requests_total 42
-nginx_up 1
-```
+Verás cómo el contador de peticiones `nginx_http_requests_total` aumenta dinámicamente con cada pedido servido.
 
-#### D. Observar Eventos del Clúster en Vivo
-En otra pestaña, deja corriendo el radar de eventos del clúster para ver qué hace Kubernetes por debajo cuando creas, escalas o eliminas un Pod:
+#### Paso 5: Radar de Eventos del Clúster en Vivo
 ```bash
 k get events --sort-by='.lastTimestamp' -w
 ```
 
-#### E. Limpiar el ejercicio
+#### Paso 6: Limpiar el recurso
 ```bash
 k delete -f 07-pod-observabilidad-metricas-logs.yaml
 ```
