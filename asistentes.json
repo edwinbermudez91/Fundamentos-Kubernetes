@@ -637,5 +637,15 @@
     "rango": "⛵ Marinero",
     "puntos": 10,
     "motivacion": "Aprender y aportar a la comunidad"
+  },
+  {
+    "github": "coem-ebermudez",
+    "nombre": "ebermudez",
+    "rol": "SRE",
+    "linkedin": "",
+    "redes": [],
+    "rango": "⛵ Marinero",
+    "puntos": 10,
+    "motivacion": "Aprender de kubernetes"
   }
 ]
