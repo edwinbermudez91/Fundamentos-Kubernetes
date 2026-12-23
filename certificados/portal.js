@@ -136,5 +136,10 @@ if (cifras) leer('./estadisticas.json').then(datos => {
 
 const badge = document.querySelector('#badge');
 if (badge) leer('../emisor.json').then(emisor => {
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emisor.email || '')) document.querySelectorAll('.descarga').forEach(a => { a.hidden = false; });
+  const issuerId = 'https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/emisor.json';
+  const perfilValido = emisor?.type === 'Issuer' &&
+    emisor.id === issuerId &&
+    typeof emisor.name === 'string' && emisor.name.trim().length > 0;
+  if (perfilValido) document.querySelectorAll('.descarga').forEach(a => { a.hidden = false; });
+  else badge.hidden = true;
 }).catch(() => { badge.hidden = true; });

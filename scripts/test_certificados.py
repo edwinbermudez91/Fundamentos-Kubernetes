@@ -125,6 +125,17 @@ class Emision(unittest.TestCase):
 
 
 class Ediciones(unittest.TestCase):
+    def test_perfil_publico_del_emisor_sin_correo_y_descargas_activas(self):
+        emisor = json.loads((cert.ROOT / "certificados" / "emisor.json").read_text())
+        portal = (cert.ROOT / "certificados" / "portal.js").read_text()
+        self.assertEqual(emisor["type"], "Issuer")
+        self.assertEqual(emisor["name"], "Cloud Native Medellín")
+        self.assertNotIn("email", emisor)
+        self.assertIn("emisor?.type === 'Issuer'", portal)
+        self.assertIn("emisor.id === issuerId", portal)
+        self.assertIn("a.hidden = false", portal)
+        self.assertNotIn("emisor.email", portal)
+
     def test_insignia_por_copia(self):
         from xml.etree import ElementTree
         for version, estado, nombre in [('1.0.1', 'publicada', 'PROGRAMA'),

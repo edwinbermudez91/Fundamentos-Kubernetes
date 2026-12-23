@@ -252,7 +252,7 @@ def pagina(ficha):
 <li>Elige <b>+ Upload Other Badges → Upload credential</b> y selecciona tu PNG.</li>
 <li>Comprueba los datos y la visibilidad antes de pulsar <b>Add Badge</b>.</li>
 </ol>
-<p>La insignia usa tu perfil de GitHub como identidad. Si Credly requiere un correo verificado y no reconoce la credencial, comparte el enlace de esta ficha. El correo del emisor pertenece a la organización.</p>
+<p>La insignia usa tu perfil de GitHub como identidad. Si Credly requiere un correo verificado y no reconoce la credencial, comparte el enlace de esta ficha.</p>
 <a href="https://support.credly.com/hc/en-us/articles/30107800919707-How-to-Add-an-Outside-Badge-to-Your-Credly-Profile" target="_blank" rel="noopener noreferrer">Guía oficial de Credly</a>
 </details>"""
         if lote:
