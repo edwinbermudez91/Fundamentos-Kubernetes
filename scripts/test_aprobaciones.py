@@ -2,11 +2,58 @@
 import json
 import os
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
+import zlib
 
 import aprobaciones as app
+
+
+def leer_openbadge_png(ruta):
+    datos = ruta.read_bytes()
+    if not datos.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("Firma PNG inválida")
+    offset = 8
+    metadata = None
+    vio_ihdr = vio_iend = False
+    while offset + 12 <= len(datos):
+        longitud = struct.unpack_from(">I", datos, offset)[0]
+        fin = offset + 12 + longitud
+        if fin > len(datos):
+            raise ValueError("Chunk PNG truncado")
+        tipo = datos[offset + 4:offset + 8]
+        contenido = datos[offset + 8:offset + 8 + longitud]
+        crc = struct.unpack_from(">I", datos, offset + 8 + longitud)[0]
+        if zlib.crc32(tipo + contenido) & 0xffffffff != crc:
+            raise ValueError("CRC de chunk PNG inválido")
+        if tipo == b"IHDR":
+            vio_ihdr = True
+        elif tipo == b"iTXt":
+            clave, separador, resto = contenido.partition(b"\0")
+            if separador and len(resto) >= 2 and clave == b"openbadges":
+                comprimido, metodo = resto[:2]
+                resto = resto[2:]
+                _, separador, resto = resto.partition(b"\0")
+                if not separador:
+                    raise ValueError("Idioma PNG inválido")
+                _, separador, texto = resto.partition(b"\0")
+                if not separador:
+                    raise ValueError("Texto traducido PNG inválido")
+                if comprimido:
+                    if metodo != 0:
+                        raise ValueError("Método de compresión PNG inválido")
+                    texto = zlib.decompress(texto)
+                metadata = texto.decode("utf-8")
+        elif tipo == b"IEND":
+            vio_iend = True
+            offset = fin
+            break
+        offset = fin
+    if not vio_ihdr or not vio_iend or offset != len(datos) or metadata is None:
+        raise ValueError("PNG incompleto o sin metadata Open Badges")
+    return metadata
 
 
 class Aprobacion(unittest.TestCase):
@@ -114,14 +161,11 @@ class Aprobacion(unittest.TestCase):
         with patch.dict(os.environ, KCF_RELEASE="kcf-certificados-126"):
             app.procesar()
             self.assertEqual(app.procesar(), [])
-        from PIL import Image
         for nombre in ("insignia", "almirante"):
             datos = (carpeta / (nombre + ".json")).read_text()
             archivo = carpeta / (nombre + ".png")
             self.assertEqual(archivo.read_bytes().count(b"iTXtopenbadges" + bytes(5)), 1)
-            with Image.open(archivo) as imagen:
-                self.assertEqual(imagen.text["openbadges"], datos)
-                imagen.load()
+            self.assertEqual(leer_openbadge_png(archivo), datos)
         self.assertEqual(capitan, (carpeta / "insignia.json").read_bytes())
         self.assertEqual(json.loads(extra.read_text())["badge"], app.cert.PAGES + "almirante.json")
         self.assertIn("rango-almirante.svg", (carpeta / "index.html").read_text())
@@ -149,9 +193,7 @@ class Aprobacion(unittest.TestCase):
         self.assertTrue(actual["proyectoFinal"])
         self.assertEqual(actual["anterior"], antes["release"])
         self.assertEqual(actual["actualizacion"]["revision"], 125)
-        from PIL import Image
-        with Image.open(archivo.parent / "arquitecto.png") as imagen:
-            badge = json.loads(imagen.text["openbadges"])
+        badge = json.loads(leer_openbadge_png(archivo.parent / "arquitecto.png"))
         self.assertEqual(badge, json.loads((archivo.parent / "arquitecto.json").read_text()))
         self.assertEqual(badge["badge"], app.cert.PAGES + "arquitecto.json")
         self.assertEqual(badge["issuedOn"], actual["arquitectoEn"])
