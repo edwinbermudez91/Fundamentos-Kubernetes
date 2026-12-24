@@ -14,7 +14,7 @@
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`4.KubeCafe-Configuracion-y-Almacenamiento.pdf`**](../recursos/diapositivas/4.KubeCafe-Configuracion-y-Almacenamiento.pdf) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 9](https://www.youtube.com/watch?v=S1ufWJc2VR4) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 10](https://www.youtube.com/watch?v=9TgZ5Xd8EA0) |
+| **1** | **Mira la clase y la presentación (PDF)** | <img src="../recursos/insignias/botones/icon-pdf.svg" height="14" align="absmiddle" alt="PDF" /> [**`4.KubeCafe-Configuracion-y-Almacenamiento.pdf`**](../recursos/diapositivas/4.KubeCafe-Configuracion-y-Almacenamiento.pdf) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 9](https://www.youtube.com/watch?v=S1ufWJc2VR4) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 10](https://www.youtube.com/watch?v=9TgZ5Xd8EA0) |
 | **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `kubectl get storageclass`)* |
 | **3** | **Entiende ConfigMaps, Secrets, PV/PVC y StatefulSets** | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-especias-caja-fuerte-y-bodega) |
 | **4** | **Ejecuta los laboratorios de configuración y persistencia** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
