@@ -163,14 +163,15 @@ La insignia **Arquitecto K8s** aparece al acreditar el proyecto en tu [ficha de 
 
 Las estrellas indican la dificultad de cada misión. El evaluador acredita **250 XP en una sola entrega aprobada**. Los pesos de las misiones incluyen 200 XP de trabajo técnico y 50 XP de la bitácora obligatoria.
 
-| Misión | Qué demostrar | Peso |
-| :--- | :--- | ---: |
-| **1 · Sucursal**<br>⭐ | Genera `mi-sucursal.yaml` y `argocd-application.yaml` con tu perfil. | **10 XP** |
-| **2 · Contenedores**<br>⭐⭐ | Prueba las tres imágenes con Compose y UID 10001. Caja usa una compilación en varias etapas. | **25 XP** |
-| **3 · Harbor y Helm**<br>⭐⭐⭐ | Publica las imágenes en Harbor, despliega con almacenamiento dinámico y ejecuta `helm lint` y `helm test`. | **40 XP** |
-| **4 · Resiliencia**<br>⭐⭐⭐⭐ | Escala Barista de 1 a 3 réplicas, recupera los pedidos tras borrar el Pod de PostgreSQL y verifica el bloqueo del puerto 5432. | **55 XP** |
-| **5 · GitOps**<br>⭐⭐⭐⭐⭐ | Demuestra la sincronización automática y la autocorrección de Argo CD desde tu fork. | **60 XP** |
-| **6 · Entrega**<br>⭐⭐⭐⭐ | Completa la bitácora (50 XP), adjunta las dos capturas, valida la entrega y abre el PR (10 XP restantes). | **60 XP** |
+| Misión | Qué demostrar | Dificultad | Peso |
+| :--- | :--- | :---: | :---: |
+| **[1 · ☕ Sucursal](#mision-1)** | Genera `mi-sucursal.yaml` y `argocd-application.yaml` con tu perfil. | ⭐ | **`10 XP`** |
+| **[2 · 🐳 Contenedores](#mision-2)** | Prueba las 3 imágenes con Compose y `UID 10001` (Caja multietapa). | ⭐⭐ | **`25 XP`** |
+| **[3 · ⚓ Harbor y Helm](#mision-3)** | Publica en Harbor, despliega con storage dinámico y pasa `helm lint` / `test`. | ⭐⭐⭐ | **`40 XP`** |
+| **[4 · 🛡️ Resiliencia](#mision-4)** | Escala Barista (`1 → 3`), recupera PostgreSQL y valida el bloqueo `:5432`. | ⭐⭐⭐⭐ | **`55 XP`** |
+| **[5 · 🐙 GitOps](#mision-5)** | Demuestra `Auto-Sync` y `Self-Heal` de Argo CD desde tu Fork. | ⭐⭐⭐⭐⭐ | **`60 XP`** |
+| **[6 · 🎓 Entrega](#mision-6)** | Bitácora (`50 XP`) + 2 capturas + validador + Pull Request (`10 XP`). | ⭐⭐⭐⭐ | **`60 XP`** |
+| **Total acreditado** | **200 XP** trabajo técnico + **50 XP** bitácora obligatoria | 🏆 | **`250 XP`** |
 
 <a id="bonus-comunidad"></a>
 
