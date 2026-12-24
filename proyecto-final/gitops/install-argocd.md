@@ -1,10 +1,12 @@
 # 🐙 Guía Paso a Paso: Aprovisionamiento GitOps con Argo CD
 
-En esta guía aprenderás a configurar **Argo CD** en tu clúster Kind para que **tu propio Fork de GitHub** sea la fuente única de verdad de tu sucursal **KubeCafé Express**.
+> 🧭 **Navegación:** ⬅️ [Volver a Misión 5 (Proyecto Final)](../README.md#mision-5) · 🗺️ [Ruta del Proyecto](../README.md#ruta-misiones) · 🏠 [Inicio](../../README.md)
+
+En esta guía aprenderás a configurar **Argo CD** en tu clúster (**Opción A: Kind** u **Opción B: iximiuz Labs**) para que **tu propio Fork de GitHub** sea la fuente única de verdad de tu sucursal **KubeCafé Express**.
 
 ---
 
-## 1️⃣ Instalar Argo CD en el Clúster Kind
+## 1️⃣ Instalar Argo CD en el Clúster
 
 ```bash
 # 1. Crear el namespace e instalar los manifiestos oficiales estables de Argo CD
@@ -57,7 +59,7 @@ Abre **`http://$NODE_IP:$ARGO_PORT`** desde el navegador Firefox del playground 
 kubectl apply -f proyecto-final/gitops/argocd-project.yaml
 
 # 2. Aplicar tu Application personalizado (generado por preparar-mi-sucursal.sh)
-kubectl apply -f aportes-comunidad/soluciones-retos/<TU-USUARIO>/proyecto-final/argocd-application.yaml
+kubectl apply -f aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/argocd-application.yaml
 
 # 3. Ver el estado de sincronización (debe llegar a Synced / Healthy)
 kubectl get applications -n argocd
@@ -71,7 +73,7 @@ kubectl get applications -n argocd
 ## 4️⃣ Las 2 Pruebas Mágicas de GitOps
 
 ### Prueba A: Auto-Sync (Cambio declarativo desde tu Fork)
-1. Edita `aportes-comunidad/soluciones-retos/<TU-USUARIO>/proyecto-final/mi-sucursal.yaml` y cambia:
+1. Edita `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/mi-sucursal.yaml` y cambia:
    ```yaml
    barista:
      replicaCount: 3

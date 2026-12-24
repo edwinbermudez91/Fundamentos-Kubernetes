@@ -1,5 +1,7 @@
 # 📊 Guía Paso a Paso: Observabilidad con Prometheus y Grafana
 
+> 🧭 **Navegación:** ⬅️ [Volver a Bonus Observabilidad (Proyecto Final)](../README.md#bonus-obs) · 🗺️ [Ruta del Proyecto](../README.md#ruta-misiones) · 🏠 [Inicio](../../README.md)
+
 Tu microservicio **Caja** ya expone métricas en formato Prometheus en `/metrics` (`kubecafe_db_up`, `kubecafe_baristas_active`, `kubecafe_orders_total`), y el Helm Chart de `kubecafe-express` incluye un **`ServiceMonitor`** listo para activarse.
 
 En esta guía instalarás **`kube-prometheus-stack`** (Prometheus + Grafana) mediante **Helm** en el namespace `monitoring` y conectarás las métricas en tiempo real de tu sucursal KubeCafé Express.
@@ -93,11 +95,7 @@ echo "📊 Grafana:    http://$NODE_IP:30300 (usuario: admin / pass: KubeCafe202
 
 ---
 
-## ⬅️ Siguiente paso: Volver al Proyecto Final (Misión 6)
-
-- [**Volver a Misión 6 en `proyecto-final/README.md`**](../README.md#mision-6)
-
-### Dashboard de KubeCafé
+## 4️⃣ Dashboard de KubeCafé en Grafana
 
 Para cargar el [dashboard](dashboard.json) en la instalación de esta guía, ejecuta
 desde la raíz del repositorio con el recolector de dashboards de Grafana habilitado.
@@ -112,3 +110,9 @@ En Grafana busca **KubeCafé Express**. El primer panel muestra el mínimo de
 `kubecafe_db_up` entre las instancias de Caja. Un valor de 1 indica que todas las
 instancias que reportan datos tienen conexión. El segundo muestra los pedidos por estado.
 Usa el máximo por estado para evitar contar dos veces los pedidos de la misma base.
+
+---
+
+## ⬅️ Siguiente paso: Volver al Proyecto Final (Misión 6)
+
+- [**Volver a Misión 6 en `proyecto-final/README.md`**](../README.md#mision-6)

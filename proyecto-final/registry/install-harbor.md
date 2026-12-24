@@ -1,5 +1,7 @@
 # 🐳 Guía Paso a Paso: Registry Privado con Harbor vía Helm
 
+> 🧭 **Navegación:** ⬅️ [Volver a Misión 3 (Proyecto Final)](../README.md#mision-3) · 🗺️ [Ruta del Proyecto](../README.md#ruta-misiones) · 🏠 [Inicio](../../README.md)
+
 En entornos multi-nodo o con máquina pivote (como `dev-machine` en **iximiuz Labs**), las imágenes construidas con `docker build` solo existen en la máquina pivote y **los nodos worker del clúster no pueden descargarlas**.
 
 Para resolverlo de forma profesional, instalaremos **Harbor** (registro OCI/Docker empresarial) **dentro del clúster Kubernetes usando Helm** y publicaremos ahí nuestras 3 imágenes (`caja`, `barista`, `mostrador`). Así funcionará igual tanto en **Kind local** como en **iximiuz Labs**, tanto para **Helm (Misión 3)** como para **Argo CD (Misión 5)**.
