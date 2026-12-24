@@ -206,7 +206,7 @@ Si cambias el enlace se vuelve a evaluar. Una publicación no puntúa dos veces.
 
 <a id="mision-0"></a>
 
-<img src="../recursos/titulos/pf-mision-0.svg" width="100%" alt="Misión 0: Prerrequisitos y Elección de Clúster" />
+<img src="../recursos/titulos/pf-mision-0.svg?v=2" width="100%" alt="Misión 0: Prerrequisitos y Elección de Clúster" />
 
 > [!IMPORTANT]
 > **Elige UNA sola opción** para todo el Proyecto Final:
@@ -282,7 +282,7 @@ kubectl get pods -n kube-system -l k8s-app=cilium
 
 <a id="mision-1"></a>
 
-<img src="../recursos/titulos/pf-mision-1.svg" width="100%" alt="Misión 1: Pon tu Marca Real en el Proyecto" />
+<img src="../recursos/titulos/pf-mision-1.svg?v=2" width="100%" alt="Misión 1: Pon tu Marca Real en el Proyecto" />
 
 1. **Asegúrate de trabajar sobre tu propio Fork sincronizado** en GitHub (`https://github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes`) y de estar en la raíz del repositorio:
    ```bash
@@ -312,7 +312,7 @@ kubectl get pods -n kube-system -l k8s-app=cilium
 
 <a id="mision-2"></a>
 
-<img src="../recursos/titulos/pf-mision-2.svg" width="100%" alt="Misión 2: Containeriza tu Cafetería" />
+<img src="../recursos/titulos/pf-mision-2.svg?v=2" width="100%" alt="Misión 2: Containeriza tu Cafetería" />
 
 En esta misión construirás las 3 imágenes endurecidas (Caja con construcción multietapa, Barista y Mostrador), validarás que corren como **usuario no-root (`UID 10001`)** y probarás el flujo completo en local con Docker Compose:
 
@@ -368,7 +368,7 @@ docker compose ps
 
 <a id="mision-3"></a>
 
-<img src="../recursos/titulos/pf-mision-3.svg" width="100%" alt="Misión 3: Registry Harbor y Despliegue Dinámico" />
+<img src="../recursos/titulos/pf-mision-3.svg?v=2" width="100%" alt="Misión 3: Registry Harbor y Despliegue Dinámico" />
 
 En entornos con máquina pivote (como `dev-machine` en **iximiuz Labs**) o múltiples nodos, las imágenes construidas en Misión 2 solo viven en esa máquina. Para que los nodos del clúster (y luego **Argo CD** en Misión 5) puedan descargarlas siempre, instalaremos **Harbor Registry vía Helm** antes de desplegar nuestra aplicación.
 
@@ -444,7 +444,7 @@ helm test kubecafe -n kubecafe-express
 
 <a id="mision-4"></a>
 
-<img src="../recursos/titulos/pf-mision-4.svg" width="100%" alt="Misión 4: Pruebas de Fuego y Resiliencia" />
+<img src="../recursos/titulos/pf-mision-4.svg?v=2" width="100%" alt="Misión 4: Pruebas de Fuego y Resiliencia" />
 
 Ejecuta las **4 pruebas prácticas** y anota lo observado en tu `bitacora.md`:
 
@@ -519,7 +519,7 @@ kubectl run pod-inseguro --image=busybox:1.36 -n kubecafe-express \
 
 <a id="mision-5"></a>
 
-<img src="../recursos/titulos/pf-mision-5.svg" width="100%" alt="Misión 5: Aprovisionamiento con Argo CD" />
+<img src="../recursos/titulos/pf-mision-5.svg?v=2" width="100%" alt="Misión 5: Aprovisionamiento con Argo CD" />
 
 En esta misión cederás el control del despliegue a **Argo CD** para que **tu propio Fork de GitHub** sea la única fuente de verdad.
 
@@ -587,7 +587,7 @@ helm uninstall kubecafe -n kubecafe-express
 
 <a id="bonus-obs"></a>
 
-<img src="../recursos/titulos/pf-mision-obs.svg" width="100%" alt="Bonus: Monitoreo con Prometheus y Grafana" />
+<img src="../recursos/titulos/pf-mision-obs.svg?v=2" width="100%" alt="Bonus: Monitoreo con Prometheus y Grafana" />
 
 Conecta tu sucursal **KubeCafé Express** a un stack real de observabilidad con **Prometheus** y **Grafana** para monitorear en tiempo real los pedidos (`kubecafe_orders_total`), baristas activos (`kubecafe_baristas_active`) y estado de PostgreSQL (`kubecafe_db_up`).
 
@@ -600,7 +600,7 @@ Conecta tu sucursal **KubeCafé Express** a un stack real de observabilidad con 
 
 <a id="mision-6"></a>
 
-<img src="../recursos/titulos/pf-mision-6.svg" width="100%" alt="Misión 6: Evidencias, Bitácora y Pull Request" />
+<img src="../recursos/titulos/pf-mision-6.svg?v=2" width="100%" alt="Misión 6: Evidencias, Bitácora y Pull Request" />
 
 #### Validación de Argo CD
 
