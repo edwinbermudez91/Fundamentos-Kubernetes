@@ -123,35 +123,35 @@
         }
 
         .conn-line.active-blue {
-            stroke: #F7C948;
+            stroke: #3B82F6;
             stroke-width: 3.5;
             stroke-dasharray: 8 6;
             animation: dashFlow 0.65s linear infinite;
-            filter: drop-shadow(0 0 6px #F7C948);
+            filter: drop-shadow(0 0 7px #3B82F6);
         }
 
         .conn-line.active-green {
-            stroke: #E87524;
+            stroke: #22C55E;
             stroke-width: 3.5;
             stroke-dasharray: 8 6;
             animation: dashFlow 0.65s linear infinite;
-            filter: drop-shadow(0 0 6px #E87524);
+            filter: drop-shadow(0 0 7px #22C55E);
         }
 
         .conn-line.active-amber {
-            stroke: #F7C948;
+            stroke: #F59E0B;
             stroke-width: 3.5;
             stroke-dasharray: 8 6;
             animation: dashFlow 0.65s linear infinite;
-            filter: drop-shadow(0 0 6px #F7C948);
+            filter: drop-shadow(0 0 7px #F59E0B);
         }
 
         .conn-line.active-rose {
-            stroke: #E87524;
+            stroke: #EF4444;
             stroke-width: 3.5;
             stroke-dasharray: 8 6;
             animation: dashFlow 0.65s linear infinite;
-            filter: drop-shadow(0 0 6px #E87524);
+            filter: drop-shadow(0 0 7px #EF4444);
         }
 
         @keyframes dashFlow {
@@ -275,32 +275,32 @@
             <div class="flex flex-wrap items-center bg-slate-900/95 p-1 rounded-xl border border-slate-800 gap-1">
                 <button id="btn-flow-1" onclick="switchFlow(1)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-k8s-blue text-white shadow-[0_0_15px_rgba(50,108,229,0.4)]">
-                    <span class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse"></span>
                     <span>1. Despliegue (<code class="font-mono">apply</code>)</span>
                 </button>
                 <button id="btn-flow-2" onclick="switchFlow(2)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
-                    <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                     <span>2. Tráfico Cliente (<code class="font-mono">curl</code>)</span>
                 </button>
                 <button id="btn-flow-3" onclick="switchFlow(3)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                     <span>3. Auto-Curación (Self-Healing)</span>
                 </button>
                 <button id="btn-flow-4" onclick="switchFlow(4)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
-                    <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                     <span>4. Diagnóstico (Retos Rotos)</span>
                 </button>
                 <button id="btn-flow-5" onclick="switchFlow(5)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
                     <span>5. StatefulSet + PVC</span>
                 </button>
                 <button id="btn-flow-6" onclick="switchFlow(6)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
                     <span>6. Helm (Rollback)</span>
                 </button>
             </div>
