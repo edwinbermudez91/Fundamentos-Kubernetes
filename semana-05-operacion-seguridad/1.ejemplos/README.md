@@ -16,6 +16,8 @@ git pull origin main
 
 ---
 
+<a id="indice"></a>
+
 ## 📑 Índice de Laboratorios
 
 | Archivo | Concepto Clave | Equivalente en ☕ KubeCafé |
@@ -29,7 +31,9 @@ git pull origin main
 
 ---
 
-## 📊 Preparación (Antes de los Ejercicios): ¿Cómo ver las métricas? — ¿Cuál escoger?
+<details>
+<summary><img src="../../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📊 Preparación (opcional antes de los ejercicios): ¿cómo ver las métricas? (Opción A / B / C)</b></summary>
+<br>
 
 En el **Lab 2** veremos cómo un contenedor consume memoria hasta morir por `OOMKilled`. Antes de empezar, elige **una** de estas 3 opciones según los recursos de tu equipo:
 
@@ -85,7 +89,11 @@ echo "📊 Grafana: http://$NODE_IP:30300  (usuario: admin | pass: prom-operator
 > container_memory_working_set_bytes{pod=~"oom-demo.*", container="stress-mem"} / 1024 / 1024
 > ```
 
+</details>
+
 ---
+
+<a id="lab-01"></a>
 
 ## 🌡️ Lab 1: Sondas de Salud (`Startup`, `Readiness` y `Liveness`)
 
@@ -158,7 +166,12 @@ kubectl describe endpointslices.discovery.k8s.io -l kubernetes.io/service-name=c
 > - Verás el evento `Unhealthy: Liveness probe failed: HTTP probe failed with statuscode: 404` y `Killing container web`.
 > - El Pod se reinicia solo (`RESTARTS: 1`), recupera `/usr/share/nginx/html/index.html` y `/tmp/ready`, y vuelve a **`1/1 Running`** con **`Ready: true`** en el `EndpointSlice` de `cafetera-probes-svc`.
 
+> ⬆️ [Índice](#indice) · ➡️ [Siguiente: Lab 2](#lab-02)
+
+
 ---
+
+<a id="lab-02"></a>
 
 ## ⚡ Lab 2: `requests`, `limits` y Simulación de `OOMKilled` (`Exit Code 137`)
 
@@ -225,7 +238,12 @@ kubectl logs -f deployment/oom-demo
 > `kubectl top` (y las gráficas en vivo de **Headlamp**) dependen de `metrics-server`, que muestrea cada 15–60s y **no guarda historial** cuando un Pod muere rápido por `OOMKilled`.  
 > Para conservar la gráfica exacta de `container_memory_working_set_bytes` antes y después de un `OOMKilled`, conecta tu clúster con **Prometheus + Grafana** siguiendo el [**Lab 09 de Blindando-Kubernetes**](https://github.com/edwinbermudez91/blindando-kubernetes/tree/main/09-monitoring-prometheus-grafana).
 
+> ⬅️ [Lab 1](#lab-01) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Lab 3](#lab-03)
+
+
 ---
+
+<a id="lab-03"></a>
 
 ## 🏢 Lab 3: `Namespace`, `ResourceQuota` y `LimitRange`
 
@@ -269,7 +287,12 @@ kubectl describe resourcequota cuota-sucursal -n kubecafe-sucursal
 ```
 > 💡 **Respuesta esperada:** aunque `03d-pod-sin-limites.yaml` no declara `resources`, verás `Limits: cpu 150m, memory 128Mi` y `Requests: cpu 50m, memory 64Mi` inyectados por el `LimitRange`, y el `ResourceQuota` mostrando `pods: 1 / 4` junto con el consumo acumulado. *(También conservamos [`03-namespace-resourcequota-limitrange.yaml`](./03-namespace-resourcequota-limitrange.yaml) con los 4 recursos juntos para referencia o limpieza rápida).*
 
+> ⬅️ [Lab 2](#lab-02) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Lab 4](#lab-04)
+
+
 ---
+
+<a id="lab-04"></a>
 
 ## 🛡️ Lab 4: Endurecimiento de Contenedor (`SecurityContext`)
 
@@ -359,7 +382,12 @@ kubectl delete pod prueba-root-bloqueado --ignore-not-found
 ```
 > 💡 **Respuesta esperada:** el API Server / Kubelet bloquea el Pod (`runAsNonRoot` no permite `runAsUser: 0` ni imágenes que arranquen como `root`).
 
+> ⬅️ [Lab 3](#lab-03) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Lab 5](#lab-05)
+
+
 ---
+
+<a id="lab-05"></a>
 
 ## 🪪 Lab 5: Control de Acceso `RBAC` (`ServiceAccount` + `Role` + `RoleBinding`)
 
@@ -425,7 +453,12 @@ kubectl auth can-i --list --as=system:serviceaccount:default:barista-readonly
 > - `delete pods`, `get secrets` y `get pods -n kube-system` ➔ **`no`**
 > - `can-i --list` muestra `pods` con `[get list watch]` (junto con permisos básicos de descubrimiento de API).
 
+> ⬅️ [Lab 4](#lab-04) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Lab 6](#lab-06)
+
+
 ---
+
+<a id="lab-06"></a>
 
 ## 🧱 Lab 6: Aislamiento de Red con `NetworkPolicy` (3 Ejercicios)
 
@@ -503,7 +536,12 @@ kubectl exec -n kubecafe-externo cliente-externo -- wget -qO- --timeout=2 http:/
 ```
 > 💡 **Respuesta esperada:** aunque `cliente-externo` tiene `rol=backend`, al estar en otro namespace queda bloqueado hasta que `kubecafe-externo` recibe la etiqueta `acceso=autorizado`.
 
+> ⬅️ [Lab 5](#lab-05) · ⬆️ [Índice](#indice) · ➡️ [Limpieza y cierre](#limpieza)
+
+
 ---
+
+<a id="limpieza"></a>
 
 ## 🧹 Limpieza de los Ejemplos
 ```bash

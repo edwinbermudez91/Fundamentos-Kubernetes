@@ -20,6 +20,8 @@ cd Fundamentos-Kubernetes
 
 ---
 
+<a id="indice"></a>
+
 ## 📑 Índice de Ejemplos
 
 | Manifiesto | Concepto Clave | Equivalente en ☕ KubeCafé |
@@ -31,6 +33,8 @@ cd Fundamentos-Kubernetes
 | [`05-deployment-ia-inferencia.yaml`](./05-deployment-ia-inferencia.yaml) | Microservicio de Inferencia de IA escalable | Barista Virtual recomendador de café con escalado horizontal. |
 
 ---
+
+<a id="lab-01"></a>
 
 ## 🚀 Laboratorio 1: Tu Primer Deployment y la Magia del Self-Healing
 
@@ -85,7 +89,12 @@ kubectl get pods -l app=cafecito
 **¿Qué ocurrió?**  
 El Pod que borraste dice `Terminating`, pero **en menos de 1 segundo nació un Pod nuevo** con otro nombre para mantener la promesa de las **3 réplicas** activas. ¡Esto es lo que salva a las empresas en incidentes de madrugada!
 
+> ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 2](#lab-02)
+
+
 ---
+
+<a id="lab-02"></a>
 
 ## 📈 Laboratorio 2: Escalado Horizontal en Vivo (Hora Pico en KubeCafé)
 
@@ -106,7 +115,12 @@ Abre `01-primer-deployment-replicas.yaml`, cambia `replicas: 3` a `replicas: 4` 
 kubectl apply -f $PWD/semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml
 ```
 
+> ⬅️ [Laboratorio 1](#lab-01) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 3](#lab-03)
+
+
 ---
+
+<a id="lab-03"></a>
 
 ## 🔄 Laboratorio 3: Rolling Update (Actualización con Cero Caídas)
 
@@ -145,7 +159,12 @@ kubectl rollout status deployment/api-pedidos-rolling
 kubectl rollout history deployment/api-pedidos-rolling
 ```
 
+> ⬅️ [Laboratorio 2](#lab-02) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 4](#lab-04)
+
+
 ---
+
+<a id="lab-04"></a>
 
 ## 🚨 Laboratorio 4: El Botón de Pánico (*Rollback* en 3 Segundos)
 
@@ -171,7 +190,12 @@ kubectl rollout undo deployment/api-pedidos-rolling
 kubectl rollout status deployment/api-pedidos-rolling
 ```
 
+> ⬅️ [Laboratorio 3](#lab-03) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 5](#lab-05)
+
+
 ---
+
+<a id="lab-05"></a>
 
 ## 🧹 Laboratorio 5: Estrategia `Recreate` (`03-estrategia-recreate.yaml`)
 
@@ -188,7 +212,12 @@ kubectl set image deployment/batch-procesador-recreate worker=busybox:1.36
 kubectl get pods -l app=batch-procesador -w
 ```
 
+> ⬅️ [Laboratorio 4](#lab-04) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 6](#lab-06)
+
+
 ---
+
+<a id="lab-06"></a>
 
 ## 🛡️ Laboratorio 6: Estándar de Producción (`04-deployment-con-recursos-y-probes.yaml`)
 
@@ -209,7 +238,12 @@ kubectl port-forward deployment/portal-clientes-prod 8080:8080
 ```
 Abre **[http://localhost:8080](http://localhost:8080)** en tu navegador para confirmar que Nginx responde correctamente.
 
+> ⬅️ [Laboratorio 5](#lab-05) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 7](#lab-07)
+
+
 ---
+
+<a id="lab-07"></a>
 
 ## 🤖 Laboratorio 7: Barista IA (Inferencia Escalable)
 
@@ -239,7 +273,12 @@ Respuesta esperada:
 ```
 Si escalas el deployment con `kubectl scale deployment barista-ia --replicas=5`, tendrás un clúster de microservicios de IA balanceado y altamente disponible.
 
+> ⬅️ [Laboratorio 6](#lab-06) · ⬆️ [Índice](#indice) · ➡️ [Limpieza y cierre](#limpieza)
+
+
 ---
+
+<a id="limpieza"></a>
 
 ## 🧹 Limpieza del Laboratorio
 Cuando termines de practicar, puedes eliminar los deployments creados:

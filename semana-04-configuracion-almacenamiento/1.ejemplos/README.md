@@ -22,6 +22,8 @@ git pull origin main
 
 ---
 
+<a id="indice"></a>
+
 ## 📑 Índice de Ejemplos
 
 | Manifiesto | Concepto Clave | Equivalente en ☕ KubeCafé |
@@ -36,6 +38,8 @@ git pull origin main
 | [`08-statefulset-mysql-headless-app.yaml`](./08-statefulset-mysql-headless-app.yaml) | `StatefulSet` (MySQL) + `Headless Service` + Backend + Frontend | Bóveda de base de datos con nombre fijo (`mysql-0`), disco propio y app completa. |
 
 ---
+
+<a id="lab-01"></a>
 
 ## 🧂 Laboratorio 1: `ConfigMap` como Variables de Entorno
 
@@ -93,7 +97,12 @@ kubectl exec -it barista-config-env -- sh
 > MODO_DEBUG=false
 > ```
 
+> ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 2](#lab-02)
+
+
 ---
+
+<a id="lab-02"></a>
 
 ## 📄 Laboratorio 2: `ConfigMap` para Web HTML, Config de Nginx y `NodePort`
 
@@ -211,7 +220,12 @@ curl -i http://$NODE_IP:30084/healthz
 ```
 > 💡 **Respuesta esperada:** Verás que nació un Pod nuevo, en `describe` aparece `Name: kubecafe-nginx-conf-v2`, y `/healthz` ahora responde **`OK - Nginx v2 desde nuevo ConfigMap`** (y `/` trae el header `X-KubeCafe-Config: ConfigMap-Nginx-v2`).
 
+> ⬅️ [Laboratorio 1](#lab-01) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 3](#lab-03)
+
+
 ---
+
+<a id="lab-03"></a>
 
 ## 🔐 Laboratorio 3: App 3 Capas con `Secret` (Frontend ➔ Backend ➔ PostgreSQL)
 
@@ -346,7 +360,12 @@ curl -s http://$NODE_IP:30085/api/status
 > {"status": "ok", "auth": "API_KEY del Secret validada", "db": "db-postgres-svc:5432 CONECTADA", "db_user": "barista_admin", "db_name": "kubecafe"}
 > ```
 
+> ⬅️ [Laboratorio 2](#lab-02) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 4](#lab-04)
+
+
 ---
+
+<a id="lab-04"></a>
 
 ## ⏳ Laboratorio 4: `emptyDir` (Efímero) vs `hostPath` (Nodo)
 
@@ -434,7 +453,12 @@ kubectl exec pod-almacenamiento-local -- sh -c "cat /tmp-bandeja/pedidos.log && 
 > - **`/nodo-estante/historial.log` (`hostPath`):** conserva **2 líneas** (la del Pod anterior + la del Pod nuevo) porque el archivo quedó guardado en `/tmp/kubecafe-nodo-estante` del nodo `$NODO`.
 > - 📌 **Por qué en producción no usamos `hostPath`:** si el Pod llega a caer en otro nodo distinto, no verá esa carpeta. Por eso en los Labs 5–8 usamos **`PV` / `PVC`**.
 
+> ⬅️ [Laboratorio 3](#lab-03) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 5](#lab-05)
+
+
 ---
+
+<a id="lab-05"></a>
 
 ## 🧱 Laboratorio 5: `PV` y `PVC` Paso a Paso — De `Available` a `Bound` y Persistencia entre Pods Distintos
 
@@ -634,7 +658,12 @@ curl -s http://$NODE_IP:$NODE_PORT
 > ```
 > ¡Un Pod diferente (`nginx`) acaba de leer exactamente lo que guardó el Pod anterior (`busybox`) antes de ser eliminado!
 
+> ⬅️ [Laboratorio 4](#lab-04) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 6](#lab-06)
+
+
 ---
+
+<a id="lab-06"></a>
 
 ## 📦 Laboratorio 6: `PersistentVolume` (`PV`) y `PersistentVolumeClaim` (`PVC`) en un Manifiesto
 
@@ -678,7 +707,12 @@ kubectl exec inventario-bodega-pod -- ls -la /datos
 > 📌 **Observa:** Cuando `STATUS` dice **`Bound`**, significa que Kubernetes encontró una bodega (`PV`) compatible y la conectó exitosamente a tu solicitud (`PVC`).  
 > ℹ️ **Diferencia clave con el Lab 7:** aquí (`Lab 5` y `Lab 6`) usamos `storageClassName: manual-lab5` / `manual` que **no existen como recurso `StorageClass`** en `kubectl get sc`. Sirven solo como etiqueta para emparejar tu `PVC` con el `PV` que creaste a mano.
 
+> ⬅️ [Laboratorio 5](#lab-05) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 7](#lab-07)
+
+
 ---
+
+<a id="lab-07"></a>
 
 ## 🔄 Laboratorio 7: `StorageClass` Dinámico y Prueba de Persistencia ante Caídas
 
@@ -755,7 +789,12 @@ kubectl logs deployment/caja-persistente
 > ```
 > ¡Acabas de comprobar que tu información sobrevivió a la destrucción del Pod gracias al `PVC`!
 
+> ⬅️ [Laboratorio 6](#lab-06) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 8](#lab-08)
+
+
 ---
+
+<a id="lab-08"></a>
 
 ## 🗄️ Laboratorio 8: `StatefulSet` (MySQL) + `Headless Service` + Backend + Frontend
 
@@ -893,7 +932,12 @@ kubectl exec deployment/kubecafe-mysql-backend -- nslookup mysql-headless.defaul
 
 *(Recuerda volver a `1` réplica o limpiar al terminar: `kubectl scale statefulset/mysql --replicas=1`)*
 
+> ⬅️ [Laboratorio 7](#lab-07) · ⬆️ [Índice](#indice) · ➡️ [Limpieza y cierre](#limpieza)
+
+
 ---
+
+<a id="limpieza"></a>
 
 ## 🧹 Limpieza de los Ejemplos
 

@@ -20,6 +20,8 @@ cd Fundamentos-Kubernetes
 
 ---
 
+<a id="indice"></a>
+
 ## 📑 Índice de Ejemplos
 
 | Manifiesto | Concepto Clave | Equivalente en ☕ KubeCafé |
@@ -43,6 +45,8 @@ cd Fundamentos-Kubernetes
 
 ---
 
+<a id="lab-01"></a>
+
 ## 🌐 Laboratorio 1: Service `ClusterIP`, `Endpoints` y `EndpointSlices`
 
 ### Paso 1: Despliega la cocina y su Service interno
@@ -61,7 +65,12 @@ kubectl get pods -l app=kubecafe-cocina -o wide
 >
 > 📌 **¿Por qué existen ambos?** `Endpoints` es el objeto clásico (un único recurso para todas las IPs del Service, lo que se vuelve pesado cuando hay miles de Pods). **`EndpointSlices`** es su sucesor moderno en Kubernetes: divide los destinos en fragmentos más pequeños y eficientes para `kube-proxy` y el plano de control.
 
+> ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 2](#lab-02)
+
+
 ---
+
+<a id="lab-02"></a>
 
 ## 🚪 Laboratorio 2: Exposición Directa con `NodePort`
 
@@ -97,7 +106,12 @@ done
 ```
 *(Si usas **Kind** o **Docker Desktop** en macOS/Windows y las IPs internas de los nodos no son alcanzables desde tu host, usa `kubectl port-forward svc/menu-nodeport-svc 8081:80` y abre `http://localhost:8081`).*
 
+> ⬅️ [Laboratorio 1](#lab-01) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 3](#lab-03)
+
+
 ---
+
+<a id="lab-03"></a>
 
 ## 🧭 Laboratorio 3: Descubrimiento DNS con `CoreDNS` (Cross-Namespace)
 
@@ -126,7 +140,12 @@ kubectl exec -n kubecafe-salon mesero-tester -- curl -s http://cocina-svc.defaul
 kubectl exec -n kubecafe-salon mesero-tester -- curl -v http://cocina-svc.default.svc.cluster.local
 ```
 
+> ⬅️ [Laboratorio 2](#lab-02) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 4](#lab-04)
+
+
 ---
+
+<a id="lab-04"></a>
 
 ## ⚡ Laboratorio 4: Modo Imperativo Paso a Paso (Sin escribir YAML)
 
@@ -196,7 +215,12 @@ kubectl delete deployment cocina-imp --ignore-not-found
 kubectl delete namespace salon-imp --ignore-not-found
 ```
 
+> ⬅️ [Laboratorio 3](#lab-03) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 5](#lab-05)
+
+
 ---
+
+<a id="lab-05"></a>
 
 ## 🔗 Laboratorio 5 (Integrador): Frontend (`NodePort`) ➔ Backend (`ClusterIP` + FQDN)
 
@@ -242,7 +266,12 @@ done
 > 💡 **Respuesta esperada:** Verás 6 líneas JSON como `{"cafeteria":"KubeCafe","backend_pod":"api-backend-..."}` donde **`backend_pod` cambia entre las 3 réplicas**, demostrando el balanceo de carga del Service `ClusterIP`. También puedes abrir `http://$NODE_IP:30090/` en Firefox (iximiuz puerto `3000`) y hacer clic en **`🚀 Llamar a /api`**.
 > *(En Kind/Docker Desktop en macOS/Windows: `kubectl port-forward svc/web-frontend-svc 8090:80` y abre `http://localhost:8090/`).*
 
+> ⬅️ [Laboratorio 4](#lab-04) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 6](#lab-06)
+
+
 ---
+
+<a id="lab-06"></a>
 
 ## 🐤 Laboratorio 6: Canary Deployment con solo `Service` (`75% v1` / `25% v2`)
 
@@ -276,7 +305,12 @@ kubectl run canary-tester --image=curlimages/curl:8.10.1 --rm --attach --restart
 > kubectl scale deployment barista-v1 --replicas=0
 > ```
 
+> ⬅️ [Laboratorio 5](#lab-05) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 7](#lab-07)
+
+
 ---
+
+<a id="lab-07"></a>
 
 ## ⚖️ Laboratorio 7: Service `LoadBalancer` con Cilium (`IPPool` + `L2 Announcements`)
 
@@ -368,7 +402,12 @@ Luego abre el modal **Expose HTTP(S) Ports** en iximiuz:
 - **Port:** `3000`
 - Haz clic en **EXPOSE**, abre la URL generada y entra a `http://172.16.0.200` (verás la tarjeta de KubeCafé y el botón **`🔄 Recargar para probar balanceo`**).
 
+> ⬅️ [Laboratorio 6](#lab-06) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 8](#lab-08)
+
+
 ---
+
+<a id="lab-08"></a>
 
 ## 🏛️ Laboratorio 8: Enrutamiento HTTP Moderno con Gateway API (Cilium)
 
@@ -482,7 +521,12 @@ Cada ejemplo tiene su propio manifiesto y su propia ruta para que puedas probarl
    ```
    > 💡 **Respuesta esperada:** Aproximadamente **8 respuestas** dirán **`Cocina KubeCafé`** y **2 respuestas** dirán **`Menú KubeCafé`**.
 
+> ⬅️ [Laboratorio 7](#lab-07) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 9](#lab-09)
+
+
 ---
+
+<a id="lab-09"></a>
 
 ## 🚦 Laboratorio 9: Canary Deployment Fácil con Gateway API (`80%` / `20%`)
 
@@ -517,7 +561,12 @@ done
 ```
 > 💡 **Observa:** Alrededor de 8 respuestas dirán `Menu v1.0 (Estable - 80%)` y 2 dirán `Menu v2.0 (Canary - 20%)`. Para pasar el 100% del tráfico a `v2`, solo cambia `weight: 0` en `menu-v1-svc` y `weight: 100` en `menu-v2-svc`.
 
+> ⬅️ [Laboratorio 8](#lab-08) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 10](#lab-10)
+
+
 ---
+
+<a id="lab-10"></a>
 
 ## 🤖 Laboratorio 10: AI Gateway — Frontend con Gateway API consumiendo 2 Modelos de IA (Ollama)
 
@@ -560,7 +609,12 @@ curl -s http://$GW_IP/ia/avanzado
 ```
 *(También puedes abrir `http://$GW_IP/` en tu navegador para usar los botones del selector de modelos).*
 
+> ⬅️ [Laboratorio 9](#lab-09) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Bonus Lab](#lab-11)
+
+
 ---
+
+<a id="lab-11"></a>
 
 ## 🌟 Bonus Lab: Gateway API Inference Extension (Lo nuevo en K8s para IA en CPU)
 
@@ -666,7 +720,12 @@ kubectl get httproute kubecafe-chat-ui-route
 echo "Abre en tu navegador (ej. Firefox en iximiuz): http://$GW_IP/chat"
 ```
 
+> ⬅️ [Laboratorio 10](#lab-10) · ⬆️ [Índice](#indice) · ➡️ [Limpieza y cierre](#limpieza)
+
+
 ---
+
+<a id="limpieza"></a>
 
 ## 🖥️ Tip Visual en iximiuz: Navegador Firefox en el puerto `3000`
 

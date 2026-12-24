@@ -138,13 +138,13 @@ Sigue los 7 ejemplos en orden desde [`1.ejemplos/README.md`](./1.ejemplos/README
 
 | # | Archivo YAML | Nombre del Pod (`metadata.name`) | Qué aprenderás | Guía paso a paso |
 | :-: | :--- | :--- | :--- | :--- |
-| **01** | [`01-mi-primer-pod.yaml`](./1.ejemplos/01-mi-primer-pod.yaml) | `hola-medellin` | Estructura básica mínima de un Pod | [Ver paso a paso](./1.ejemplos/README.md#-7-detalle-y-ejecución-de-ejemplo-01-tu-primer-pod-básico-01-mi-primer-podyaml) |
-| **02** | [`02-pod-multi-contenedor.yaml`](./1.ejemplos/02-pod-multi-contenedor.yaml) | `pod-dos-contenedores` | Patrón *Sidecar* y volumen `emptyDir` compartido | [Ver paso a paso](./1.ejemplos/README.md#-8-detalle-y-ejecución-de-ejemplo-02-pod-multi-contenedor--patrón-sidecar-02-pod-multi-contenedoryaml) |
-| **03** | [`03-pod-con-recursos-y-env.yaml`](./1.ejemplos/03-pod-con-recursos-y-env.yaml) | `pod-recursos-y-variables` | `requests`, `limits` y Downward API (`fieldRef`) | [Ver paso a paso](./1.ejemplos/README.md#-9-detalle-y-ejecución-de-ejemplo-03-recursos-y-variables-con-downward-api-03-pod-con-recursos-y-envyaml) |
-| **04** | [`04-pod-con-init-container.yaml`](./1.ejemplos/04-pod-con-init-container.yaml) | `pod-con-init-container` | Tareas previas con `initContainers` | [Ver paso a paso](./1.ejemplos/README.md#-10-detalle-y-ejecución-de-ejemplo-04-inicialización-con-initcontainers-04-pod-con-init-containeryaml) |
-| **05** | [`05-pod-con-health-checks.yaml`](./1.ejemplos/05-pod-con-health-checks.yaml) | `pod-con-health-checks` | `readinessProbe` y `livenessProbe` (*Self-Healing*) | [Ver paso a paso](./1.ejemplos/README.md#-11-detalle-y-ejecución-de-ejemplo-05-sondas-de-salud-y-auto-recuperación-05-pod-con-health-checksyaml) |
-| **06** | [`06-pod-inferencia-ia-ollama.yaml`](./1.ejemplos/06-pod-inferencia-ia-ollama.yaml) | `pod-inferencia-ia` | Inferencia LLM local en CPU con **Ollama** | [Ver paso a paso](./1.ejemplos/README.md#-12-detalle-y-ejecución-de-ejemplo-06-pod-de-inferencia-de-ia-local-en-kubernetes-ollama) |
-| **07** | [`07-pod-observabilidad-metricas-logs.yaml`](./1.ejemplos/07-pod-observabilidad-metricas-logs.yaml) | `pod-observabilidad-kubecafe` | Métricas **Prometheus** (`:9113/metrics`) y logs JSON | [Ver paso a paso](./1.ejemplos/README.md#-13-detalle-y-ejecución-de-ejemplo-07-observabilidad-sencilla-métricas-logs-y-eventos) |
+| **01** | [`01-mi-primer-pod.yaml`](./1.ejemplos/01-mi-primer-pod.yaml) | `hola-medellin` | Estructura básica mínima de un Pod | [Ver paso a paso](./1.ejemplos/README.md#ejemplo-01) |
+| **02** | [`02-pod-multi-contenedor.yaml`](./1.ejemplos/02-pod-multi-contenedor.yaml) | `pod-dos-contenedores` | Patrón *Sidecar* y volumen `emptyDir` compartido | [Ver paso a paso](./1.ejemplos/README.md#ejemplo-02) |
+| **03** | [`03-pod-con-recursos-y-env.yaml`](./1.ejemplos/03-pod-con-recursos-y-env.yaml) | `pod-recursos-y-variables` | `requests`, `limits` y Downward API (`fieldRef`) | [Ver paso a paso](./1.ejemplos/README.md#ejemplo-03) |
+| **04** | [`04-pod-con-init-container.yaml`](./1.ejemplos/04-pod-con-init-container.yaml) | `pod-con-init-container` | Tareas previas con `initContainers` | [Ver paso a paso](./1.ejemplos/README.md#ejemplo-04) |
+| **05** | [`05-pod-con-health-checks.yaml`](./1.ejemplos/05-pod-con-health-checks.yaml) | `pod-con-health-checks` | `readinessProbe` y `livenessProbe` (*Self-Healing*) | [Ver paso a paso](./1.ejemplos/README.md#ejemplo-05) |
+| **06** | [`06-pod-inferencia-ia-ollama.yaml`](./1.ejemplos/06-pod-inferencia-ia-ollama.yaml) | `pod-inferencia-ia` | Inferencia LLM local en CPU con **Ollama** | [Ver paso a paso](./1.ejemplos/README.md#ejemplo-06) |
+| **07** | [`07-pod-observabilidad-metricas-logs.yaml`](./1.ejemplos/07-pod-observabilidad-metricas-logs.yaml) | `pod-observabilidad-kubecafe` | Métricas **Prometheus** (`:9113/metrics`) y logs JSON | [Ver paso a paso](./1.ejemplos/README.md#ejemplo-07) |
 
 ### Paso 3: Conéctate a tu Pod desde tu navegador
 Usa `port-forward` para abrir un túnel desde tu computador hasta el Pod:

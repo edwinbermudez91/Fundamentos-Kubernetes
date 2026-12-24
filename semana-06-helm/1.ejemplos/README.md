@@ -20,6 +20,8 @@ git pull origin main
 
 ---
 
+<a id="indice"></a>
+
 ## 📑 Índice de Laboratorios
 
 | Lab | Tema | Comandos clave | Qué comprobarás |
@@ -31,6 +33,8 @@ git pull origin main
 | **05** | Pruebas automatizadas con `helm test` | `"helm.sh/hook": test`, `helm test <release> --logs` | Verificar conectividad HTTP real dentro del clúster tras el despliegue |
 
 ---
+
+<a id="lab-01"></a>
 
 ## 📦 Lab 1: Instalar un Chart desde un Repositorio Oficial
 
@@ -67,7 +71,12 @@ bitnami/nginx   18.x.x          1.27.x          NGINX Open Source is a web serve
 ```
 Y en el paso 3 verás las secciones `USER-SUPPLIED VALUES:`, `COMPUTED VALUES:` y `MANIFEST:` con los YAML generados en pantalla, pero `kubectl get pods` seguirá vacío porque `--dry-run` no aplica nada.
 
+> ⬆️ [Índice](#indice) · ➡️ [Siguiente: Lab 2](#lab-02)
+
+
 ---
+
+<a id="lab-02"></a>
 
 ## 🏗️ Lab 2: Anatomía de `kubecafe-chart/` y `helm create`
 
@@ -109,7 +118,12 @@ semana-06-helm/1.ejemplos/kubecafe-chart/templates/tests:
 test-connection.yaml
 ```
 
+> ⬅️ [Lab 1](#lab-01) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Lab 3](#lab-03)
+
+
 ---
+
+<a id="lab-03"></a>
 
 ## 🔍 Lab 3: `helm lint`, `helm template` y Despliegue (`dev` vs `prod`)
 
@@ -227,7 +241,12 @@ kubectl get deployments,svc,pods -l app.kubernetes.io/name=kubecafe-chart
   ```
   `kubecafe-dev-web` mostrará `1/1` (`ClusterIP`) y `kubecafe-prod-web` mostrará `3/3` (`NodePort 80:30087/TCP`).
 
+> ⬅️ [Lab 2](#lab-02) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Lab 4](#lab-04)
+
+
 ---
+
+<a id="lab-04"></a>
 
 ## 🔄 Lab 4: Ciclo de Vida (`upgrade`, `history` y `rollback`)
 
@@ -277,7 +296,12 @@ kubectl get pods -l app.kubernetes.io/instance=kubecafe-dev
   ```
   Y los 3 Pods de `kubecafe-dev-web` vuelven a **`Running`** (`3/3 Ready`).
 
+> ⬅️ [Lab 3](#lab-03) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Lab 5](#lab-05)
+
+
 ---
+
+<a id="lab-05"></a>
 
 ## 🧪 Lab 5: Pruebas Automatizadas con `helm test`
 
@@ -317,7 +341,12 @@ POD LOGS: kubecafe-dev-test-connection
 
 > 💡 **Comprobación extra:** si quieres probar también producción (`kubecafe-prod`), ejecuta `helm test kubecafe-prod --logs` y verifica `Phase: Succeeded`.
 
+> ⬅️ [Lab 4](#lab-04) · ⬆️ [Índice](#indice) · ➡️ [Limpieza y cierre](#limpieza)
+
+
 ---
+
+<a id="limpieza"></a>
 
 ## 🧹 Limpieza de los Ejemplos
 
