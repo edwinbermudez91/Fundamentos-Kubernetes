@@ -4,29 +4,33 @@
 
 ¡Bienvenido a la primera semana! Hoy pasaremos de entender qué hace Kubernetes en teoría a levantar nuestro propio clúster local y desplegar nuestra primera aplicación.
 
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 📊 **Presentación de la Semana 01 (PDF):** [**Descargar `1.KubeCafe-De-Docker-a-Kubernetes.pdf`**](../recursos/diapositivas/1.KubeCafe-De-Docker-a-Kubernetes.pdf)  
-> 🎮 **Simulador Visual Interactivo (Paso a Paso):** [**Abrir Simulador de Arquitectura K8s en el Navegador**](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) *(o abre localmente [`../recursos/simulador-interactivo-kubernetes.html`](../recursos/simulador-interactivo-kubernetes.html))*  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial de Kubernetes:** [**Documentación Principal (Español)**](https://kubernetes.io/es/docs/home/) • [**Cheat Sheet Oficial de kubectl**](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/) • [**Componentes de la Arquitectura K8s**](https://kubernetes.io/es/docs/concepts/overview/components/) • [**Guía Oficial de Pods**](https://kubernetes.io/es/docs/concepts/workloads/pods/) • [**InitContainers**](https://kubernetes.io/es/docs/concepts/workloads/pods/init-containers/) • [**Documentación Oficial de Kind**](https://kind.sigs.k8s.io/)
-
 ---
 
 ## 🧭 Antes de empezar
 
-**Nivel** Inicial · **Duración estimada** 60–90 min de práctica guiada, más el tiempo de los retos.
+**Nivel** Inicial · **Duración estimada** 60–90 min de práctica guiada + tiempo de retos · **Requisito** Imágenes y puertos de Docker; Kind y `kubectl` o el playground en línea.
 
-**Conocimientos y herramientas previas** — Imágenes y puertos de Docker. Prepara Kind y kubectl o usa el laboratorio en línea.
-
-### 🗺️ Tu ruta en esta semana (síguela en orden)
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **0** | Prepara tu clúster Kind + Cilium + Headlamp | [🛠️ `0.prepara-tu-laboratorio/`](./0.prepara-tu-laboratorio/README.md) |
-| **1** | Entiende la arquitectura con la analogía KubeCafé | [🧠 Resumen en 2 minutos](#-resumen-en-2-minutos-bienvenido-a--kubecafé) |
-| **2** | Despliega los laboratorios de Pods | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
-| **3** | Resuelve los 4 retos rotos (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
-| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 02 ➡️](../semana-02-deployments/README.md) |
+| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`1.KubeCafe-De-Docker-a-Kubernetes.pdf`**](../recursos/diapositivas/1.KubeCafe-De-Docker-a-Kubernetes.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **2** | **Prepara tu clúster** (local con Kind + Cilium + Headlamp o en línea) | [🛠️ `0.prepara-tu-laboratorio/`](./0.prepara-tu-laboratorio/README.md) · [🧪 Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) |
+| **3** | **Entiende la arquitectura** con KubeCafé y el simulador interactivo | [🧠 Resumen en 2 minutos](#-resumen-en-2-minutos-bienvenido-a--kubecafé) · [🎮 Simulador K8s](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) |
+| **4** | **Despliega los laboratorios de Pods** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 4 retos rotos** (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Cierra la semana y avanza** | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 02 ➡️](../semana-02-deployments/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial de Kubernetes:** [Documentación Principal (Español)](https://kubernetes.io/es/docs/home/) · [Cheat Sheet Oficial de `kubectl`](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/) · [Componentes de la Arquitectura K8s](https://kubernetes.io/es/docs/concepts/overview/components/) · [Guía Oficial de Pods](https://kubernetes.io/es/docs/concepts/workloads/pods/) · [InitContainers](https://kubernetes.io/es/docs/concepts/workloads/pods/init-containers/) · [Documentación Oficial de Kind](https://kind.sigs.k8s.io/)
+- **Simulador local:** [`../recursos/simulador-interactivo-kubernetes.html`](../recursos/simulador-interactivo-kubernetes.html)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+
+</details>
+
+---
 
 ## 🎯 Objetivos de Aprendizaje
 

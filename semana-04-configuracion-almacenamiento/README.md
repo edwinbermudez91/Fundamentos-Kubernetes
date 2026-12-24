@@ -3,28 +3,33 @@
 > ⬅️ [Anterior: Semana 03](../semana-03-services-gateway/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 05](../semana-05-operacion-seguridad/README.md) ➡️
 
 > *"En KubeCafé, la receta y los precios del menú (`ConfigMap`) no vienen impresos dentro de la cafetera; y las llaves de la caja fuerte (`Secret`) jamás se dejan a la vista. Además, cuando cerramos el turno y cambiamos de cafetera (se reinicia un Pod), las ventas del día deben guardarse en una **Bodega Externa (`PersistentVolume`)** para no perder ningún dato."*
->
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 📊 **Presentación de la Semana 04 (PDF):** [**Descargar `4.KubeCafe-Configuracion-y-Almacenamiento.pdf`**](../recursos/diapositivas/4.KubeCafe-Configuracion-y-Almacenamiento.pdf)  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial:** [**ConfigMaps**](https://kubernetes.io/es/docs/concepts/configuration/configmap/) • [**Secrets**](https://kubernetes.io/es/docs/concepts/configuration/secret/) • [**Volumes**](https://kubernetes.io/es/docs/concepts/storage/volumes/) • [**Persistent Volumes (PV/PVC)**](https://kubernetes.io/es/docs/concepts/storage/persistent-volumes/) • [**StorageClasses**](https://kubernetes.io/es/docs/concepts/storage/storage-classes/) • [**Rancher `local-path-provisioner`**](https://github.com/rancher/local-path-provisioner) • [**StatefulSets**](https://kubernetes.io/es/docs/concepts/workloads/controllers/statefulset/) • [**Headless Services**](https://kubernetes.io/es/docs/concepts/services-networking/service/#headless-services)
 
 ---
 
 ## 🧭 Antes de empezar
 
-**Nivel** Intermedio · **Duración estimada** 90–120 min de práctica guiada, más el tiempo de los retos.
+**Nivel** Intermedio · **Duración estimada** 90–120 min de práctica guiada + tiempo de retos · **Requisito** Pods, variables de entorno y volúmenes (`kubectl get storageclass`).
 
-**Conocimientos y herramientas previas** — Pods, variables de entorno y volúmenes. Revisa las clases disponibles con `kubectl get storageclass` antes de probar el aprovisionamiento dinámico.
-
-### 🗺️ Tu ruta en esta semana (síguela en orden)
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | Entiende ConfigMaps, Secrets, PV/PVC y StatefulSets | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-especias-caja-fuerte-y-bodega) |
-| **2** | Ejecuta los laboratorios de configuración y persistencia | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
-| **3** | Resuelve los 5 retos rotos (`+50 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
-| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 05 ➡️](../semana-05-operacion-seguridad/README.md) |
+| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`4.KubeCafe-Configuracion-y-Almacenamiento.pdf`**](../recursos/diapositivas/4.KubeCafe-Configuracion-y-Almacenamiento.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `kubectl get storageclass`)* |
+| **3** | **Entiende ConfigMaps, Secrets, PV/PVC y StatefulSets** | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-especias-caja-fuerte-y-bodega) |
+| **4** | **Ejecuta los laboratorios de configuración y persistencia** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 5 retos rotos** (`+50 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Cierra la semana y avanza** | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 05 ➡️](../semana-05-operacion-seguridad/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial:** [ConfigMaps](https://kubernetes.io/es/docs/concepts/configuration/configmap/) · [Secrets](https://kubernetes.io/es/docs/concepts/configuration/secret/) · [Volumes](https://kubernetes.io/es/docs/concepts/storage/volumes/) · [Persistent Volumes (PV/PVC)](https://kubernetes.io/es/docs/concepts/storage/persistent-volumes/) · [StorageClasses](https://kubernetes.io/es/docs/concepts/storage/storage-classes/) · [Rancher `local-path-provisioner`](https://github.com/rancher/local-path-provisioner) · [StatefulSets](https://kubernetes.io/es/docs/concepts/workloads/controllers/statefulset/) · [Headless Services](https://kubernetes.io/es/docs/concepts/services-networking/service/#headless-services)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+
+</details>
+
+---
 
 ## 🎯 Objetivos de Aprendizaje
 

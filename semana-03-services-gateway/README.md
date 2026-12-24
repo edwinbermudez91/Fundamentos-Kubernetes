@@ -3,28 +3,34 @@
 > ⬅️ [Anterior: Semana 02](../semana-02-deployments/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 04](../semana-04-configuracion-almacenamiento/README.md) ➡️
 
 > *"En KubeCafé, los baristas (Pods) rotan de turno y cambian de puesto todo el tiempo. Para que un cliente o la caja no tengan que perseguirlos por todo el local, existen el **Mesero (`Service`)**, la **Puerta Principal (`Gateway`)** y la **Recepcionista (`HTTPRoute`)**."*
->
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 📊 **Presentación de la Semana 03 (PDF):** [**Descargar `3.KubeCafe-Services-y-Gateway-API.pdf`**](../recursos/diapositivas/3.KubeCafe-Services-y-Gateway-API.pdf)  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial y Labs:** [**K8s Services**](https://kubernetes.io/es/docs/concepts/services-networking/service/) • [**EndpointSlices**](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/) • [**DNS para Services y Pods**](https://kubernetes.io/es/docs/concepts/services-networking/dns-pod-service/) • [**CoreDNS**](https://coredns.io/manual/toc/) • [**Kubernetes Gateway API**](https://gateway-api.sigs.k8s.io/) • [**Cilium Gateway API**](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) • [**Ejercicios Cilium (Isovalent Labs)**](https://labs.isovalent.com/#/overview) • [**🎯 Mock Exams CKNE (Isovalent)**](https://labs.isovalent.com/#/ckne) • [**Gateway API Inference Extension**](https://gateway-api-inference-extension.sigs.k8s.io/) • [**Blog K8s Inference Extension**](https://kubernetes.io/blog/2025/06/05/introducing-gateway-api-inference-extension/)
 
 ---
 
 ## 🧭 Antes de empezar
 
-**Nivel** Intermedio · **Duración estimada** 90–120 min de práctica guiada, más el tiempo de los retos.
+**Nivel** Intermedio · **Duración estimada** 90–120 min de práctica guiada + tiempo de retos · **Requisito** Deployments y selectores (CRD de Gateway API + controlador compatible para `HTTPRoute`).
 
-**Conocimientos y herramientas previas** — Deployments y selectores. Para probar HTTPRoute necesitas las CRD de Gateway API y un controlador compatible.
-
-### 🗺️ Tu ruta en esta semana (síguela en orden)
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | Entiende Services, CoreDNS y Gateway API | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-mesero-puerta-y-recepcionista) |
-| **2** | Ejecuta los laboratorios de redes y Canary | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
-| **3** | Resuelve los 4 retos rotos (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
-| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 04 ➡️](../semana-04-configuracion-almacenamiento/README.md) |
+| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`3.KubeCafe-Services-y-Gateway-API.pdf`**](../recursos/diapositivas/3.KubeCafe-Services-y-Gateway-API.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica tu clúster)* |
+| **3** | **Entiende Services, CoreDNS y Gateway API** | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-mesero-puerta-y-recepcionista) |
+| **4** | **Ejecuta los laboratorios de redes y Canary** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 4 retos rotos** (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Cierra la semana y avanza** | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 04 ➡️](../semana-04-configuracion-almacenamiento/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial:** [K8s Services](https://kubernetes.io/es/docs/concepts/services-networking/service/) · [EndpointSlices](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/) · [DNS para Services y Pods](https://kubernetes.io/es/docs/concepts/services-networking/dns-pod-service/) · [CoreDNS](https://coredns.io/manual/toc/) · [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) · [Cilium Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) · [Gateway API Inference Extension](https://gateway-api-inference-extension.sigs.k8s.io/) · [Blog K8s Inference Extension](https://kubernetes.io/blog/2025/06/05/introducing-gateway-api-inference-extension/)
+- **Labs y simulacros:** [Ejercicios Cilium (Isovalent Labs)](https://labs.isovalent.com/#/overview) · [🎯 Mock Exams CKNE (Isovalent)](https://labs.isovalent.com/#/ckne)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+
+</details>
+
+---
 
 ## 🎯 Objetivos de Aprendizaje
 

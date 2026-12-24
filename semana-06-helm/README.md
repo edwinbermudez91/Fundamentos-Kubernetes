@@ -3,28 +3,33 @@
 > ⬅️ [Anterior: Semana 05](../semana-05-operacion-seguridad/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Proyecto Final](../proyecto-final/README.md) ➡️
 
 > *"En KubeCafé ya no copiamos y editamos 10 archivos YAML cada vez que abrimos una sucursal nueva. Creamos un **Kit de Franquicia (`Helm Chart`)** parametrizado con **`values.yaml`**, lo validamos con `helm lint` y lo desplegamos, actualizamos o revertimos en segundos (`install`, `upgrade`, `rollback`)."*
->
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 📊 **Presentación de la Semana 06 (PDF):** [**Descargar `6.KubeCafe-Helm-Charts-y-Despliegues-Parametrizados.pdf`**](../recursos/diapositivas/6.KubeCafe-Helm-Charts-y-Despliegues-Parametrizados.pdf)  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial:** [**Helm Docs**](https://helm.sh/docs/) • [**Chart Template Guide**](https://helm.sh/docs/chart_template_guide/) • [**Chart Hooks**](https://helm.sh/docs/topics/charts_hooks/) • [**Chart Tests**](https://helm.sh/docs/topics/chart_tests/) • [**Helm CLI**](https://helm.sh/docs/helm/)
 
 ---
 
 ## 🧭 Antes de empezar
 
-**Nivel** Avanzado · **Duración estimada** 90–120 min de práctica guiada, más el tiempo de los retos.
+**Nivel** Avanzado · **Duración estimada** 90–120 min de práctica guiada + tiempo de retos · **Requisito** Deployments, Services, YAML y `helm version`.
 
-**Conocimientos y herramientas previas** — Deployments, Services y plantillas YAML. Comprueba `helm version` y el contexto de kubectl antes de instalar.
-
-### 🗺️ Tu ruta en esta semana (síguela en orden)
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | Revisa el contenido de Helm Charts y Releases | [📂 Contenido de la Semana](#-contenido-de-la-semana) |
-| **2** | Practica con `kubecafe-chart/` y `helm upgrade/rollback` | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
-| **3** | Resuelve los 6 retos rotos (`+60 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
-| **4** | Cierra las 7 semanas y pasa al integrador | [📋 Cierre](#cierre-de-la-semana) · [🎓 Proyecto Final ➡️](../proyecto-final/README.md) |
+| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`6.KubeCafe-Helm-Charts-y-Despliegues-Parametrizados.pdf`**](../recursos/diapositivas/6.KubeCafe-Helm-Charts-y-Despliegues-Parametrizados.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `helm version`)* |
+| **3** | **Revisa el mapa de temas** (Charts, Values, Templates, Releases) | [📂 Contenido de la Semana](#-contenido-de-la-semana) |
+| **4** | **Practica con `kubecafe-chart/`** y `helm upgrade/rollback` | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 6 retos rotos** (`+60 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Cierra las 7 semanas y pasa al integrador** | [📋 Cierre](#cierre-de-la-semana) · [🎓 Proyecto Final ➡️](../proyecto-final/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial:** [Helm Docs](https://helm.sh/docs/) · [Chart Template Guide](https://helm.sh/docs/chart_template_guide/) · [Chart Hooks](https://helm.sh/docs/topics/charts_hooks/) · [Chart Tests](https://helm.sh/docs/topics/chart_tests/) · [Helm CLI](https://helm.sh/docs/helm/)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+
+</details>
+
+---
 
 ## 🎯 Objetivos de Aprendizaje
 

@@ -3,28 +3,33 @@
 > ⬅️ [Anterior: Semana 04](../semana-04-configuracion-almacenamiento/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 06](../semana-06-helm/README.md) ➡️
 
 > *"En KubeCafé no basta con servir café: necesitamos termómetros en cada máquina (`Probes`), topes de agua y electricidad para que una mesa no apague toda la sucursal (`Limits` y `ResourceQuotas`), baristas trabajando con guantes sin permisos de administrador (`SecurityContext` y `RBAC`), y puertas internas para que solo el personal autorizado entre a la bodega (`NetworkPolicies`)."*
->
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 📊 **Presentación de la Semana 05 (PDF):** [**Descargar `5.KubeCafe-Operacion-Salud-y-Seguridad.pdf`**](../recursos/diapositivas/5.KubeCafe-Operacion-Salud-y-Seguridad.pdf)  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial:** [**Probes**](https://kubernetes.io/es/docs/concepts/workloads/pods/pod-lifecycle/#container-probes) • [**Resource Management**](https://kubernetes.io/es/docs/concepts/configuration/manage-resources-containers/) • [**ResourceQuotas**](https://kubernetes.io/es/docs/concepts/policy/resource-quotas/) • [**LimitRanges**](https://kubernetes.io/es/docs/concepts/policy/limit-range/) • [**Security Context**](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) • [**RBAC**](https://kubernetes.io/es/docs/reference/access-authn-authz/rbac/) • [**NetworkPolicies**](https://kubernetes.io/es/docs/concepts/services-networking/network-policies/)
 
 ---
 
 ## 🧭 Antes de empezar
 
-**Nivel** Avanzado · **Duración estimada** 90–120 min de práctica guiada, más el tiempo de los retos.
+**Nivel** Avanzado · **Duración estimada** 90–120 min de práctica guiada + tiempo de retos · **Requisito** Pods, Services y namespaces (CNI compatible para `NetworkPolicy`).
 
-**Conocimientos y herramientas previas** — Pods, Services y namespaces. Para comprobar NetworkPolicy necesitas un complemento de red que la aplique.
-
-### 🗺️ Tu ruta en esta semana (síguela en orden)
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | Revisa el contenido de Sondas, Límites, RBAC y NetworkPolicy | [📂 Contenido de la Semana](#-contenido-de-la-semana) |
-| **2** | Ejecuta los laboratorios de salud y seguridad | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
-| **3** | Resuelve los 4 retos rotos (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
-| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 06 ➡️](../semana-06-helm/README.md) |
+| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`5.KubeCafe-Operacion-Salud-y-Seguridad.pdf`**](../recursos/diapositivas/5.KubeCafe-Operacion-Salud-y-Seguridad.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica tu clúster)* |
+| **3** | **Revisa el mapa de temas** (Probes, Límites, RBAC, NetworkPolicy) | [📂 Contenido de la Semana](#-contenido-de-la-semana) |
+| **4** | **Ejecuta los laboratorios de salud y seguridad** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 4 retos rotos** (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Cierra la semana y avanza** | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 06 ➡️](../semana-06-helm/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial:** [Probes](https://kubernetes.io/es/docs/concepts/workloads/pods/pod-lifecycle/#container-probes) · [Resource Management](https://kubernetes.io/es/docs/concepts/configuration/manage-resources-containers/) · [ResourceQuotas](https://kubernetes.io/es/docs/concepts/policy/resource-quotas/) · [LimitRanges](https://kubernetes.io/es/docs/concepts/policy/limit-range/) · [Security Context](https://kubernetes.io/docs/tasks/configure-pod-container/security-context/) · [RBAC](https://kubernetes.io/es/docs/reference/access-authn-authz/rbac/) · [NetworkPolicies](https://kubernetes.io/es/docs/concepts/services-networking/network-policies/)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+
+</details>
+
+---
 
 ## 🎯 Objetivos de Aprendizaje
 

@@ -3,29 +3,33 @@
 > ⬅️ [Anterior: Semana 01](../semana-01-arquitectura/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 03](../semana-03-services-gateway/README.md) ➡️
 
 > *"En KubeCafé, si a un barista se le cae una jarra o se enferma a mitad del turno, no cerramos la tienda: hay un supervisor vigilando en todo momento que siempre haya exactamente tres baristas en la barra sirviendo café."*
->
-> 📊 **Presentación de la Semana 02 (PDF):** [**Descargar `2.KubeCafe-De-un-Pod-al-Deployment.pdf`**](../recursos/diapositivas/2.KubeCafe-De-un-Pod-al-Deployment.pdf)  
-> 🎮 **Simulador KubeCafé (Deployments y Self-Healing):** [**Ver cómo opera Kubernetes en vivo**](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html)  
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial de Kubernetes:** [**Guía Oficial de Deployments**](https://kubernetes.io/es/docs/concepts/workloads/controllers/deployment/) • [**ReplicaSets**](https://kubernetes.io/es/docs/concepts/workloads/controllers/replicaset/) • [**Estrategias de Actualización (RollingUpdate)**](https://kubernetes.io/es/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment) • [**kubectl rollout Cheat Sheet**](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/#scaling-resources) • [**Sondas de Salud (Liveness/Readiness)**](https://kubernetes.io/es/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
 
 ---
 
 ## 🧭 Antes de empezar
 
-**Nivel** Intermedio · **Duración estimada** 75–105 min de práctica guiada, más el tiempo de los retos.
+**Nivel** Intermedio · **Duración estimada** 75–105 min de práctica guiada + tiempo de retos · **Requisito** Pods, etiquetas y `kubectl` (`kubectl get nodes` en `Ready`).
 
-**Conocimientos y herramientas previas** — Pods, etiquetas y kubectl. Comprueba que hay un nodo Ready con `kubectl get nodes`.
-
-### 🗺️ Tu ruta en esta semana (síguela en orden)
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | Entiende ReplicaSets, Deployments y *Self-Healing* | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-el-supervisor-de-turno) |
-| **2** | Practica Rolling Updates y Rollbacks | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
-| **3** | Resuelve los 4 retos rotos (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
-| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 03 ➡️](../semana-03-services-gateway/README.md) |
+| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`2.KubeCafe-De-un-Pod-al-Deployment.pdf`**](../recursos/diapositivas/2.KubeCafe-De-un-Pod-al-Deployment.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `kubectl get nodes`)* |
+| **3** | **Entiende ReplicaSets, Deployments y *Self-Healing*** | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-el-supervisor-de-turno) · [🎮 Simulador K8s](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) |
+| **4** | **Practica Rolling Updates y Rollbacks** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 4 retos rotos** (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Cierra la semana y avanza** | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 03 ➡️](../semana-03-services-gateway/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial de Kubernetes:** [Guía Oficial de Deployments](https://kubernetes.io/es/docs/concepts/workloads/controllers/deployment/) · [ReplicaSets](https://kubernetes.io/es/docs/concepts/workloads/controllers/replicaset/) · [Estrategias de Actualización (RollingUpdate)](https://kubernetes.io/es/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment) · [`kubectl rollout` Cheat Sheet](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/#scaling-resources) · [Sondas de Salud (Liveness/Readiness)](https://kubernetes.io/es/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+
+</details>
+
+---
 
 ## 🎯 Objetivos de Aprendizaje
 
