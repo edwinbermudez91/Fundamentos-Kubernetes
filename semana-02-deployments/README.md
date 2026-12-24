@@ -123,7 +123,14 @@ semana-02-deployments/
 
 ---
 
-## 🚀 Laboratorio Práctico: Paso a Paso
+## ⚡ Vista rápida (resumen de Labs 1, 3 y 4)
+
+> [!NOTE]
+> **Para evitar confusión:** los **7 laboratorios completos** viven en [`1.ejemplos/README.md`](./1.ejemplos/README.md) (usa los enlaces de la tabla de arriba). Si solo quieres probar lo esencial sin salir de esta página, despliega este resumen:
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🚀 Ejecutar resumen rápido (Self-Healing + Rolling Update + Rollback)</b></summary>
+<br>
 
 ### 1. Asegurar tu clúster local activo
 Si utilizas **Kind** o **Minikube**:
@@ -196,6 +203,8 @@ kubectl get pods -l app=api-pedidos
 kubectl rollout undo deployment/api-pedidos-rolling
 kubectl rollout status deployment/api-pedidos-rolling
 ```
+
+</details>
 
 ---
 

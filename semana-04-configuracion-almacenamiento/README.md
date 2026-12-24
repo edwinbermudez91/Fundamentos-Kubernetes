@@ -98,14 +98,10 @@ Ejecuta los 8 laboratorios en orden. Guía detallada y comandos completos en [`1
 
 ---
 
-## 🚀 Inicio Rápido
+## 💥 Retos y Bitácora (`2.reto-roto/` · `+50 XP`)
 
-1. **Explora los 8 laboratorios guiados:**
-   Entra a [`1.ejemplos/README.md`](./1.ejemplos/README.md) para practicar `ConfigMaps`, `Secrets`, `emptyDir`, `hostPath`, `PV/PVC`, `StorageClass`, `StatefulSet` y `Headless Service`.
-2. **Resuelve los 5 retos rotos (+50 XP):**
-   Entra a [`2.reto-roto/README.md`](./2.reto-roto/README.md), reproduce los fallos en tu clúster, repáralos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-04/` y envía tu Pull Request.
-3. **Documenta tu bitácora (+10 XP):**
-   Usa el [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-04`.
+1. **Resuelve los 5 retos rotos (+50 XP):** Entra a [`2.reto-roto/README.md`](./2.reto-roto/README.md), reproduce los fallos en tu clúster, repáralos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-04/` y envía tu Pull Request.
+2. **Documenta tu bitácora (+10 XP):** Usa el [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-04`.
 
 ## Cierre de la semana
 
