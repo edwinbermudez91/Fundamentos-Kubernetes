@@ -48,11 +48,11 @@ Cuando el bot detecta tus **32 retos completos**, solicita la revisión del orga
 
 ## 🏅 Insignias que puedes obtener
 
-| Insignia | Cómo la consigues | XP de referencia |
-| :--- | :--- | :-: |
-| ⚓ **Capitán K8s** | Completa los 32 retos y recibe aprobación del organizador. | **`330 XP`** |
-| 🎓 **Arquitecto K8s** | Acredita el [Proyecto Final KubeCafé Express](../proyecto-final/README.md) con su bitácora *(no exige llegar a 1.000 XP)*. | **`+250 XP`** |
-| 🏆 **Almirante K8s** | Completa las 7 semanas y alcanza `1.000 XP`. Si ya tienes certificado, el sistema solicita la revisión de tu ascenso. | **`1.000 XP`** |
+| Insignia | Nombre | Cómo la consigues | XP de referencia |
+| :-: | :--- | :--- | :-: |
+| <img src="../recursos/insignias/rango-capitan.svg" width="64" alt="Capitán K8s" /> | **Capitán K8s** | Completa los 32 retos y recibe aprobación del organizador. | **`330 XP`** |
+| <img src="../recursos/insignias/proyecto-final.svg" width="64" alt="Arquitecto K8s" /> | **Arquitecto K8s** | Acredita el [Proyecto Final KubeCafé Express](../proyecto-final/README.md) con su bitácora *(no exige llegar a 1.000 XP)*. | **`+250 XP`** |
+| <img src="../recursos/insignias/rango-almirante.svg" width="64" alt="Almirante K8s" /> | **Almirante K8s** | Completa las 7 semanas y alcanza `1.000 XP`. Si ya tienes certificado, el sistema solicita la revisión de tu ascenso. | **`1.000 XP`** |
 
 > Puedes conservar las tres insignias con el mismo ID de certificado. Si se revoca el certificado, todas sus insignias pierden validez.
 
