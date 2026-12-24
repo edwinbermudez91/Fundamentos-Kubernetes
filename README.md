@@ -85,7 +85,9 @@ curl -fsSL https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kuberne
 <a id="directorio-visual"></a>
 <a id="mapa-de-ruta"></a>
 
-## 🗺️ Ruta del Curso y Navegación
+<img src="./recursos/titulos/sec-ruta.svg" width="100%" alt="Ruta del Curso y Navegación" />
+
+<br>
 
 Un solo punto de entrada para los **7 módulos progresivos**, los **32 retos rotos oficiales** y el **Proyecto Final**:
 
@@ -304,7 +306,9 @@ La analogía completa con diagramas y trivia vive en [**`recursos/de-un-tinto-a-
 
 <a id="paso-0-prepara-tu-laboratorio"></a>
 
-## 🛠️ Paso 0: Prepara tu Laboratorio
+<img src="./recursos/titulos/sec-paso0.svg" width="100%" alt="Paso 0: Prepara tu Laboratorio" />
+
+<br>
 
 Consulta la [matriz de compatibilidad](./COMPATIBILIDAD.md) antes de elegir las versiones de Kubernetes, Kind, Cilium y Helm.
 
@@ -362,7 +366,9 @@ Si no puedes instalar Docker Desktop o tu máquina no tiene suficiente memoria R
 
 ---
 
-## 👥 Tripulación a Bordo y Ranking
+<img src="./recursos/titulos/sec-tripulacion.svg" width="100%" alt="Tripulación a Bordo y Ranking" />
+
+<br>
 
 La tabla completa de posiciones, el mosaico visual de los tripulantes y el equipo organizador viven en [**`ASISTENTES.md`**](./ASISTENTES.md) para mantener esta portada ligera y fácil de recorrer.
 
@@ -370,7 +376,9 @@ La tabla completa de posiciones, el mosaico visual de los tripulantes y el equip
 
 ---
 
-## 🏆 Rangos de Navegación y Puntaje (Gamificación)
+<img src="./recursos/titulos/sec-rangos.svg" width="100%" alt="Rangos de Navegación y Puntaje (Gamificación)" />
+
+<br>
 
 En cada carpeta semanal encontrarás una subcarpeta llamada **`2.reto-roto/`**. Son manifiestos y escenarios con errores de la vida real puestos a propósito. 
 
@@ -418,7 +426,9 @@ En **Cloud Native Medellín (CNCF)** queremos que tu esfuerzo técnico sea visib
 
 ---
 
-## 🎁 Patrocinadores y Premios
+<img src="./recursos/titulos/sec-patrocinadores.svg" width="100%" alt="Patrocinadores y Premios" />
+
+<br>
 
 Gracias al apoyo de nuestros aliados y patrocinadores, los tripulantes más destacados en la **Tabla de Posiciones (XP)** que completen los retos semanales participarán por premios e incentivos especiales para impulsar su carrera profesional y técnica:
 
@@ -433,7 +443,9 @@ Gracias al apoyo de nuestros aliados y patrocinadores, los tripulantes más dest
 
 ---
 
-## 🎓 Después del Workshop: Tu Ruta CNCF (KCNA, CKAD, CKA, CKNE y CKS)
+<img src="./recursos/titulos/sec-cncf.svg" width="100%" alt="Después del Workshop: Tu Ruta CNCF" />
+
+<br>
 
 Completar estas 7 semanas te da una base práctica sólida sobre contenedores, arquitectura, despliegues, redes, almacenamiento, seguridad y Helm. Si quieres seguir creciendo y validar tu conocimiento oficialmente en la **Cloud Native Computing Foundation (CNCF)**, esta es la ruta recomendada:
 
@@ -458,7 +470,9 @@ Completar estas 7 semanas te da una base práctica sólida sobre contenedores, a
 
 ---
 
-## 🤝 ¿Cómo contribuir al repositorio?
+<img src="./recursos/titulos/sec-contribuir.svg" width="100%" alt="¿Cómo contribuir al repositorio?" />
+
+<br>
 
 Hay muchas formas de sumar a la comunidad (¡no todo es código!):
 
