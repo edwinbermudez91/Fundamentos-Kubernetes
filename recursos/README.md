@@ -39,6 +39,8 @@ Centro de herramientas interactivas, guías técnicas, presentaciones en PDF y a
 | Plataforma | Descripción |
 | :--- | :--- |
 | [**🧪 iximiuz Labs — Workshop Oficial**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) | Playground en navegador listo para practicar Docker y Kubernetes sin instalación. |
+| [**🐳 KodeKloud Studio — Docker Labs**](https://kodekloud.com/studio/labs/docker) | Ejercicios guiados de **Docker** con terminal en la nube sin instalar nada. |
+| [**☸️ KodeKloud Studio — Kubernetes Labs**](https://kodekloud.com/studio/labs/kubernetes) | Ejercicios guiados de **Kubernetes** con clúster y terminal en el navegador. |
 | [**🐝 Isovalent Labs (Cilium)**](https://labs.isovalent.com/#/overview) | Laboratorios gratuitos de **Cilium**, eBPF, Gateway API, NetworkPolicies y Hubble. |
 | [**🎯 Mock Exams CKNE (Isovalent)**](https://labs.isovalent.com/#/ckne) | Simulacros gratuitos para *Certified Kubernetes Network Engineer*. |
 
