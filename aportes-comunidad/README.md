@@ -1,31 +1,33 @@
 # ![🤝 Aportes de la Comunidad — Cloud Native Medellín](../recursos/titulos/readme-aportes-de-la-comunidad-cloud-native-medel-c0a3304999.svg)
 
-Este espacio está reservado para el trabajo, soluciones y contribuciones de todos los asistentes del workshop **De Cero a Capitán en Kubernetes**.
+> 🏠 [Inicio](../README.md) · 🏆 [Entregar Retos (`soluciones-retos/`)](./soluciones-retos/README.md) · 👥 [Ranking (`ASISTENTES.md`)](../ASISTENTES.md) · 🎓 [Certificados](../certificados/README.md)
+
+Este espacio reúne las entregas, bitácoras y aportes de quienes completan **De Cero a Capitán en Kubernetes**.
 
 ---
 
 ## 📂 ¿Qué encuentras aquí?
 
-* [**🏆 Soluciones de Retos y Portafolios (`./soluciones-retos/`)**](./soluciones-retos/): Las entregas de los miembros a los **"Retos Rotos"** semanales y sus **Portafolios Profesionales K8s (`README.md`)** + **Bitácoras (`bitacora.md`)**, organizadas por usuario de GitHub y por semana (`semana-00`, `semana-01`, etc.).
-* [**📔 Formulario Visual de Bitácora Semanal (1 minuto)**](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml): Registra lo que aprendiste esta semana desde el navegador; el bot creará tu `bitacora.md`, actualizará tu portafolio y te dará tu insignia para compartir en LinkedIn y redes.
-* [**🎖️ Insignias Oficiales y Portafolio Profesional (`../recursos/portafolio-y-badges.md`)**](../recursos/portafolio-y-badges.md): Cómo lucir tu insignia en tu perfil de GitHub y compartir tus avances en LinkedIn, X/Twitter, WhatsApp y Telegram.
-* [**🔄 Cómo Sincronizar tu Fork sin Conflictos (`../recursos/como-sincronizar-tu-fork.md`)**](../recursos/como-sincronizar-tu-fork.md): Guía dedicada para mantener tu repositorio al día cada semana.
-* [**⚡ Guía Shell DX: Toca tu Terminal como un Instrumento (`../recursos/guia-shell-dx-kubernetes.md`)**](../recursos/guia-shell-dx-kubernetes.md): Autocompletado, Starship, `fzf`, `krew` y alias veloces para `kubectl`.
-* [**🧰 Cheatsheets (`./cheatsheets/`)**](./cheatsheets/): Atajos de terminal, alias de `kubectl`, comandos salvavidas y apuntes compartidos por la comunidad.
+| Recurso | Para qué sirve |
+| :--- | :--- |
+| [**🏆 Soluciones y Portafolios (`./soluciones-retos/`)**](./soluciones-retos/README.md) | Entregar tus retos rotos y ver tu portafolio SVG generado por el bot. |
+| [**📔 Formulario de Bitácora Semanal (`+10 XP`)**](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) | Registrar qué aprendiste en 1 minuto desde el navegador (sin usar Git). |
+| [**🎖️ Insignias y Portafolio**](../recursos/portafolio-y-badges.md) | Cómo lucir tus insignias en GitHub, LinkedIn y redes. |
+| [**🔄 Sincronizar tu Fork**](../recursos/como-sincronizar-tu-fork.md) | Mantener tu copia al día cada semana sin conflictos. |
+| [**⚡ Guía Shell DX**](../recursos/guia-shell-dx-kubernetes.md) | Autocompletado, Starship, `fzf`, `krew` y alias para `kubectl`. |
+| [**🧰 Cheatsheets (`./cheatsheets/`)**](./cheatsheets/) | Atajos y apuntes compartidos por la comunidad. |
 
 ---
 
-## 🧭 Manual Paso a Paso para la Comunidad: Cómo Resolver y Entregar tus Retos
-
-Si estás dando tus primeros pasos con **Git**, **GitHub** o la **Terminal**, ¡estás en el lugar indicado! Sigue este manual en orden y en pocos minutos tendrás tus retos listos y tu **Pull Request** enviado para ganar puntos (**+XP**) en el [Muro de Asistentes (`ASISTENTES.md`)](../ASISTENTES.md).
+## 🧭 Manual Paso a Paso: Cómo entregar tus retos
 
 ```mermaid
-flowchart TD
-    A["1️⃣ Fork y Clone\n(Haces tu copia del proyecto)"] --> B["2️⃣ Sincronizar y Crear Rama\n(Actualizas y creas tu espacio semanal)"]
-    B --> C["3️⃣ Crear tu Carpeta y Copiar Retos\n(aportes-comunidad/soluciones-retos/TU-USUARIO/semana-XX)"]
-    C --> D["4️⃣ Investigar y Corregir en tu Carpeta\n(Pruebas con Docker o kubectl sin tocar 2.reto-roto/)"]
-    D --> E["5️⃣ Guardar y Subir a GitHub\n(git add + git commit + git push)"]
-    E --> F["6️⃣ Abrir Pull Request en GitHub\n(¡El bot califica y suma tus +XP automáticamente!)"]
+flowchart LR
+    A["1️⃣ Fork y Clone"] --> B["2️⃣ Sync y Rama"]
+    B --> C["3️⃣ Copiar retos\na TU carpeta"]
+    C --> D["4️⃣ Resolver,\nprobar y validar"]
+    D --> E["5️⃣ Push a GitHub"]
+    E --> F["6️⃣ Abrir PR\n(+XP automático)"]
 
     style A fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#000
     style B fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
@@ -35,24 +37,15 @@ flowchart TD
     style F fill:#e0f2f1,stroke:#00796b,stroke-width:2px,color:#000
 ```
 
----
-
-### ⚠️ La Regla de Oro Antes de Empezar
-
 > [!IMPORTANT]
-> **¡NUNCA modifiques archivos originales ni archivos del ranking!**  
-> - No edites los archivos base dentro de `semana-XX-.../2.reto-roto/` (cópialos siempre a `aportes-comunidad/soluciones-retos/TU-USUARIO/semana-XX/`).  
-> - **Tampoco edites** `ASISTENTES.md`, `README.md` ni `asistentes.json`: el bot de GitHub Actions los actualiza automáticamente al hacer merge, y si los tocas en tu PR el check de validación automática te pedirá revertirlos para evitar conflictos.
-> - Al abrir tu PR, el bot comentará al instante una tabla indicando qué ejercicios pasaron (`✅ OK`) y cuáles requieren ajuste (`❌ FAIL`).
+> **Regla de oro:** **NO** edites los archivos originales de `semana-XX-.../2.reto-roto/`, ni `ASISTENTES.md`, `README.md` o `asistentes.json`. Trabaja **únicamente** dentro de `aportes-comunidad/soluciones-retos/TU-USUARIO/`.
 
 ---
 
-### Paso 1: Haz tu copia en GitHub ("Fork") y descárgala
-*(Si ya hiciste esto la primera semana, salta directamente al **Paso 2**).*
+### Paso 1 · Haz tu Fork y clónalo *(solo la primera vez)*
 
-1. Entra en tu navegador a [**edwinbermudez91/Fundamentos-Kubernetes**](https://github.com/edwinbermudez91/Fundamentos-Kubernetes).
-2. Arriba a la derecha, haz clic en el botón **Fork** y luego en **Create fork**. Esto crea una copia del proyecto en tu cuenta de GitHub.
-3. Abre la **Terminal** en tu computador (o en VS Code con `` Ctrl + ` ``) y descarga tu copia (reemplaza `TU-USUARIO` por tu usuario real de GitHub, sin `@`):
+1. Entra a [**edwinbermudez91/Fundamentos-Kubernetes**](https://github.com/edwinbermudez91/Fundamentos-Kubernetes) → **Fork** → **Create fork**.
+2. En tu terminal (reemplaza `TU-USUARIO` por tu usuario real de GitHub, sin `@`):
    ```bash
    git clone https://github.com/TU-USUARIO/Fundamentos-Kubernetes.git
    cd Fundamentos-Kubernetes
@@ -60,178 +53,114 @@ flowchart TD
 
 ---
 
-### Paso 2: Actualiza tu proyecto y crea tu "rama" de la semana
+### Paso 2 · Actualiza tu Fork y crea tu rama semanal
 
-Cada semana se publican nuevos ejercicios. Antes de empezar a trabajar, asegúrate de tener la versión más reciente:
-
-1. Entra en tu navegador a **tu repositorio**: `https://github.com/TU-USUARIO/Fundamentos-Kubernetes`.
-2. Haz clic en el botón **Sync fork** y, si aparece, en **Update branch**.
-3. En tu terminal, descarga esos cambios a tu computador y crea una **rama nueva** (una línea de trabajo independiente para esta semana):
+1. En GitHub, entra a tu Fork (`https://github.com/TU-USUARIO/Fundamentos-Kubernetes`) y pulsa **Sync fork** → **Update branch**.
+2. En tu terminal:
    ```bash
-   # 1. Asegúrate de estar dentro de la carpeta del proyecto
-   cd Fundamentos-Kubernetes
-
-   # 2. Pásate a la rama principal y descarga lo último
    git checkout main
    git pull origin main
-
-   # 3. Crea tu rama para la semana que vas a resolver (cambia TU-USUARIO y el número de semana)
    git checkout -b TU-USUARIO/semana-01
    ```
-   *(Ejemplo: si tu usuario es `ana-dev` y vas a hacer la semana 01, escribe `git checkout -b ana-dev/semana-01`).*
 
 ---
 
-### Paso 3: Crea tu carpeta personal y copia los retos
+### Paso 3 · Copia los retos a tu carpeta (`00` a `06` + Proyecto Final)
 
-El robot calificador del curso busca tus respuestas exactamente en la ruta:  
-`aportes-comunidad/soluciones-retos/TU-USUARIO/semana-XX/`
+El bot busca tus soluciones en **`aportes-comunidad/soluciones-retos/TU-USUARIO/semana-XX/`**. Conserva siempre los **nombres originales** de los archivos:
 
-Ejecuta en tu terminal el bloque que corresponda a la semana que estás resolviendo (recuerda cambiar `TU-USUARIO` por tu nombre de usuario en GitHub):
-
-#### 🐳 Si vas a resolver la Semana 00 (Docker):
-```bash
-# 1. Crea tu carpeta personal para la Semana 00
-mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-00
-
-# 2. Copia las carpetas de los retos rotos dentro de tu carpeta
-cp -r semana-00-fundamentos-docker/2.reto-roto/0* aportes-comunidad/soluciones-retos/TU-USUARIO/semana-00/
-```
-
-#### ☸️ Si vas a resolver la Semana 01 (Pods):
-```bash
-# 1. Crea tu carpeta personal para la Semana 01
-mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01
-
-# 2. Copia los archivos YAML rotos dentro de tu carpeta
-cp semana-01-arquitectura/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01/
-```
-
-#### 🔄 Si vas a resolver la Semana 02 (Deployments):
-```bash
-mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-02
-cp semana-02-deployments/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-02/
-```
-
-#### 🌐 Si vas a resolver la Semana 03 (Services y Gateway API):
-```bash
-mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-03
-cp semana-03-services-gateway/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-03/
-```
-
-*(Para semanas futuras —`semana-02`, `semana-03`, etc.— el proceso es idéntico: creas la carpeta `semana-XX` y copias allí los archivos desde `semana-XX-.../2.reto-roto/`).*
-
-> [!TIP]
-> **¡Conserva los nombres originales de los archivos!**  
-> No les cambies el nombre al copiarlos (por ejemplo, mantén `01-pod-con-errores.yaml`, `02-pod-crashloop.yaml`, etc.). Así el bot identificará automáticamente cada reto y te sumará **+10 XP** por cada uno.
+| Semana | Comando para copiar los retos | Retos |
+| :-: | :--- | :-: |
+| **00** | `mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-00 && cp -r semana-00-fundamentos-docker/2.reto-roto/0* aportes-comunidad/soluciones-retos/TU-USUARIO/semana-00/` | [5 retos](../semana-00-fundamentos-docker/2.reto-roto/README.md) |
+| **01** | `mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01 && cp semana-01-arquitectura/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01/` | [4 retos](../semana-01-arquitectura/2.reto-roto/README.md) |
+| **02** | `mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-02 && cp semana-02-deployments/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-02/` | [4 retos](../semana-02-deployments/2.reto-roto/README.md) |
+| **03** | `mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-03 && cp semana-03-services-gateway/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-03/` | [4 retos](../semana-03-services-gateway/2.reto-roto/README.md) |
+| **04** | `mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-04 && cp semana-04-configuracion-almacenamiento/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-04/` | [5 retos](../semana-04-configuracion-almacenamiento/2.reto-roto/README.md) |
+| **05** | `mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-05 && cp semana-05-operacion-seguridad/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-05/` | [4 retos](../semana-05-operacion-seguridad/2.reto-roto/README.md) |
+| **06** | `mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-06 && cp -r semana-06-helm/2.reto-roto/0* aportes-comunidad/soluciones-retos/TU-USUARIO/semana-06/` | [6 retos](../semana-06-helm/2.reto-roto/README.md) |
+| **Final** | `./proyecto-final/scripts/preparar-mi-sucursal.sh TU-USUARIO` | [Guía PF](../proyecto-final/README.md) |
 
 ---
 
-### Paso 4: ¿Cómo investigar y solucionar cada reto? (Método de Diagnóstico)
+### Paso 4 · Resuelve y prueba cada reto
 
-Abre **VS Code** y busca en el panel izquierdo tu carpeta recién creada: `aportes-comunidad/soluciones-retos/TU-USUARIO/semana-XX/`.
+1. Lee las pistas comentadas (`#`) al inicio del archivo y el `README.md` de la carpeta de retos.
+2. Ejecútalo desde **tu carpeta** (`docker run` o `kubectl apply -f ...`).
+3. Diagnostica la causa raíz:
 
-Para descubrir qué tiene roto cada archivo **sin adivinar**, sigue siempre estos **4 pasos de detective**:
+| ¿Qué quieres ver? | Docker (Semana 00) | Kubernetes (Semanas 01+) |
+| :--- | :--- | :--- |
+| **Estado general** | `docker ps -a` | `kubectl get pods` |
+| **Por qué no arranca / no agenda** | `docker inspect <contenedor>` | `kubectl describe pod <nombre-pod>` |
+| **Por qué se cae por dentro** | `docker logs <contenedor>` | `kubectl logs <nombre-pod>` |
+| **Cómo escribir un campo YAML** | `docker run --help` | `kubectl explain pod.spec.containers` |
 
-1. **Lee el encabezado del archivo y el `README.md` del reto:**  
-   Cada archivo roto tiene pistas comentadas con `#` arriba del todo indicando cuál es el síntoma.
-2. **Ejecútalo para ver el error real en vivo:**
-   * En **Docker (Semana 00):** Construye y corre el contenedor (`docker build` y `docker run`).
-   * En **Kubernetes (Semana 01+):** Aplica el archivo de **tu carpeta** en tu clúster:
-     ```bash
-     kubectl apply -f aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01/NOMBRE-DEL-ARCHIVO.yaml
-     ```
-3. **Usa los comandos de diagnóstico para encontrar la causa raíz:**
-   | ¿Qué quieres averiguar? | Comando en Docker (Semana 00) | Comando en Kubernetes (Semana 01+) |
-   | :--- | :--- | :--- |
-   | **Ver el estado general** (`STATUS`) | `docker ps -a` | `kubectl get pods` |
-   | **Ver por qué no descarga o no agenda** (`Pending` / `ImagePullBackOff`) | `docker inspect <contenedor>` | `kubectl describe pod <nombre-pod>` *(mira la tabla `Events` al final)* |
-   | **Ver por qué se apaga o crashea por dentro** (`Exited` / `CrashLoopBackOff`) | `docker logs <contenedor>` | `kubectl logs <nombre-pod>` |
-   | **Consultar cómo se escribe un campo YAML** | `docker run --help` | `kubectl explain pod.spec.containers` |
-4. **Edita tu archivo, documenta y vuelve a probar:**
-   * Modifica el archivo dentro de **tu carpeta personal** (`aportes-comunidad/soluciones-retos/TU-USUARIO/...`) y guárdalo (`Ctrl + S` o `Cmd + S`).
-   * Agrega un comentario con `#` explicando brevemente qué estaba fallando y cómo lo arreglaste.
-   * Vuelve a probarlo (`kubectl replace --force -f ...` o `kubectl apply -f ...`) hasta que `kubectl get pods` muestre **`Running`** (o el contenedor de Docker funcione correctamente).
+4. Corrige el archivo en **tu carpeta**, agrega un comentario `#` explicando qué arreglaste y vuelve a probarlo hasta que quede saludable (`Up` / `Running`).
 
 ---
 
-### Paso 5: Guarda tus cambios y súbelos a tu GitHub
+### Paso 5 · Valida, guarda y sube a GitHub
 
-Cuando hayas terminado tus retos, vuelve a la terminal y ejecuta estos comandos uno por uno:
-
-#### 1. Verifica qué archivos cambiaste:
 ```bash
+# 1. Valida tu entrega en local (reemplaza TU-USUARIO y semana-01)
+./scripts/verificar-reto.sh TU-USUARIO semana-01
+
+# 2. Confirma que solo cambiaste TU carpeta
 git status
-```
-* **Revisión de seguridad:** Confirma que los archivos listados estén **únicamente** dentro de `aportes-comunidad/soluciones-retos/TU-USUARIO/`.  
-* *(Si por error modificaste algún archivo original en `semana-00` o `semana-01`, puedes restaurarlo a su estado original con: `git checkout -- semana-00-fundamentos-docker semana-01-arquitectura`).*
 
-#### 2. Empaca tu carpeta de soluciones (`git add`):
-```bash
+# 3. Guarda y sube tu rama
 git add aportes-comunidad/soluciones-retos/TU-USUARIO/
-```
-
-#### 3. Ponle un título a tu entrega (`git commit`):
-```bash
 git commit -m "Solución retos semana 01 - TU-USUARIO"
-```
-
-#### 4. Sube tu rama a tu cuenta de GitHub (`git push`):
-```bash
 git push origin TU-USUARIO/semana-01
 ```
-*(Asegúrate de escribir el mismo nombre de rama que creaste en el Paso 2).*
 
 ---
 
-### Paso 6: Abre tu Pull Request (PR) en GitHub para recibir tus +XP 🏆
+### Paso 6 · Abre tu Pull Request en GitHub 🏆
 
-¡Falta el último clic para enviar tu tarea al repositorio principal!
+1. Entra a `https://github.com/TU-USUARIO/Fundamentos-Kubernetes`.
+2. Haz clic en **Compare & pull request**.
+3. Título sugerido: `Solución retos semana 01 - @TU-USUARIO`.
+4. Pulsa **Create pull request**.
 
-1. Entra en tu navegador a tu repositorio: `https://github.com/TU-USUARIO/Fundamentos-Kubernetes`.
-2. Verás un aviso amarillo arriba con un botón verde que dice **"Compare & pull request"**. Haz clic en él.
-3. Ponle un título claro, por ejemplo: `Solución retos semana 01 - @TU-USUARIO`.
-4. Haz clic en el botón verde **"Create pull request"**.
-
-🎉 **¡Misión cumplida!**  
-* El bot de **Cloud Native Medellín** te dará la bienvenida en los comentarios de tu Pull Request.
-* Cuando un mentor revise tu entrega y la apruebe (*Merge*), el sistema de gamificación validará tus ejercicios automáticamente, publicará tu tabla de resultados y actualizará tus puntos (**+XP**) y tu rango en [`ASISTENTES.md`](../ASISTENTES.md).
+Al aprobarse (*Merge*), el bot validará tus retos, publicará la tabla de resultados y actualizará tus puntos (**+XP**) y rango en [`ASISTENTES.md`](../ASISTENTES.md).
 
 ---
 
-## ❓ Preguntas y Dudas Frecuentes de la Comunidad
+## ❓ Preguntas Frecuentes
 
 <details>
-<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>1. ¿Puedo subir mis archivos directamente desde la página web de GitHub sin usar comandos Git?</b></summary>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>1. ¿Puedo subir mis archivos desde el navegador sin usar Git?</b></summary>
 <br>
 
-¡Sí! Si tienes problemas con Git en tu terminal, puedes hacerlo desde el navegador:
-1. Entra a tu Fork en GitHub (`https://github.com/TU-USUARIO/Fundamentos-Kubernetes`) y asegúrate de haberle dado clic a **Sync fork**.
-2. Navega hasta la carpeta `aportes-comunidad/soluciones-retos/`.
-3. Arriba a la derecha, haz clic en **Add file** → **Create new file**.
-4. En la cajita del nombre del archivo arriba, escribe: `TU-USUARIO/semana-01/01-pod-con-errores.yaml` (al escribir la barra `/`, GitHub crea las carpetas automáticamente).
-5. Pega el contenido de tu archivo ya corregido y probado.
-6. Abajo haz clic en **Commit changes...**, elige **"Create a new branch for this commit and start a pull request"** y envía tu Pull Request.
+¡Sí! Entra a tu Fork → **Sync fork** → navega a `aportes-comunidad/soluciones-retos/` → **Add file → Create new file** → escribe `TU-USUARIO/semana-01/01-pod-con-errores.yaml` → pega tu solución → **Commit changes** creando una rama nueva y abre el PR.
+
 </details>
 
 <details>
-<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>2. El comando `kubectl apply` dice que no puede cambiar un campo de un Pod que ya existe. ¿Qué hago?</b></summary>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>2. El comando <code>kubectl apply</code> no deja cambiar un campo de un Pod existente. ¿Qué hago?</b></summary>
 <br>
 
-Los Pods activos en Kubernetes no permiten modificar ciertos campos en caliente (como los puertos o recursos). Si ya habías aplicado el Pod roto antes, bórralo primero y vuelve a crearlo con tu archivo corregido:
-```bash
-kubectl delete pod <nombre-del-pod>
-kubectl apply -f aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01/<tu-archivo>.yaml
-```
-O usa el comando rápido que borra y recrea en un solo paso:
+Borra el Pod anterior y vuelve a aplicarlo, o recréalo en un solo comando:
+
 ```bash
 kubectl replace --force -f aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01/<tu-archivo>.yaml
 ```
+
 </details>
 
 <details>
-<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>3. ¿Qué pasa si solo logré resolver 2 de los 4 retos de la semana? ¿Puedo enviarlos igual?</b></summary>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>3. ¿Puedo enviar mi PR aunque solo haya resuelto algunos retos?</b></summary>
 <br>
 
-**¡Claro que sí!** Cada reto válido suma **+10 XP** individuales en tu marcador de [`ASISTENTES.md`](../ASISTENTES.md). Además, si tienes dudas con alguno de los retos restantes, puedes dejar tu pregunta en los comentarios de tu Pull Request y un mentor te dará pistas para completarlo.
+¡Sí! Cada reto válido suma **`+10 XP`** individual en [`ASISTENTES.md`](../ASISTENTES.md). Puedes preguntar por pistas en los comentarios del PR para terminar los demás.
+
 </details>
+
+---
+
+<div align="center">
+
+🏠 [Inicio](../README.md) · 🏆 [Entregar Retos](./soluciones-retos/README.md) · 👥 [Ranking](../ASISTENTES.md) · 🎓 [Certificados](../certificados/README.md)
+
+</div>
