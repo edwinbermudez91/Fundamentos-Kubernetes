@@ -14,7 +14,7 @@
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`3.KubeCafe-Services-y-Gateway-API.pdf`**](../recursos/diapositivas/3.KubeCafe-Services-y-Gateway-API.pdf) · [📺 Sesión 7](https://www.youtube.com/watch?v=9YwzQ3tPyeg) · [📺 Sesión 8](https://www.youtube.com/watch?v=9M5sjqylqMw) |
+| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`3.KubeCafe-Services-y-Gateway-API.pdf`**](../recursos/diapositivas/3.KubeCafe-Services-y-Gateway-API.pdf) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 7](https://www.youtube.com/watch?v=9YwzQ3tPyeg) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 8](https://www.youtube.com/watch?v=9M5sjqylqMw) |
 | **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica tu clúster)* |
 | **3** | **Entiende Services, CoreDNS y Gateway API** | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-mesero-puerta-y-recepcionista) |
 | **4** | **Ejecuta los laboratorios de redes y Canary** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |

@@ -14,7 +14,7 @@
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`5.KubeCafe-Operacion-Salud-y-Seguridad.pdf`**](../recursos/diapositivas/5.KubeCafe-Operacion-Salud-y-Seguridad.pdf) · [📺 Sesión 11](https://www.youtube.com/watch?v=VeWxXpMb_GU) · [📺 Sesión 12](https://www.youtube.com/watch?v=ukfP3ru8oZI) |
+| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`5.KubeCafe-Operacion-Salud-y-Seguridad.pdf`**](../recursos/diapositivas/5.KubeCafe-Operacion-Salud-y-Seguridad.pdf) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 11](https://www.youtube.com/watch?v=VeWxXpMb_GU) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 12](https://www.youtube.com/watch?v=ukfP3ru8oZI) |
 | **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica tu clúster)* |
 | **3** | **Revisa el mapa de temas** (Probes, Límites, RBAC, NetworkPolicy) | [📂 Contenido de la Semana](#-contenido-de-la-semana) |
 | **4** | **Ejecuta los laboratorios de salud y seguridad** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |

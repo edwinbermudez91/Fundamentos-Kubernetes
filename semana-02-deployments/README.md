@@ -14,7 +14,7 @@
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`2.KubeCafe-De-un-Pod-al-Deployment.pdf`**](../recursos/diapositivas/2.KubeCafe-De-un-Pod-al-Deployment.pdf) · [📺 Sesión 5](https://www.youtube.com/watch?v=n3wK2hJsmEM) · [📺 Sesión 6](https://www.youtube.com/watch?v=dyfOd5MhiP8) |
+| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`2.KubeCafe-De-un-Pod-al-Deployment.pdf`**](../recursos/diapositivas/2.KubeCafe-De-un-Pod-al-Deployment.pdf) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 5](https://www.youtube.com/watch?v=n3wK2hJsmEM) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 6](https://www.youtube.com/watch?v=dyfOd5MhiP8) |
 | **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `kubectl get nodes`)* |
 | **3** | **Entiende ReplicaSets, Deployments y *Self-Healing*** | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-el-supervisor-de-turno) · [🎮 Simulador K8s](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) |
 | **4** | **Practica Rolling Updates y Rollbacks** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
