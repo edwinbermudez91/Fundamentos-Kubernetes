@@ -223,7 +223,7 @@ kubectl rollout status deployment/api-pedidos-rolling
 
 ---
 
-## 🥊 Los 4 Retos Rotos de la Semana (+40 XP)
+## 💥 Retos Rotos de la Semana 02 (`2.reto-roto/` · `+40 XP`)
 
 En la carpeta [`2.reto-roto/`](./2.reto-roto/) encontrarás 4 manifiestos dañados que impiden que los pedidos de KubeCafé salgan a producción. Tu misión es corregirlos:
 
