@@ -224,6 +224,10 @@
                 transition-duration: .01ms !important;
             }
         }
+
+        @media (max-width: 767px) {
+            header { position: static !important; }
+        }
     </style>
 </head>
 
@@ -235,10 +239,10 @@
         <div id="topModeSwitcher" class="bg-slate-950 border-b border-slate-800/90 px-4 sm:px-6 py-2">
             <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-                    <button id="mainTabSim" onclick="switchMainView('simulador')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-md shadow-amber-500/20">
+                    <button id="mainTabSim" aria-pressed="true" onclick="switchMainView('simulador')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-md shadow-amber-500/20">
                         🎛️ Simulador del Café (Arquitectura Clúster)
                     </button>
-                    <button id="mainTabPanel" onclick="switchMainView('panel')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
+                    <button id="mainTabPanel" aria-pressed="false" onclick="switchMainView('panel')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
                         ☕ Panel Interactivo 360° (7 Semanas)
                     </button>
                 </div>
@@ -273,32 +277,32 @@
 
             <!-- 4 Flow Switcher Tabs -->
             <div class="flex flex-wrap items-center bg-slate-900/95 p-1 rounded-xl border border-slate-800 gap-1">
-                <button id="btn-flow-1" onclick="switchFlow(1)"
+                <button id="btn-flow-1" aria-pressed="true" onclick="switchFlow(1)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-k8s-blue text-white shadow-[0_0_15px_rgba(50,108,229,0.4)]">
                     <span class="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse"></span>
                     <span>1. Despliegue (<code class="font-mono">apply</code>)</span>
                 </button>
-                <button id="btn-flow-2" onclick="switchFlow(2)"
+                <button id="btn-flow-2" aria-pressed="false" onclick="switchFlow(2)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                     <span>2. Tráfico Cliente (<code class="font-mono">curl</code>)</span>
                 </button>
-                <button id="btn-flow-3" onclick="switchFlow(3)"
+                <button id="btn-flow-3" aria-pressed="false" onclick="switchFlow(3)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
                     <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                     <span>3. Auto-Curación (Self-Healing)</span>
                 </button>
-                <button id="btn-flow-4" onclick="switchFlow(4)"
+                <button id="btn-flow-4" aria-pressed="false" onclick="switchFlow(4)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
                     <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                     <span>4. Diagnóstico (Retos Rotos)</span>
                 </button>
-                <button id="btn-flow-5" onclick="switchFlow(5)"
+                <button id="btn-flow-5" aria-pressed="false" onclick="switchFlow(5)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
                     <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
                     <span>5. StatefulSet + PVC</span>
                 </button>
-                <button id="btn-flow-6" onclick="switchFlow(6)"
+                <button id="btn-flow-6" aria-pressed="false" onclick="switchFlow(6)"
                     class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-400 hover:text-white">
                     <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
                     <span>6. Helm (Rollback)</span>
@@ -308,7 +312,7 @@
             <!-- Playback Controls & Speed -->
             <div class="flex items-center gap-2">
                 <!-- Café Analogy Toggle -->
-                <button onclick="toggleCafeMode()" id="btn-cafe"
+                <button onclick="toggleCafeMode()" id="btn-cafe" aria-pressed="true"
                     class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 transition"
                     title="Mostrar/Ocultar etiquetas de la analogía KubeCafé en el mapa">
                     <span>☕ KubeCafé: ON</span>
@@ -408,7 +412,7 @@
                     <!-- Step Counter Badge -->
                     <div class="flex items-center justify-between sm:justify-end gap-2">
                         <span class="text-xs text-slate-400 font-medium">Progreso:</span>
-                        <span id="step-counter-badge"
+                        <span id="step-counter-badge" aria-live="polite"
                             class="px-2.5 py-1 rounded-lg bg-k8s-blue/20 border border-k8s-blue/40 font-mono text-xs font-bold text-amber-300">
                             Paso 1 / 8
                         </span>
@@ -443,8 +447,7 @@
                     class="relative z-10 flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-800/60 text-xs text-slate-400">
                     <div class="flex items-center gap-2">
                         <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span>💡 <strong>Interactivo:</strong> Haz clic en cualquier componente del mapa para
-                            inspeccionar su función, analogía en KubeCafé y comandos útiles.</span>
+                            <span>💡 <strong>Interactivo:</strong> Selecciona un componente para inspeccionarlo. Naranja indica el nodo activo; amarillo destaca la etapa. El estado también se comunica con texto.</span>
                     </div>
                     <div class="flex items-center gap-3 text-xs">
                         <button onclick="triggerKillPodDemo()"
@@ -467,7 +470,7 @@
                         </div>
 
                         <!-- 1. DevOps Terminal (kubectl) -->
-                        <div id="node-kubectl" onclick="inspectComponent('kubectl')"
+                        <div id="node-kubectl" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar Terminal kubectl" onclick="inspectComponent('kubectl')"
                             class="k8s-node cursor-pointer rounded-xl bg-slate-900/90 border border-slate-700/80 p-3">
                             <div class="flex items-center justify-between mb-1">
                                 <span
@@ -488,7 +491,7 @@
                         </div>
 
                         <!-- 2. External User Client (Browser / curl) -->
-                        <div id="node-client" onclick="inspectComponent('client')"
+                        <div id="node-client" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar Cliente web" onclick="inspectComponent('client')"
                             class="k8s-node cursor-pointer rounded-xl bg-slate-900/90 border border-slate-700/80 p-3">
                             <div class="flex items-center justify-between mb-1">
                                 <span
@@ -509,7 +512,7 @@
                         </div>
 
                         <!-- 3. Cloud LoadBalancer -->
-                        <div id="node-lb" onclick="inspectComponent('lb')"
+                        <div id="node-lb" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar LoadBalancer" onclick="inspectComponent('lb')"
                             class="k8s-node cursor-pointer rounded-xl bg-slate-900/90 border border-slate-700/80 p-3">
                             <div class="flex items-center justify-between mb-1">
                                 <span
@@ -530,7 +533,7 @@
                         </div>
 
                         <!-- 4. Container Registry (Harbor / Docker Hub) -->
-                        <div id="node-registry" onclick="inspectComponent('registry')"
+                        <div id="node-registry" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar Registry de imágenes" onclick="inspectComponent('registry')"
                             class="k8s-node cursor-pointer rounded-xl bg-slate-900/90 border border-slate-700/80 p-3">
                             <div class="flex items-center justify-between mb-1">
                                 <span
@@ -572,7 +575,7 @@
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                                 <!-- API Server -->
-                                <div id="node-apiserver" onclick="inspectComponent('apiserver')"
+                                <div id="node-apiserver" role="button" tabindex="0" aria-pressed="true" aria-label="Inspeccionar kube-apiserver" onclick="inspectComponent('apiserver')"
                                     class="k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-center justify-between mb-1.5">
@@ -593,7 +596,7 @@
                                 </div>
 
                                 <!-- etcd -->
-                                <div id="node-etcd" onclick="inspectComponent('etcd')"
+                                <div id="node-etcd" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar etcd" onclick="inspectComponent('etcd')"
                                     class="k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-center justify-between mb-1.5">
@@ -615,7 +618,7 @@
                                 </div>
 
                                 <!-- Controller Manager -->
-                                <div id="node-controller" onclick="inspectComponent('controller')"
+                                <div id="node-controller" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar Controller Manager" onclick="inspectComponent('controller')"
                                     class="k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-center justify-between mb-1.5">
@@ -636,7 +639,7 @@
                                 </div>
 
                                 <!-- Scheduler -->
-                                <div id="node-scheduler" onclick="inspectComponent('scheduler')"
+                                <div id="node-scheduler" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar kube-scheduler" onclick="inspectComponent('scheduler')"
                                     class="k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-center justify-between mb-1.5">
@@ -684,7 +687,7 @@
                                 <!-- Col 1 (4 cols): Networking + Config/Storage -->
                                 <div class="md:col-span-4 flex flex-col gap-2.5">
                                     <!-- Ingress / Gateway Controller -->
-                                    <div id="node-ingress" onclick="inspectComponent('ingress')"
+                                    <div id="node-ingress" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar Gateway API" onclick="inspectComponent('ingress')"
                                         class="k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-2.5">
                                         <div class="flex items-center justify-between mb-1">
                                             <span
@@ -699,7 +702,7 @@
                                     </div>
 
                                     <!-- Service & kube-proxy -->
-                                    <div id="node-service" onclick="inspectComponent('service')"
+                                    <div id="node-service" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar Service" onclick="inspectComponent('service')"
                                         class="k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-2.5">
                                         <div class="flex items-center justify-between mb-1">
                                             <span
@@ -708,13 +711,13 @@
                                             <span class="cafe-badge text-xs text-amber-300 font-medium">🤵 Mesero
                                                 Fijo</span>
                                         </div>
-                                        <h3 class="text-sm font-bold text-white">Service &amp; kube-proxy</h3>
+                                        <h3 class="text-sm font-bold text-white">Service · dataplane</h3>
                                         <p class="text-xs text-slate-400 mt-0.5">Balancea tráfico solo hacia Pods sanos
                                             (eBPF/IPVS).</p>
                                     </div>
 
                                     <!-- ConfigMap, Secret & PVC -->
-                                    <div id="node-config" onclick="inspectComponent('config')"
+                                    <div id="node-config" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar ConfigMap, Secret y PersistentVolume" onclick="inspectComponent('config')"
                                         class="k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-2.5">
                                         <div class="flex items-center justify-between mb-1">
                                             <span
@@ -732,7 +735,7 @@
                                 <!-- Col 2 (4 cols): Node Agents (Kubelet + Container Runtime) -->
                                 <div class="md:col-span-4 flex flex-col gap-2.5 justify-between">
                                     <!-- Kubelet -->
-                                    <div id="node-kubelet" onclick="inspectComponent('kubelet')"
+                                    <div id="node-kubelet" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar kubelet" onclick="inspectComponent('kubelet')"
                                         class="k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 flex-1 flex flex-col justify-between">
                                         <div>
                                             <div class="flex items-center justify-between mb-1">
@@ -754,7 +757,7 @@
                                     </div>
 
                                     <!-- Container Runtime + CNI -->
-                                    <div id="node-runtime" onclick="inspectComponent('runtime')"
+                                    <div id="node-runtime" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar Runtime y CNI" onclick="inspectComponent('runtime')"
                                         class="k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 flex-1 flex flex-col justify-between">
                                         <div>
                                             <div class="flex items-center justify-between mb-1">
@@ -777,7 +780,7 @@
                                 </div>
 
                                 <!-- Col 3 (4 cols): Target Pods Running -->
-                                <div id="node-pod" onclick="inspectComponent('pod')"
+                                <div id="node-pod" role="button" tabindex="0" aria-pressed="false" aria-label="Inspeccionar Pods de aplicación" onclick="inspectComponent('pod')"
                                     class="md:col-span-4 k8s-node cursor-pointer rounded-xl bg-slate-900/95 border border-slate-700/80 p-3 flex flex-col justify-between">
                                     <div>
                                         <div class="flex items-center justify-between mb-1.5">
@@ -847,7 +850,7 @@
                     <span id="step-number-label" class="text-xs font-mono text-slate-400">Paso 1 de 8</span>
                 </div>
 
-                <h2 id="step-title" class="text-base sm:text-lg font-bold text-white leading-snug mb-3">
+                <h2 id="step-title" aria-live="polite" class="text-base sm:text-lg font-bold text-white leading-snug mb-3">
                     1. Terminal CLI (kubectl): Envío del Manifiesto
                 </h2>
 
@@ -873,26 +876,28 @@
                     </p>
                 </div>
 
-                <!-- Exact Technical Detail -->
-                <div class="p-3 rounded-xl bg-orange-950/20 border border-orange-500/25 mb-2.5">
-                    <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-300 mb-1 font-mono">
-                        <span>⚙️ Bajo el capó (Técnico):</span>
+                <details class="learning-detail mb-2.5 rounded-xl border border-amber-500/25 bg-slate-950/70 p-3">
+                    <summary class="cursor-pointer text-xs font-semibold text-amber-300">Ver detalle técnico y manifiesto</summary>
+                    <!-- Exact Technical Detail -->
+                    <div class="mt-3 p-3 rounded-xl bg-orange-950/20 border border-orange-500/25">
+                        <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-300 mb-1 font-mono">
+                            <span>⚙️ Bajo el capó (Técnico):</span>
+                        </div>
+                        <p id="step-tech-desc" class="text-xs text-slate-300 leading-relaxed">
+                            kubectl convierte el YAML a JSON y envía un HTTP POST autenticado con TLS a
+                            /apis/apps/v1/namespaces/default/deployments.
+                        </p>
                     </div>
-                    <p id="step-tech-desc" class="text-xs text-slate-300 leading-relaxed">
-                        kubectl convierte el YAML a JSON y envía un HTTP POST autenticado con TLS a
-                        /apis/apps/v1/namespaces/default/deployments.
-                    </p>
-                </div>
 
-                <!-- Live YAML / Object State Mutating at this step -->
-                <div class="rounded-xl bg-[#050811] border border-slate-800 p-2.5 font-mono text-xs">
-                    <div
-                        class="flex items-center justify-between text-slate-400 pb-1 mb-1 border-b border-slate-800/80">
-                        <span>📄 Estado del Objeto en este Paso:</span>
-                        <span id="yaml-step-badge" class="text-amber-400">YAML / JSON</span>
+                    <!-- Live YAML / Object State Mutating at this step -->
+                    <div class="mt-2 rounded-xl bg-[#050811] border border-slate-800 p-2.5 font-mono text-xs">
+                        <div class="flex items-center justify-between text-slate-400 pb-1 mb-1 border-b border-slate-800/80">
+                            <span>📄 Estado simulado del objeto:</span>
+                            <span id="yaml-step-badge" class="text-amber-400">YAML / JSON</span>
+                        </div>
+                        <pre id="step-yaml-code" class="text-xs text-orange-300 overflow-x-auto leading-relaxed"></pre>
                     </div>
-                    <pre id="step-yaml-code" class="text-xs text-orange-300 overflow-x-auto leading-relaxed"></pre>
-                </div>
+                </details>
             </div>
 
             <!-- CARD 2: LIVE TERMINAL LOGS STREAM -->
@@ -905,10 +910,9 @@
                         <span class="text-xs font-mono text-slate-300 ml-1">eventos-del-cluster.log</span>
                     </div>
                     <span
-                        class="text-xs font-mono text-orange-400 bg-orange-950/80 px-2 py-0.5 rounded border border-orange-500/30">EN
-                        VIVO</span>
+                        class="text-xs font-mono text-orange-400 bg-orange-950/80 px-2 py-0.5 rounded border border-orange-500/30">SIMULADO</span>
                 </div>
-                <div id="terminal-logs" class="p-3.5 font-mono text-xs space-y-1.5 h-44 overflow-y-auto bg-[#050811]">
+                <div id="terminal-logs" role="log" aria-live="polite" aria-relevant="additions" class="p-3.5 font-mono text-xs space-y-1.5 h-44 overflow-y-auto bg-[#050811]">
                     <!-- Dynamically populated logs -->
                 </div>
             </div>
@@ -1442,8 +1446,8 @@
                 ]
             },
             5: {
-                name: "Flujo 5 • StatefulSet (MySQL) + Headless Service + PVC",
-                command: "kubectl apply -f 08-statefulset-mysql-headless-app.yaml",
+                name: "Flujo 5 • StatefulSet + Headless Service + PVC (ejemplo S04: MySQL)",
+                command: "kubectl apply -f semana-04-configuracion-almacenamiento/1.ejemplos/08-statefulset-mysql-headless-app.yaml",
                 theme: "purple",
                 steps: [
                     {
@@ -1457,7 +1461,7 @@
                         podStatus: "Creando mysql-0",
                         podVisualState: "pending",
                         cafeDesc: "En KubeCafé abrimos la bóveda principal de granos (MySQL). A diferencia de los baristas intercambiables, esta bóveda necesita un nombre fijo (mysql-0) y su propio estante privado.",
-                        simpleDesc: "Un Headless Service (clusterIP: None) no crea una IP virtual compartida: registra en DNS directamente la IP real de cada Pod (mysql-0.mysql-headless...).",
+                        simpleDesc: "Este es el ejercicio StatefulSet de la Semana 04, que usa MySQL. El Proyecto Final aplica el mismo patrón con PostgreSQL. Un Headless Service registra en DNS la IP de cada Pod.",
                         techDesc: "kube-apiserver persiste el Service con spec.clusterIP: None y el StatefulSet con serviceName: mysql-headless y volumeClaimTemplates (1Gi) en etcd.",
                         yamlCode: `apiVersion: v1\nkind: Service\nmetadata:\n  name: mysql-headless\nspec:\n  clusterIP: None\n  selector:\n    app: mysql\n---\nkind: StatefulSet\nmetadata:\n  name: mysql\nspec:\n  serviceName: mysql-headless`,
                         logs: [
@@ -1502,7 +1506,7 @@
                         yamlCode: `# Consulta DNS desde el Backend:\n$ nslookup mysql-0.mysql-headless.default.svc.cluster.local\nAddress: 10.244.x.y  # IP directa de mysql-0`,
                         logs: [
                             "[coredns] mysql-0.mysql-headless.default.svc.cluster.local -> 10.244.1.25",
-                            "[backend] Conexión MySQL OK -> @@hostname = mysql-0",
+                            "[backend] Conexión MySQL OK -> current_database() = kubecafe",
                             "[db] Datos persistentes intactos tras reinicio de mysql-0"
                         ]
                     }
@@ -1646,7 +1650,7 @@
                 cmd: "kubectl get gateway,httproute"
             },
             service: {
-                title: "🤵 Service (ClusterIP) & kube-proxy / eBPF",
+                title: "🤵 Service + dataplane (kube-proxy / eBPF)",
                 role: "Worker Node • IP Virtual Fija y Balanceador Interno",
                 cafe: "☕ En KubeCafé: Es el Mesero de barra fija que reparte pedidos solo a tazas sanas.",
                 body: "Como los Pods nacen y mueren cambiando de IP, el Service ofrece una IP virtual fija (ClusterIP). kube-proxy (o Cilium eBPF) traduce esa IP virtual a la IP real de un Pod saludable.",
@@ -1716,17 +1720,18 @@
             currentStepIndex = 0;
 
             const activeStyles = {
-                1: "bg-k8s-blue text-white shadow-[0_0_15px_rgba(50,108,229,0.4)]",
-                2: "bg-orange-600 text-white shadow-[0_0_15px_rgba(16,185,129,0.4)]",
-                3: "bg-amber-600 text-white shadow-[0_0_15px_rgba(245,158,11,0.4)]",
-                4: "bg-orange-600 text-white shadow-[0_0_15px_rgba(244,63,94,0.4)]",
-                5: "bg-amber-600 text-white shadow-[0_0_15px_rgba(147,51,234,0.4)]",
-                6: "bg-amber-600 text-white shadow-[0_0_15px_rgba(8,145,178,0.4)]"
+                1: "bg-k8s-blue text-white shadow-[0_0_15px_rgba(232,117,36,0.24)]",
+                2: "bg-orange-600 text-white shadow-[0_0_15px_rgba(232,117,36,0.24)]",
+                3: "bg-amber-600 text-white shadow-[0_0_15px_rgba(247,201,72,0.2)]",
+                4: "bg-orange-600 text-white shadow-[0_0_15px_rgba(232,117,36,0.24)]",
+                5: "bg-amber-600 text-white shadow-[0_0_15px_rgba(247,201,72,0.2)]",
+                6: "bg-amber-600 text-white shadow-[0_0_15px_rgba(247,201,72,0.2)]"
             };
 
             [1, 2, 3, 4, 5, 6].forEach(id => {
                 const btn = document.getElementById(`btn-flow-${id}`);
                 if (!btn) return;
+                btn.setAttribute("aria-pressed", String(id === flowId));
                 if (id === flowId) {
                     btn.className = `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeStyles[id]}`;
                 } else {
@@ -1741,6 +1746,7 @@
             showCafeLabels = !showCafeLabels;
             const btn = document.getElementById("btn-cafe");
             btn.innerHTML = showCafeLabels ? "<span>☕ KubeCafé: ON</span>" : "<span>☕ KubeCafé: OFF</span>";
+            btn.setAttribute("aria-pressed", String(showCafeLabels));
             btn.className = showCafeLabels
                 ? "px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold flex items-center gap-1.5 transition"
                 : "px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 border border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition";
@@ -1862,7 +1868,7 @@
                     colorClasses = "bg-slate-900 text-slate-300 border-slate-700";
                 }
                 return `
-                    <button onclick="goToStep(${idx})" class="px-2 py-1.5 rounded-lg border text-xs font-mono truncate transition-all ${colorClasses}">
+                    <button onclick="goToStep(${idx})" aria-current="${isCurrent ? 'step' : 'false'}" aria-label="${s.title}" class="px-2 py-1.5 rounded-lg border text-xs font-mono truncate transition-all ${colorClasses}">
                         ${s.shortName}
                     </button>
                 `;
@@ -2097,8 +2103,12 @@
             if (!info) return;
 
             document.querySelectorAll(".k8s-node").forEach(n => n.classList.remove("selected-inspect"));
+            document.querySelectorAll(".k8s-node").forEach(n => n.setAttribute("aria-pressed", "false"));
             const clickedNode = document.getElementById(`node-${compKey}`);
-            if (clickedNode) clickedNode.classList.add("selected-inspect");
+            if (clickedNode) {
+                clickedNode.classList.add("selected-inspect");
+                clickedNode.setAttribute("aria-pressed", "true");
+            }
 
             document.getElementById("inspector-badge").textContent = info.role;
             document.getElementById("inspector-title").textContent = info.title;
@@ -2113,8 +2123,16 @@
             }
         }
 
-        // Keyboard navigation (Left/Right arrows)
+        // Keyboard navigation for the diagram and step sequence.
         window.addEventListener("keydown", (e) => {
+            const node = e.target.closest?.(".k8s-node");
+            if (node) {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    inspectComponent(node.id.replace(/^node-/, ""));
+                }
+                return;
+            }
             if (e.key === "ArrowRight") nextStep();
             if (e.key === "ArrowLeft") prevStep();
         });
@@ -2140,6 +2158,8 @@
 
             tabSim.className = isPanel ? inactiveClasses : activeClasses;
             tabPanel.className = isPanel ? activeClasses : inactiveClasses;
+            tabSim.setAttribute('aria-pressed', String(!isPanel));
+            tabPanel.setAttribute('aria-pressed', String(isPanel));
 
             simMain.classList.toggle('hidden', isPanel);
             simGuide.classList.toggle('hidden', isPanel);
