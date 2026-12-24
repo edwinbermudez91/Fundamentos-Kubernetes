@@ -68,29 +68,33 @@ flowchart TD
 
 ---
 
-## 📂 Estructura de la Semana
+## 🧪 Ejemplos Prácticos (`1.ejemplos/`)
 
-```text
-semana-04-configuracion-almacenamiento/
-├── README.md                                       # Esta guía principal
-├── 1.ejemplos/                                     # 8 laboratorios guiados paso a paso
-│   ├── README.md                                   # Guía interactiva + verificación + limpieza
-│   ├── 01-configmap-variables-entorno.yaml         # ConfigMap -> envFrom en Pod
-│   ├── 02-configmap-volumen-archivo.yaml           # ConfigMap montado como HTML en Nginx
-│   ├── 03-secret-credenciales.yaml                 # Secret Opaque -> env y volumen readOnly
-│   ├── 04-volumen-emptydir-vs-hostpath.yaml        # Comparación emptyDir vs hostPath
-│   ├── 05-pv-pvc-paso-a-paso.yaml                  # PV (Available) -> PVC (Bound) -> Persistencia entre Pods
-│   ├── 06-pv-pvc-almacenamiento-persistente.yaml   # PV + PVC manual + Pod
-│   ├── 07-storageclass-dinamico-stateful.yaml      # PVC dinámico + Deployment resistente a reinicios
-│   └── 08-statefulset-mysql-headless-app.yaml      # StatefulSet MySQL + Headless Service + Backend + Frontend
-└── 2.reto-roto/                                    # 5 Retos con errores (+50 XP)
-    ├── README.md                                   # Guía de diagnóstico y entrega
-    ├── 01-configmap-clave-inexistente.yaml         # Error: CreateContainerConfigError (key faltante)
-    ├── 02-secret-base64-roto.yaml                  # Error: secretKeyRef a Secret/clave inexistente
-    ├── 03-pvc-pendiente-storageclass.yaml          # Error: PVC en Pending (StorageClass y tamaño)
-    ├── 04-volumen-mountpath-roto.yaml              # Error: volumeMounts.name != volumes.name
-    └── 05-configmap-volumen-roto.yaml              # Error: MountVolume.SetUp failed (items.key)
-```
+Ejecuta los 8 laboratorios en orden. Guía detallada y comandos completos en [`1.ejemplos/README.md`](./1.ejemplos/README.md):
+
+| # | Archivo YAML | Qué aprenderás |
+| :-: | :--- | :--- |
+| **01** | [`01-configmap-variables-entorno.yaml`](./1.ejemplos/01-configmap-variables-entorno.yaml) | `ConfigMap` → `envFrom` en Pod |
+| **02** | [`02-configmap-volumen-archivo.yaml`](./1.ejemplos/02-configmap-volumen-archivo.yaml) | `ConfigMap` montado como archivo HTML en Nginx |
+| **03** | [`03-secret-credenciales.yaml`](./1.ejemplos/03-secret-credenciales.yaml) | `Secret` `Opaque` → `env` y volumen `readOnly` |
+| **04** | [`04-volumen-emptydir-vs-hostpath.yaml`](./1.ejemplos/04-volumen-emptydir-vs-hostpath.yaml) | Comparación `emptyDir` vs `hostPath` |
+| **05** | [`05-pv-pvc-paso-a-paso.yaml`](./1.ejemplos/05-pv-pvc-paso-a-paso.yaml) | `PV` (`Available`) → `PVC` (`Bound`) → persistencia entre Pods |
+| **06** | [`06-pv-pvc-almacenamiento-persistente.yaml`](./1.ejemplos/06-pv-pvc-almacenamiento-persistente.yaml) | `PV` + `PVC` manual + Pod |
+| **07** | [`07-storageclass-dinamico-stateful.yaml`](./1.ejemplos/07-storageclass-dinamico-stateful.yaml) | `PVC` dinámico (`StorageClass`) + Deployment |
+| **08** | [`08-statefulset-mysql-headless-app.yaml`](./1.ejemplos/08-statefulset-mysql-headless-app.yaml) | `StatefulSet` MySQL + `Headless Service` + App |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>💥 Ver resumen de los 5 retos rotos (`2.reto-roto/`)</b></summary>
+
+| # | Archivo del Reto | Error a resolver |
+| :-: | :--- | :--- |
+| **01** | [`01-configmap-clave-inexistente.yaml`](./2.reto-roto/01-configmap-clave-inexistente.yaml) | `CreateContainerConfigError` (key faltante) |
+| **02** | [`02-secret-base64-roto.yaml`](./2.reto-roto/02-secret-base64-roto.yaml) | `secretKeyRef` a Secret/clave inexistente |
+| **03** | [`03-pvc-pendiente-storageclass.yaml`](./2.reto-roto/03-pvc-pendiente-storageclass.yaml) | PVC en `Pending` (`StorageClass` y tamaño) |
+| **04** | [`04-volumen-mountpath-roto.yaml`](./2.reto-roto/04-volumen-mountpath-roto.yaml) | `volumeMounts.name` != `volumes.name` |
+| **05** | [`05-configmap-volumen-roto.yaml`](./2.reto-roto/05-configmap-volumen-roto.yaml) | `MountVolume.SetUp failed` (`items.key`) |
+
+</details>
 
 ---
 

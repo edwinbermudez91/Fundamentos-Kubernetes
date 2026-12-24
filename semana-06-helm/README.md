@@ -45,10 +45,21 @@ Al finalizar esta semana serás capaz de:
 
 ## 📂 Contenido de la Semana
 
-| Carpeta | Contenido | Acceso |
-| :--- | :--- | :---: |
-| **`1.ejemplos/`** | 5 laboratorios guiados + Chart oficial `kubecafe-chart/` | [🧪 Abrir Ejemplos](./1.ejemplos/README.md) |
-| **`2.reto-roto/`** | 6 retos prácticos (4 de Charts/Templates + 2 interactivos de CLI y `helm test` — `+60 XP`) | [💥 Abrir Retos Rotos](./2.reto-roto/README.md) |
+### 🧪 Ejemplos Prácticos (`1.ejemplos/`)
+
+Ejecuta los 5 laboratorios en orden desde [`1.ejemplos/README.md`](./1.ejemplos/README.md) (usando el Chart [`kubecafe-chart/`](./1.ejemplos/kubecafe-chart)):
+
+| Lab | Tema | Guía paso a paso |
+| :-: | :--- | :--- |
+| **01** | Instalar un Chart desde un repositorio oficial (`helm repo`, `--dry-run`) | [Ver Lab 1](./1.ejemplos/README.md#-lab-1-instalar-un-chart-desde-un-repositorio-oficial) |
+| **02** | Anatomía de `kubecafe-chart/` y `helm create` | [Ver Lab 2](./1.ejemplos/README.md#-lab-2-anatomía-de-kubecafe-chart-y-helm-create) |
+| **03** | `helm lint`, `helm template` y despliegue (`dev` vs `prod`) | [Ver Lab 3](./1.ejemplos/README.md#-lab-3-helm-lint-helm-template-y-despliegue-dev-vs-prod) |
+| **04** | Ciclo de vida: `helm upgrade`, `helm history` y `helm rollback` | [Ver Lab 4](./1.ejemplos/README.md#-lab-4-ciclo-de-vida-upgrade-history-y-rollback) |
+| **05** | Pruebas automatizadas con `helm test` (*Hooks*) | [Ver Lab 5](./1.ejemplos/README.md#-lab-5-pruebas-automatizadas-con-helm-test) |
+
+### 💥 Retos Rotos (`2.reto-roto/` · `+60 XP`)
+
+👉 [**Abrir los 6 retos rotos de Helm**](./2.reto-roto/README.md) *(4 de Charts/Templates + 2 interactivos de CLI y `helm test`)*
 
 ---
 

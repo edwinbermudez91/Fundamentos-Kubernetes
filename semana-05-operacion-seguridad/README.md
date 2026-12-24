@@ -45,10 +45,22 @@ Al finalizar esta semana serás capaz de:
 
 ## 📂 Contenido de la Semana
 
-| Carpeta | Contenido | Acceso |
-| :--- | :--- | :---: |
-| **`1.ejemplos/`** | 6 laboratorios guiados paso a paso (`Probes`, `OOMKilled`, `ResourceQuota`, `SecurityContext`, `RBAC`, `NetworkPolicy`) | [🧪 Abrir Ejemplos](./1.ejemplos/README.md) |
-| **`2.reto-roto/`** | 4 escenarios reales con errores a diagnosticar (`+40 XP`) | [💥 Abrir Retos Rotos](./2.reto-roto/README.md) |
+### 🧪 Ejemplos Prácticos (`1.ejemplos/`)
+
+Ejecuta los 6 laboratorios en orden desde [`1.ejemplos/README.md`](./1.ejemplos/README.md):
+
+| Lab | Archivos YAML | Qué aprenderás |
+| :-: | :--- | :--- |
+| **01** | [`01-probes-salud-startup-liveness-readiness.yaml`](./1.ejemplos/01-probes-salud-startup-liveness-readiness.yaml) | `startupProbe`, `readinessProbe` y `livenessProbe` |
+| **02** | [`02-recursos-limits-oomkilled.yaml`](./1.ejemplos/02-recursos-limits-oomkilled.yaml) | `requests`, `limits` y simulación de `OOMKilled` (`137`) |
+| **03** | [`03a-namespace.yaml`](./1.ejemplos/03a-namespace.yaml) · [`03b-resourcequota.yaml`](./1.ejemplos/03b-resourcequota.yaml) · [`03c-limitrange.yaml`](./1.ejemplos/03c-limitrange.yaml) · [`03d-pod-sin-limites.yaml`](./1.ejemplos/03d-pod-sin-limites.yaml) | `Namespace`, `ResourceQuota` y `LimitRange` |
+| **04** | [`04-security-context-nonroot.yaml`](./1.ejemplos/04-security-context-nonroot.yaml) | `SecurityContext` no-root, `readOnlyRootFilesystem` y `capabilities` |
+| **05** | [`05a-serviceaccount.yaml`](./1.ejemplos/05a-serviceaccount.yaml) · [`05b-role.yaml`](./1.ejemplos/05b-role.yaml) · [`05c-rolebinding.yaml`](./1.ejemplos/05c-rolebinding.yaml) | `RBAC` con mínimo privilegio y `kubectl auth can-i` |
+| **06** | [`06a-pods-y-servicio.yaml`](./1.ejemplos/06a-pods-y-servicio.yaml) · [`06b-netpol-solo-backend.yaml`](./1.ejemplos/06b-netpol-solo-backend.yaml) · [`06c-netpol-default-deny.yaml`](./1.ejemplos/06c-netpol-default-deny.yaml) · [`06d-ns-externo-y-politica.yaml`](./1.ejemplos/06d-ns-externo-y-politica.yaml) | Aislamiento de red con `NetworkPolicy` (*Zero Trust*) |
+
+### 💥 Retos Rotos (`2.reto-roto/` · `+40 XP`)
+
+👉 [**Abrir los 4 retos rotos de la Semana 05**](./2.reto-roto/README.md)
 
 ## Cierre de la semana
 

@@ -82,36 +82,37 @@ flowchart LR
 
 ---
 
-## 📂 Estructura de la Semana
+## 🧪 Ejemplos Prácticos (`1.ejemplos/`)
 
-```text
-semana-03-services-gateway/
-├── README.md                                        # Esta guía principal
-├── 1.ejemplos/                                      # 10 laboratorios guiados + Bonus de redes e IA
-│   ├── README.md                                    # Paso a paso interactivo + modo imperativo
-│   ├── 01-service-clusterip-interno.yaml            # Deployment + Service ClusterIP
-│   ├── 02-service-nodeport-externo.yaml             # Deployment + Service NodePort (:30080)
-│   ├── 03-dns-interno-coredns.yaml                  # Namespace kubecafe-salon + Pod curl tester
-│   ├── 04-gateway-api-httproute.yaml                # Gateway (Cilium) + HTTPRoute (/cocina y /menu)
-│   ├── 04b-httproute-por-dominio.yaml               # HTTPRoute por hostname (cocina.kubecafe.local)
-│   ├── 04c-httproute-por-header.yaml                # HTTPRoute por header HTTP (X-Env: beta)
-│   ├── 04d-httproute-canary-peso.yaml               # HTTPRoute canary por peso (80% / 20% en /peso)
-│   ├── 05-frontend-nodeport-backend-clusterip.yaml  # Integrador Frontend NodePort -> Backend ClusterIP (3 réplicas)
-│   ├── 06-canary-solo-service.yaml                  # Canary Deployment con solo Service (75% / 25%)
-│   ├── 07-gateway-canary-deployment.yaml            # Canary con Gateway API (80% / 20%) + Monitor /canary-ui
-│   ├── 08-gateway-ia-ollama-modelos.yaml            # AI Gateway: Frontend -> 2 modelos Ollama + /ia/auto
-│   ├── 09a-crds-inference-extension.yaml            # CRDs: InferencePool e InferenceModel (Gateway API Inference Extension)
-│   ├── 09-bonus-gateway-inference-extension.yaml    # Bonus: Gateway API Inference Extension en CPU
-│   ├── 09b-frontend-inference-chat.yaml             # Frontend Web (/chat) conectado al Gateway API (/v1/chat/completions)
-│   ├── 10a-cilium-ippool-l2.yaml                    # CiliumLoadBalancerIPPool + CiliumL2AnnouncementPolicy
-│   └── 10b-service-loadbalancer-app.yaml            # Deployment + Service LoadBalancer (sin NodePort)
-└── 2.reto-roto/                                     # 4 Retos con errores de red (+40 XP)
-    ├── README.md                                    # Guía de diagnóstico y entrega
-    ├── 01-service-selector-roto.yaml                # Error: selector mismatch (Endpoints: <none>)
-    ├── 02-service-targetport-incorrecto.yaml        # Error: targetPort equivocado (Connection refused)
-    ├── 03-nodeport-fuera-de-rango.yaml              # Error: nodePort fuera de 30000-32767
-    └── 04-httproute-parentref-roto.yaml             # Error: parentRefs y backendRefs rotos
-```
+Ejecuta los laboratorios en orden. Guía detallada y comandos completos en [`1.ejemplos/README.md`](./1.ejemplos/README.md):
+
+| # | Archivo YAML | Qué aprenderás |
+| :-: | :--- | :--- |
+| **01** | [`01-service-clusterip-interno.yaml`](./1.ejemplos/01-service-clusterip-interno.yaml) | Deployment + Service `ClusterIP` interno |
+| **02** | [`02-service-nodeport-externo.yaml`](./1.ejemplos/02-service-nodeport-externo.yaml) | Deployment + Service `NodePort` (`:30080`) |
+| **03** | [`03-dns-interno-coredns.yaml`](./1.ejemplos/03-dns-interno-coredns.yaml) | Namespace `kubecafe-salon` + Pod tester CoreDNS |
+| **04** | [`04-gateway-api-httproute.yaml`](./1.ejemplos/04-gateway-api-httproute.yaml) | `Gateway` (Cilium) + `HTTPRoute` (`/cocina` y `/menu`) |
+| **04b** | [`04b-httproute-por-dominio.yaml`](./1.ejemplos/04b-httproute-por-dominio.yaml) | `HTTPRoute` por hostname (`cocina.kubecafe.local`) |
+| **04c** | [`04c-httproute-por-header.yaml`](./1.ejemplos/04c-httproute-por-header.yaml) | `HTTPRoute` por header HTTP (`X-Env: beta`) |
+| **04d** | [`04d-httproute-canary-peso.yaml`](./1.ejemplos/04d-httproute-canary-peso.yaml) | `HTTPRoute` canary por peso (`80% / 20%` en `/peso`) |
+| **05** | [`05-frontend-nodeport-backend-clusterip.yaml`](./1.ejemplos/05-frontend-nodeport-backend-clusterip.yaml) | Integrador Frontend `NodePort` → Backend `ClusterIP` |
+| **06** | [`06-canary-solo-service.yaml`](./1.ejemplos/06-canary-solo-service.yaml) | Canary Deployment con solo Service (`75% / 25%`) |
+| **07** | [`07-gateway-canary-deployment.yaml`](./1.ejemplos/07-gateway-canary-deployment.yaml) | Canary con Gateway API (`80% / 20%`) + Monitor `/canary-ui` |
+| **08** | [`08-gateway-ia-ollama-modelos.yaml`](./1.ejemplos/08-gateway-ia-ollama-modelos.yaml) | AI Gateway: Frontend → 2 modelos Ollama + `/ia/auto` |
+| **09** | [`09a-crds-inference-extension.yaml`](./1.ejemplos/09a-crds-inference-extension.yaml) · [`09-bonus-gateway-inference-extension.yaml`](./1.ejemplos/09-bonus-gateway-inference-extension.yaml) · [`09b-frontend-inference-chat.yaml`](./1.ejemplos/09b-frontend-inference-chat.yaml) | Bonus: Gateway API Inference Extension + Chat `/chat` |
+| **10** | [`10a-cilium-ippool-l2.yaml`](./1.ejemplos/10a-cilium-ippool-l2.yaml) · [`10b-service-loadbalancer-app.yaml`](./1.ejemplos/10b-service-loadbalancer-app.yaml) | Cilium LB IPAM + L2 Announcements (`LoadBalancer` sin `NodePort`) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>💥 Ver resumen de los 4 retos rotos (`2.reto-roto/`)</b></summary>
+
+| # | Archivo del Reto | Error a resolver |
+| :-: | :--- | :--- |
+| **01** | [`01-service-selector-roto.yaml`](./2.reto-roto/01-service-selector-roto.yaml) | `selector` mismatch (`Endpoints: <none>`) |
+| **02** | [`02-service-targetport-incorrecto.yaml`](./2.reto-roto/02-service-targetport-incorrecto.yaml) | `targetPort` equivocado (`Connection refused`) |
+| **03** | [`03-nodeport-fuera-de-rango.yaml`](./2.reto-roto/03-nodeport-fuera-de-rango.yaml) | `nodePort` fuera de `30000-32767` |
+| **04** | [`04-httproute-parentref-roto.yaml`](./2.reto-roto/04-httproute-parentref-roto.yaml) | `parentRefs` y `backendRefs` rotos |
+
+</details>
 
 ---
 

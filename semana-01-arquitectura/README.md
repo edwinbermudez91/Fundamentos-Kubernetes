@@ -120,8 +120,8 @@ kubectl cluster-info
 kubectl get nodes
 ```
 
-### Paso 2: Despliega tu primer Pod (y explora los 7 ejemplos prácticos)
-Explora la carpeta [`1.ejemplos`](./1.ejemplos) y aplica el primer Pod básico en tu clúster:
+### Paso 2: Despliega tu primer Pod y recorre los 7 ejemplos prácticos
+Aplica el primer Pod básico en tu clúster:
 ```bash
 kubectl apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml
 ```
@@ -132,7 +132,19 @@ Revisa que esté corriendo (`Running`):
 kubectl get pods
 ```
 
-*(Tienes **7 ejemplos progresivos** en [`1.ejemplos/`](./1.ejemplos): Pod básico `hola-medellin`, multi-contenedor/sidecar `pod-dos-contenedores`, recursos/variables `pod-recursos-y-variables`, initContainers `pod-con-init-container`, sondas de salud `pod-con-health-checks`, inferencia de IA local `pod-inferencia-ia` y observabilidad `pod-observabilidad-kubecafe` — [ver catálogo y comandos paso a paso](./1.ejemplos/README.md)).*
+#### 🧪 Catálogo de Ejemplos (`1.ejemplos/`)
+
+Sigue los 7 ejemplos en orden desde [`1.ejemplos/README.md`](./1.ejemplos/README.md):
+
+| # | Archivo YAML | Nombre del Pod (`metadata.name`) | Qué aprenderás | Guía paso a paso |
+| :-: | :--- | :--- | :--- | :--- |
+| **01** | [`01-mi-primer-pod.yaml`](./1.ejemplos/01-mi-primer-pod.yaml) | `hola-medellin` | Estructura básica mínima de un Pod | [Ver paso a paso](./1.ejemplos/README.md#-7-detalle-y-ejecución-de-ejemplo-01-tu-primer-pod-básico-01-mi-primer-podyaml) |
+| **02** | [`02-pod-multi-contenedor.yaml`](./1.ejemplos/02-pod-multi-contenedor.yaml) | `pod-dos-contenedores` | Patrón *Sidecar* y volumen `emptyDir` compartido | [Ver paso a paso](./1.ejemplos/README.md#-8-detalle-y-ejecución-de-ejemplo-02-pod-multi-contenedor--patrón-sidecar-02-pod-multi-contenedoryaml) |
+| **03** | [`03-pod-con-recursos-y-env.yaml`](./1.ejemplos/03-pod-con-recursos-y-env.yaml) | `pod-recursos-y-variables` | `requests`, `limits` y Downward API (`fieldRef`) | [Ver paso a paso](./1.ejemplos/README.md#-9-detalle-y-ejecución-de-ejemplo-03-recursos-y-variables-con-downward-api-03-pod-con-recursos-y-envyaml) |
+| **04** | [`04-pod-con-init-container.yaml`](./1.ejemplos/04-pod-con-init-container.yaml) | `pod-con-init-container` | Tareas previas con `initContainers` | [Ver paso a paso](./1.ejemplos/README.md#-10-detalle-y-ejecución-de-ejemplo-04-inicialización-con-initcontainers-04-pod-con-init-containeryaml) |
+| **05** | [`05-pod-con-health-checks.yaml`](./1.ejemplos/05-pod-con-health-checks.yaml) | `pod-con-health-checks` | `readinessProbe` y `livenessProbe` (*Self-Healing*) | [Ver paso a paso](./1.ejemplos/README.md#-11-detalle-y-ejecución-de-ejemplo-05-sondas-de-salud-y-auto-recuperación-05-pod-con-health-checksyaml) |
+| **06** | [`06-pod-inferencia-ia-ollama.yaml`](./1.ejemplos/06-pod-inferencia-ia-ollama.yaml) | `pod-inferencia-ia` | Inferencia LLM local en CPU con **Ollama** | [Ver paso a paso](./1.ejemplos/README.md#-12-detalle-y-ejecución-de-ejemplo-06-pod-de-inferencia-de-ia-local-en-kubernetes-ollama) |
+| **07** | [`07-pod-observabilidad-metricas-logs.yaml`](./1.ejemplos/07-pod-observabilidad-metricas-logs.yaml) | `pod-observabilidad-kubecafe` | Métricas **Prometheus** (`:9113/metrics`) y logs JSON | [Ver paso a paso](./1.ejemplos/README.md#-13-detalle-y-ejecución-de-ejemplo-07-observabilidad-sencilla-métricas-logs-y-eventos) |
 
 ### Paso 3: Conéctate a tu Pod desde tu navegador
 Usa `port-forward` para abrir un túnel desde tu computador hasta el Pod:

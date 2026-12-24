@@ -86,7 +86,20 @@ graph TD
 
 ---
 
-## 📂 Estructura de la Semana
+## 🧪 Ejemplos Prácticos (`1.ejemplos/`)
+
+Ejecuta los 5 ejemplos en orden. Guía detallada y comandos completos en [`1.ejemplos/README.md`](./1.ejemplos/README.md):
+
+| # | Archivo YAML | Qué aprenderás |
+| :-: | :--- | :--- |
+| **01** | [`01-primer-deployment-replicas.yaml`](./1.ejemplos/01-primer-deployment-replicas.yaml) | 3 réplicas, `selector`, `labels` y `resources` |
+| **02** | [`02-rolling-update-cero-caidas.yaml`](./1.ejemplos/02-rolling-update-cero-caidas.yaml) | `RollingUpdate` con `maxSurge` y `maxUnavailable` |
+| **03** | [`03-estrategia-recreate.yaml`](./1.ejemplos/03-estrategia-recreate.yaml) | Estrategia `Recreate` para migraciones |
+| **04** | [`04-deployment-con-recursos-y-probes.yaml`](./1.ejemplos/04-deployment-con-recursos-y-probes.yaml) | Health checks (`liveness`/`readiness`) + `securityContext` |
+| **05** | [`05-deployment-ia-inferencia.yaml`](./1.ejemplos/05-deployment-ia-inferencia.yaml) | Microservicio barista IA con respuesta JSON |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📂 Ver árbol completo de carpetas</b></summary>
 
 ```text
 semana-02-deployments/
@@ -105,6 +118,8 @@ semana-02-deployments/
     ├── 03-deployment-estrategia-invalida.yaml # Error: typo de estrategia y anidamiento
     └── 04-deployment-yaml-identacion.yaml   # Error: apiVersion y sintaxis de indentación
 ```
+
+</details>
 
 ---
 
