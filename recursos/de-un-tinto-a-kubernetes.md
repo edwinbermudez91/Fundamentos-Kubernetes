@@ -120,7 +120,17 @@ flowchart TD
     style Mesa1 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
     style Mesa2 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
     style Almacen fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#000
+
+    %% Colores de flechas (verde=tráfico, amarillo=control plane, azul=órdenes, morado=config, rojo=secretos, naranja=storage)
+    linkStyle 0,1,2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3,4,5,6 stroke:#16a34a,stroke-width:3px
+    linkStyle 7,8 stroke:#2563eb,stroke-width:3px
+    linkStyle 9 stroke:#9333ea,stroke-width:3px
+    linkStyle 10 stroke:#dc2626,stroke-width:3px
+    linkStyle 11 stroke:#ea580c,stroke-width:3px
 ```
+
+> 🎨 **Leyenda de flechas:** 🟢 **Verde** = tráfico de clientes · 🟡 **Amarillo** = Control Plane interno · 🔵 **Azul** = órdenes al `kubelet` · 🟣 **Morado** = `ConfigMap` · 🔴 **Rojo** = `Secret` · 🟠 **Naranja** = `PersistentVolume`
 
 ---
 
@@ -140,6 +150,11 @@ flowchart LR
     R -->|"docker build"| B["📦 Bolsa Sellada\n(Imagen Docker)"]
     B -->|"docker push"| H["🏪 Bodega Mayorista\n(Harbor / Docker Hub)"]
     B -->|"docker run"| T["☕ Taza de Café Servida\n(Contenedor Vivo)"]
+
+    linkStyle 0 stroke:#16a34a,stroke-width:3px
+    linkStyle 1 stroke:#2563eb,stroke-width:3px
+    linkStyle 2 stroke:#f59e0b,stroke-width:3px
+    linkStyle 3 stroke:#ea580c,stroke-width:3px
 ```
 
 1. **🌱 El Grano Verde (`Código Fuente`):** Es tu lógica en Python, Go, Node.js o HTML. Crudo no se puede tomar.
@@ -243,16 +258,22 @@ sequenceDiagram
     participant S as 📋 Despachador (Scheduler)
     participant M as 🤵 Mesero (Service)
 
-    Note over P,K: 💥 ¡Accidente! Se cae la taza (CrashLoopBackOff / Error)
-    K->>API: Reporta: "La Bandeja 1 en Mesa Norte se derramó"
-    API->>M: Retira la Bandeja 1 de la lista de entregas (Endpoints)
+    rect rgba(220, 38, 38, 0.14)
+        Note over P,K: 💥 ¡Accidente! Se cae la taza (CrashLoopBackOff / Error)
+        K->>API: Reporta: "La Bandeja 1 en Mesa Norte se derramó"
+        API->>M: Retira la Bandeja 1 de la lista de entregas (Endpoints)
+    end
     Note over M: El cliente sigue recibiendo café de la Bandeja 2 sin enterarse
-    CM->>API: Detecta: "La orden pide 2 bandejas sanas y solo hay 1. ¡Crear reemplazo!"
-    S->>API: Revisa mesas libres y asigna la nueva bandeja a la Mesa Sur
-    API->>K: Ordena al Barista: "Sirve una nueva bandeja usando la Bolsa de Café v1"
-    K->>P: 🍽️ Sirve nueva Bandeja lista (Running & Ready)
-    K->>API: "¡Bandeja lista!"
-    API->>M: Agrega la nueva bandeja al menú del Mesero
+    rect rgba(245, 158, 11, 0.16)
+        CM->>API: Detecta: "La orden pide 2 bandejas sanas y solo hay 1. ¡Crear reemplazo!"
+        S->>API: Revisa mesas libres y asigna la nueva bandeja a la Mesa Sur
+    end
+    rect rgba(22, 163, 74, 0.16)
+        API->>K: Ordena al Barista: "Sirve una nueva bandeja usando la Bolsa de Café v1"
+        K->>P: 🍽️ Sirve nueva Bandeja lista (Running & Ready)
+        K->>API: "¡Bandeja lista!"
+        API->>M: Agrega la nueva bandeja al menú del Mesero
+    end
 ```
 
 1. **💥 El Accidente:** Una taza de café se cae al piso (`CrashLoopBackOff` o falla del contenedor).
