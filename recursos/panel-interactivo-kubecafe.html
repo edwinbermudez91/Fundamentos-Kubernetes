@@ -124,27 +124,27 @@
       </div>
     </div>
 
-    <!-- Week Selector Tabs (Semanas 00 - 06) -->
-    <div id="weekTabsBar" class="max-w-7xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
-      <button onclick="selectWeek(0)" id="tab-0" class="tab-btn active shrink-0 px-3 py-2 rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
+    <!-- Week Selector: responsive grid, all weeks visible without horizontal scrolling -->
+    <div id="weekTabsBar" class="max-w-7xl mx-auto px-4 pb-3 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+      <button onclick="selectWeek(0)" id="tab-0" class="tab-btn active min-w-0 px-2 sm:px-3 py-2 flex items-center justify-center text-center leading-snug rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
         🐳 S00 · Docker
       </button>
-      <button onclick="selectWeek(1)" id="tab-1" class="tab-btn shrink-0 px-3 py-2 rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
+      <button onclick="selectWeek(1)" id="tab-1" class="tab-btn min-w-0 px-2 sm:px-3 py-2 flex items-center justify-center text-center leading-snug rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
         🌱 S01 · Pod & Arquitectura
       </button>
-      <button onclick="selectWeek(2)" id="tab-2" class="tab-btn shrink-0 px-3 py-2 rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
+      <button onclick="selectWeek(2)" id="tab-2" class="tab-btn min-w-0 px-2 sm:px-3 py-2 flex items-center justify-center text-center leading-snug rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
         🔄 S02 · ReplicaSet & Deployment
       </button>
-      <button onclick="selectWeek(3)" id="tab-3" class="tab-btn shrink-0 px-3 py-2 rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
+      <button onclick="selectWeek(3)" id="tab-3" class="tab-btn min-w-0 px-2 sm:px-3 py-2 flex items-center justify-center text-center leading-snug rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
         🌐 S03 · Services & Gateway (Cilium)
       </button>
-      <button onclick="selectWeek(4)" id="tab-4" class="tab-btn shrink-0 px-3 py-2 rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
+      <button onclick="selectWeek(4)" id="tab-4" class="tab-btn min-w-0 px-2 sm:px-3 py-2 flex items-center justify-center text-center leading-snug rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
         💾 S04 · Config, Secret & Storage
       </button>
-      <button onclick="selectWeek(5)" id="tab-5" class="tab-btn shrink-0 px-3 py-2 rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
+      <button onclick="selectWeek(5)" id="tab-5" class="tab-btn min-w-0 px-2 sm:px-3 py-2 flex items-center justify-center text-center leading-snug rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
         🛡️ S05 · Probes, Limits & RBAC
       </button>
-      <button onclick="selectWeek(6)" id="tab-6" class="tab-btn shrink-0 px-3 py-2 rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
+      <button onclick="selectWeek(6)" id="tab-6" class="tab-btn min-w-0 px-2 sm:px-3 py-2 flex items-center justify-center text-center leading-snug rounded-lg border border-slate-700/80 bg-slate-900/70 text-xs font-semibold text-slate-300 hover:border-slate-500 transition">
         🎓 S06 · Helm Chart Franquicia
       </button>
     </div>
