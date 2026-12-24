@@ -216,6 +216,125 @@
             font: 700 .7rem/1.35 'JetBrains Mono', monospace;
         }
 
+        .cafe-room {
+            position: relative;
+            isolation: isolate;
+            min-height: 590px;
+            overflow: hidden;
+            border: 1px solid rgba(232, 117, 36, .38);
+            border-radius: 1rem;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(247, 201, 72, .1), transparent 48%),
+                linear-gradient(180deg, #28231c 0%, #1e1b17 64%, #171512 64%, #171512 100%);
+            box-shadow: 0 22px 50px rgba(0, 0, 0, .24);
+        }
+
+        .cafe-room::after {
+            position: absolute;
+            z-index: -1;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            height: 36%;
+            content: "";
+            opacity: .34;
+            background: repeating-linear-gradient(90deg, transparent 0 76px, rgba(247, 201, 72, .06) 76px 78px),
+                linear-gradient(180deg, transparent, rgba(0, 0, 0, .3));
+        }
+
+        .cafe-sign {
+            border: 1px solid rgba(247, 201, 72, .38);
+            background: linear-gradient(130deg, rgba(232, 117, 36, .22), rgba(247, 201, 72, .07));
+            box-shadow: inset 0 0 24px rgba(247, 201, 72, .04), 0 6px 24px rgba(232, 117, 36, .1);
+        }
+
+        .cafe-station {
+            min-height: 126px;
+            text-align: left;
+            border: 1px solid rgba(120, 105, 83, .44);
+            background: linear-gradient(155deg, rgba(47, 42, 34, .97), rgba(29, 27, 23, .96));
+            box-shadow: 0 8px 18px rgba(0, 0, 0, .16);
+            transition: border-color .25s ease, background .25s ease, transform .25s ease, box-shadow .25s ease;
+        }
+
+        .cafe-station:hover, .cafe-station:focus-visible {
+            transform: translateY(-2px);
+            border-color: #f7c948;
+            outline: none;
+            box-shadow: 0 8px 24px rgba(247, 201, 72, .11);
+        }
+
+        .cafe-station.is-active {
+            border-color: #e87524;
+            background: linear-gradient(145deg, rgba(116, 57, 28, .65), rgba(40, 34, 26, .97));
+            box-shadow: inset 0 0 0 1px rgba(232, 117, 36, .2), 0 0 22px rgba(232, 117, 36, .12);
+        }
+
+        .cafe-station.is-destination {
+            border-color: #f7c948;
+            box-shadow: inset 0 0 0 1px rgba(247, 201, 72, .22), 0 0 20px rgba(247, 201, 72, .13);
+        }
+
+        .cafe-station-icon {
+            display: grid;
+            width: 2.6rem;
+            height: 2.6rem;
+            place-items: center;
+            flex: 0 0 auto;
+            border: 1px solid rgba(247, 201, 72, .2);
+            border-radius: .85rem;
+            background: rgba(247, 201, 72, .08);
+            font-size: 1.4rem;
+        }
+
+        .cafe-order {
+            position: absolute;
+            z-index: 5;
+            top: 0;
+            left: 0;
+            display: grid;
+            width: 2.8rem;
+            height: 2.8rem;
+            place-items: center;
+            border: 2px solid #fff1bd;
+            border-radius: 50%;
+            color: #211e19;
+            background: #f7c948;
+            box-shadow: 0 5px 22px rgba(247, 201, 72, .34);
+            font-size: 1.2rem;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(-50%, -50%);
+            transition: transform .82s cubic-bezier(.2,.8,.2,1), opacity .2s ease;
+        }
+
+        .cafe-order.is-visible { opacity: 1; }
+        .cafe-order.is-moving { animation: orderBob .48s ease-in-out infinite alternate; }
+        @keyframes orderBob { to { margin-top: -5px; } }
+
+        .cafe-steam { animation: steamRise 2.2s ease-in-out infinite; transform-origin: center; }
+        @keyframes steamRise { 0%, 100% { opacity: .25; transform: translateY(2px); } 50% { opacity: .85; transform: translateY(-4px); } }
+
+        .cafe-stage-label {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            border: 1px solid rgba(247, 201, 72, .17);
+            border-radius: 999px;
+            padding: .23rem .55rem;
+            color: #f5d98b;
+            background: rgba(247, 201, 72, .06);
+            font: 700 .62rem/1.2 'JetBrains Mono', monospace;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 767px) {
+            .cafe-room { min-height: 0; }
+            .cafe-station { min-height: 112px; }
+            .cafe-order { width: 2.3rem; height: 2.3rem; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 scroll-behavior: auto !important;
@@ -223,6 +342,7 @@
                 animation-iteration-count: 1 !important;
                 transition-duration: .01ms !important;
             }
+            .cafe-steam, .cafe-order.is-moving { animation: none !important; }
         }
 
         @media (max-width: 767px) {
@@ -382,6 +502,19 @@
                 <div class="guide-step p-4 sm:p-5"><span class="guide-number">01</span><h3 class="mt-2 font-bold text-white">Elige un flujo</h3><p class="mt-1 text-sm text-stone-300 leading-relaxed">Empieza por <b>Despliegue</b> para ver cómo una orden YAML se convierte en Pods listos.</p></div>
                 <div class="guide-step p-4 sm:p-5"><span class="guide-number">02</span><h3 class="mt-2 font-bold text-white">Avanza a tu ritmo</h3><p class="mt-1 text-sm text-stone-300 leading-relaxed">Usa Anterior/Siguiente o selecciona una etapa. La línea iluminada muestra qué componentes participan.</p></div>
                 <div class="guide-step p-4 sm:p-5"><span class="guide-number">03</span><h3 class="mt-2 font-bold text-white">Inspecciona y compara</h3><p class="mt-1 text-sm text-stone-300 leading-relaxed">Selecciona un componente para ver su función y comando. Activa KubeCafé si te ayuda la analogía.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="visualModeControls" aria-label="Seleccionar vista del simulador" class="max-w-[1680px] w-full mx-auto px-4 sm:px-6 pt-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-stone-700/70 bg-stone-900/80 px-4 py-3">
+            <div>
+                <p class="text-sm font-bold text-white">Elige cómo recorrer el mismo flujo</p>
+                <p class="mt-0.5 text-xs text-stone-400">El mapa explica la arquitectura; KubeCafé cuenta la historia con un pedido en movimiento.</p>
+            </div>
+            <div role="group" aria-label="Vista visual" class="flex flex-wrap gap-2">
+                <button id="viewMapButton" aria-pressed="true" onclick="setVisualMode('map')" class="rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200">🧭 Mapa técnico</button>
+                <button id="viewCafeButton" aria-pressed="false" onclick="setVisualMode('cafe')" class="rounded-xl border border-stone-600 bg-stone-950/70 px-3 py-2 text-xs font-bold text-stone-300 hover:border-amber-400/50">☕ Recorrido por KubeCafé</button>
             </div>
         </div>
     </section>
@@ -835,6 +968,70 @@
                     </div>
                 </div>
             </div>
+
+            <section id="cafeScene" aria-labelledby="cafeSceneTitle" class="cafe-room hidden p-4 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                    <div class="cafe-sign rounded-2xl px-4 py-3">
+                        <span class="cafe-stage-label">KubeCafé · local abierto</span>
+                        <h2 id="cafeSceneTitle" class="mt-2 text-xl sm:text-2xl font-black tracking-tight text-white">El pedido viaja por el clúster</h2>
+                        <p class="mt-1 max-w-2xl text-sm text-stone-300">Cada estación representa un componente. La comanda se desplaza entre el origen y el destino del paso actual.</p>
+                    </div>
+                    <button id="cafeScenePlay" aria-pressed="false" onclick="toggleAutoPlay()" class="shrink-0 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/20">
+                        <span id="cafeScenePlayText">▶ Recorrido automático</span>
+                    </button>
+                </div>
+
+                <div class="mt-4 flex flex-wrap items-center gap-2" aria-label="Leyenda del recorrido">
+                    <span class="cafe-stage-label">🟠 Estación activa</span>
+                    <span class="cafe-stage-label">🟡 Próximo destino</span>
+                    <span class="cafe-stage-label">🧾 Orden simulada</span>
+                </div>
+
+                <div id="cafeStations" class="relative mt-5 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 pb-2">
+                    <button id="cafe-station-cli" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar kubectl, terminal que envía manifiestos" onclick="inspectComponent('kubectl')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">⌨️</span><span><span class="block text-sm font-extrabold text-white">Terminal de pedidos</span><span class="mt-1 block text-xs text-amber-200">kubectl · manifiesto YAML</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Escribe y envía la receta declarativa.</span></span></span>
+                    </button>
+                    <button id="cafe-station-cashier" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar API Server, caja central del café" onclick="inspectComponent('apiserver')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">🧾</span><span><span class="block text-sm font-extrabold text-white">Caja central</span><span class="mt-1 block text-xs text-amber-200">API Server</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Valida la orden y registra el estado deseado.</span></span></span>
+                    </button>
+                    <button id="cafe-station-ledger" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar etcd, libro de estado del clúster" onclick="inspectComponent('etcd')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">📒</span><span><span class="block text-sm font-extrabold text-white">Libro de órdenes</span><span class="mt-1 block text-xs text-amber-200">etcd</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Guarda la configuración y el estado del clúster.</span></span></span>
+                    </button>
+                    <button id="cafe-station-manager" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar scheduler y controladores, gerencia del café" onclick="inspectComponent('scheduler')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">🧑‍🍳</span><span><span class="block text-sm font-extrabold text-white">Gerencia</span><span class="mt-1 block text-xs text-amber-200">Scheduler · controllers</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Asigna nodos y reconcilia lo solicitado.</span></span></span>
+                    </button>
+                    <button id="cafe-station-pantry" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar registry de imágenes, bodega de insumos" onclick="inspectComponent('registry')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">📦</span><span><span class="block text-sm font-extrabold text-white">Bodega de insumos</span><span class="mt-1 block text-xs text-amber-200">Registry · imágenes OCI</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Entrega la imagen que usará el contenedor.</span></span></span>
+                    </button>
+                    <button id="cafe-station-storage" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar ConfigMap, Secret y volúmenes persistentes" onclick="inspectComponent('config')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">🗄️</span><span><span class="block text-sm font-extrabold text-white">Alacena y bodega</span><span class="mt-1 block text-xs text-amber-200">ConfigMap · Secret · PVC</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Aporta configuración, credenciales y datos persistentes.</span></span></span>
+                    </button>
+                    <button id="cafe-station-barista" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar kubelet y runtime, estación de baristas" onclick="inspectComponent('runtime')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">☕</span><span><span class="block text-sm font-extrabold text-white">Estación de baristas</span><span class="mt-1 block text-xs text-amber-200">kubelet · container runtime</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Prepara y mantiene los contenedores del Pod.</span><span class="cafe-steam mt-1 inline-block text-xs text-amber-300">♨ vapor</span></span></span>
+                    </button>
+                    <button id="cafe-station-door" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar LoadBalancer y Gateway API, entrada del café" onclick="inspectComponent('ingress')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">🚪</span><span><span class="block text-sm font-extrabold text-white">Puerta del local</span><span class="mt-1 block text-xs text-amber-200">LoadBalancer · Gateway API</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Recibe y enruta solicitudes externas.</span></span></span>
+                    </button>
+                    <button id="cafe-station-waiter" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar Service, mesero que distribuye tráfico" onclick="inspectComponent('service')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">🛎️</span><span><span class="block text-sm font-extrabold text-white">Mesero</span><span class="mt-1 block text-xs text-amber-200">Service · EndpointSlices</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Encuentra Pods listos y distribuye tráfico.</span></span></span>
+                    </button>
+                    <button id="cafe-station-table" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar Pods, mesas de servicio" onclick="inspectComponent('pod')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">🪑</span><span><span class="block text-sm font-extrabold text-white">Mesas de servicio</span><span class="mt-1 block text-xs text-amber-200">Pods · contenedores</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Cada réplica atiende una parte del trabajo.</span></span></span>
+                    </button>
+                    <button id="cafe-station-customer" class="cafe-station rounded-2xl p-3" aria-label="Inspeccionar cliente que inicia una solicitud" onclick="inspectComponent('client')">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">🙋</span><span><span class="block text-sm font-extrabold text-white">Cliente</span><span class="mt-1 block text-xs text-amber-200">Usuario · navegador · curl</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">Inicia el flujo de tráfico hacia la aplicación.</span></span></span>
+                    </button>
+                    <div class="cafe-station rounded-2xl p-3" aria-label="Decoración del local KubeCafé">
+                        <span class="flex items-start gap-2.5"><span class="cafe-station-icon">🌿</span><span><span class="block text-sm font-extrabold text-white">Rincón de estudio</span><span class="mt-1 block text-xs text-amber-200">Observa · predice · aprende</span><span class="mt-1 block text-[11px] leading-snug text-stone-400">¿Qué estación debería recibir la orden ahora?</span></span></span>
+                    </div>
+                    <div id="cafe-order" class="cafe-order" aria-hidden="true">🧾</div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-t border-amber-100/10 pt-3">
+                    <p id="cafeSceneStatus" role="status" aria-live="polite" class="text-xs text-stone-300">Selecciona una etapa: la comanda viajará por las estaciones involucradas.</p>
+                    <span class="text-[11px] text-stone-500">Vista educativa · no crea recursos en Kubernetes</span>
+                </div>
+            </section>
         </div>
 
         <!-- RIGHT PANEL: EXPLANATION, YAML STATE, COMPONENT INSPECTOR & LIVE TERMINAL LOGS (4 COLS ON XL) -->
@@ -1691,8 +1888,26 @@
         // ============================================================================
         let currentFlow = 1;
         let currentStepIndex = 0;
+        let currentVisualMode = "map";
         let autoPlayInterval = null;
         let showCafeLabels = true;
+
+        const CAFE_STATION_FOR_NODE = {
+            "node-kubectl": "cafe-station-cli",
+            "node-client": "cafe-station-customer",
+            "node-lb": "cafe-station-door",
+            "node-ingress": "cafe-station-door",
+            "node-service": "cafe-station-waiter",
+            "node-pod": "cafe-station-table",
+            "node-registry": "cafe-station-pantry",
+            "node-apiserver": "cafe-station-cashier",
+            "node-etcd": "cafe-station-ledger",
+            "node-controller": "cafe-station-manager",
+            "node-scheduler": "cafe-station-manager",
+            "node-config": "cafe-station-storage",
+            "node-kubelet": "cafe-station-barista",
+            "node-runtime": "cafe-station-barista"
+        };
 
         // Conexiones base para el mapa SVG
         const STATIC_CONNECTIONS = [
@@ -1740,6 +1955,63 @@
             });
 
             renderUI();
+        }
+
+        function setVisualMode(mode) {
+            currentVisualMode = mode === "cafe" ? "cafe" : "map";
+            const isCafe = currentVisualMode === "cafe";
+            document.getElementById("diagram-canvas").classList.toggle("hidden", isCafe);
+            document.getElementById("cafeScene").classList.toggle("hidden", !isCafe);
+
+            const mapButton = document.getElementById("viewMapButton");
+            const cafeButton = document.getElementById("viewCafeButton");
+            mapButton.setAttribute("aria-pressed", String(!isCafe));
+            cafeButton.setAttribute("aria-pressed", String(isCafe));
+            mapButton.className = isCafe
+                ? "rounded-xl border border-stone-600 bg-stone-950/70 px-3 py-2 text-xs font-bold text-stone-300 hover:border-amber-400/50"
+                : "rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200";
+            cafeButton.className = isCafe
+                ? "rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-200"
+                : "rounded-xl border border-stone-600 bg-stone-950/70 px-3 py-2 text-xs font-bold text-stone-300 hover:border-amber-400/50";
+
+            renderUI();
+        }
+
+        function moveCafeOrder(stepData) {
+            const order = document.getElementById("cafe-order");
+            const stage = document.getElementById("cafeStations");
+            if (!order || !stage || currentVisualMode !== "cafe") return;
+
+            const fromId = CAFE_STATION_FOR_NODE[stepData.fromNode] || "cafe-station-cli";
+            const toId = CAFE_STATION_FOR_NODE[stepData.toNode] || fromId;
+            const fromStation = document.getElementById(fromId);
+            const toStation = document.getElementById(toId);
+            if (!fromStation || !toStation) return;
+
+            stage.querySelectorAll(".cafe-station").forEach(station => station.classList.remove("is-active", "is-destination"));
+            fromStation.classList.add("is-active");
+            toStation.classList.add("is-destination");
+
+            const stageRect = stage.getBoundingClientRect();
+            const center = station => {
+                const rect = station.getBoundingClientRect();
+                return { x: rect.left - stageRect.left + rect.width / 2, y: rect.top - stageRect.top + rect.height / 2 };
+            };
+            const start = center(fromStation);
+            const destination = center(toStation);
+            const half = order.offsetWidth / 2;
+            const moveTo = point => { order.style.transform = `translate(${point.x - half}px, ${point.y - half}px)`; };
+
+            order.classList.remove("is-moving");
+            moveTo(start);
+            order.classList.add("is-visible");
+            const flowName = FLOWS[currentFlow].name;
+            document.getElementById("cafeSceneStatus").textContent = `${flowName} · ${stepData.title} La comanda va de ${fromStation.getAttribute("aria-label")} a ${toStation.getAttribute("aria-label")}.`;
+
+            requestAnimationFrame(() => {
+                order.classList.add("is-moving");
+                moveTo(destination);
+            });
         }
 
         function toggleCafeMode() {
@@ -1817,7 +2089,17 @@
                         stopAutoPlay();
                     }
                 }, 3400);
+                syncCafeScenePlayback();
             }
+        }
+
+        function syncCafeScenePlayback() {
+            const button = document.getElementById("cafeScenePlay");
+            const label = document.getElementById("cafeScenePlayText");
+            if (!button || !label) return;
+            const playing = Boolean(autoPlayInterval);
+            button.setAttribute("aria-pressed", String(playing));
+            label.textContent = playing ? "⏸ Pausar recorrido" : "▶ Recorrido automático";
         }
 
         function stopAutoPlay() {
@@ -1831,6 +2113,7 @@
                 btnAuto.classList.remove("bg-orange-600/20", "border-orange-400");
                 textAuto.textContent = "Auto";
             }
+            syncCafeScenePlayback();
         }
 
         // ============================================================================
@@ -1934,7 +2217,8 @@
             }
 
             // 8. Draw SVG Connections & Trigger Moving Packet
-            drawConnectionsAndPacket(stepData, theme);
+            if (currentVisualMode === "map") drawConnectionsAndPacket(stepData, theme);
+            else moveCafeOrder(stepData);
         }
 
         function updatePodVisualBox(stepData) {
@@ -2140,13 +2424,16 @@
         // Redraw SVG lines on window resize
         window.addEventListener("resize", () => {
             const flow = FLOWS[currentFlow];
-            drawConnectionsAndPacket(flow.steps[currentStepIndex], flow.theme);
+            if (currentVisualMode === "map") drawConnectionsAndPacket(flow.steps[currentStepIndex], flow.theme);
+            else moveCafeOrder(flow.steps[currentStepIndex]);
         });
 
         function switchMainView(view) {
             const isPanel = view === 'panel';
+            if (isPanel) stopAutoPlay();
             const simMain = document.getElementById('simMain');
             const simGuide = document.getElementById('simGuide');
+            const visualModeControls = document.getElementById('visualModeControls');
             const simHeaderSub = document.getElementById('simHeaderSub');
             const panelContainer = document.getElementById('panelEmbedContainer');
             const panelIframe = document.getElementById('panelIframe');
@@ -2163,6 +2450,7 @@
 
             simMain.classList.toggle('hidden', isPanel);
             simGuide.classList.toggle('hidden', isPanel);
+            visualModeControls.classList.toggle('hidden', isPanel);
             simHeaderSub.classList.toggle('hidden', isPanel);
             panelContainer.classList.toggle('hidden', !isPanel);
 
