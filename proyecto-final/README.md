@@ -143,17 +143,17 @@ flowchart TB
 
 Las etiquetas de la tabla corresponden a las imágenes base. Consulta el digest SHA-256 exacto en los Dockerfiles de [Mostrador](./app/mostrador/Dockerfile), [Caja](./app/caja/Dockerfile) y [Barista](./app/barista/Dockerfile). Para PostgreSQL, consulta [Compose](./docker-compose.yml) y los [valores de Helm](./chart/kubecafe-express/values.yaml).
 
-| Capa | Componente | Objeto Kubernetes | Imagen base / Runtime | Puerto y Comunicación | Controles de Seguridad y Resiliencia |
+| Capa | Componente | Objeto K8s | Imagen base | Puerto / Red | Seguridad clave |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Edge / UI** | **🖥️ Mostrador** | `Deployment` (2 réplicas) + `Service (NodePort 30080)` + `PDB` | `nginx:1.31-alpine` | Expone `:8080` → Proxy `/api/` a `caja:8000` | `UID 10001`, `RO RootFS`, headers OWASP (`nosniff`, `DENY`), inyecta `X-API-Key` desde `Secret`, bloquea `/api/internal/` (`403`). |
-| **API / Core** | **🧾 Caja** | `Deployment` (2 réplicas) + `Service (ClusterIP)` + `PDB` | `python:3.15-alpine` (`ThreadingHTTPServer`) | Escucha `:8000` → Conecta a `bodega-db:5432` | `UID 10001`, `RO RootFS`, `initContainer` (`wait-for-db`), `startup/readiness/liveness` probes, `hmac.compare_digest`, separación `API_KEY` vs `INTERNAL_API_KEY`, SQL parametrizado. |
-| **Worker** | **👨‍🍳 Barista** | `Deployment` (1 réplica) + `HPA` opcional (1–4 réplicas) | `python:3.15-alpine` | Sin puertos expuestos → Consume `caja:8000/internal/*` | `UID 10001`, `RO RootFS`, autenticado con `INTERNAL_API_KEY`, concurrencia sin duplicados (`FOR UPDATE SKIP LOCKED`). |
-| **Datos** | **🐘 Bodega DB** | `StatefulSet` + `Headless Service` + `volumeClaimTemplates` | `postgres:16-alpine` | Escucha `:5432` (solo accesible desde `caja`) | `UID 999`, `fsGroup: 999`, `RO RootFS` + `emptyDir` (`/var/run/postgresql`, `/tmp`), persistencia en `PVC → StorageClass → PV`. |
-| **Red Zero Trust** | **🧱 NetworkPolicies** | 6 objetos `NetworkPolicy` (Cilium) | Nativo Kubernetes | `default-deny-all` + reglas mínimas por `app` | Solo `caja` llega a `:5432`; solo `mostrador`, `barista` y `test` llegan a `caja:8000`; DNS limitado a `kube-system:53`. |
-| **Gobernanza** | **🔐 Identidad & Cuotas** | `ServiceAccount`, `ResourceQuota`, `LimitRange`, `PSS: restricted` | Nativo Kubernetes | Aplica a todo el namespace `kubecafe-express` | `automountServiceAccountToken: false`, límites de CPU/RAM por namespace y rechazo automático de Pods privilegiados/root. |
-| **Registry OCI** | **🐳 Harbor (Helm)** | `Deployments` + `StatefulSets` + `PVCs` + `Service (NodePort 30002)` | Harbor + PostgreSQL + Redis + Trivy | DNS interno `harbor.local:30002` (`containerd`) + Web UI por `NodePort :30002` | Proyecto público `kubecafe`, persistencia en `PVC → StorageClass`, escaneo de vulnerabilidades con **Trivy** y acceso HTTP configurado en nodos. |
-| **Observabilidad** | **📊 Prometheus + Grafana** | `kube-prometheus-stack` (Helm) + `ServiceMonitor` | Prometheus + Grafana (`NodePort :30090 / :30300`) | Scrape `GET /metrics` de `caja:8000` cada `15s` | `NetworkPolicy` permite scrape solo desde namespace `monitoring` cuando `monitoring.serviceMonitor.enabled: true`. |
-| **GitOps & CI** | **🐙 Argo CD + Helm** | `AppProject` + `Application` (Multi-Source) + `Helm Chart` | Argo CD + Helm | Sincroniza tu Fork → `kubecafe-express` | `AppProject` aislado a `kubecafe-express`, `Auto-Sync`, `Self-Heal`, `prune: true`, `helm test` (`kubecafe-test`) y CI en GitHub Actions. |
+| **Edge** | **🖥️ Mostrador** | `Deployment` (2) · `NodePort` · `PDB` | `nginx:1.31-alpine` | `:30080` → `caja:8000` | `UID 10001`, RO FS, headers OWASP, bloquea `/api/internal/` (`403`). |
+| **API** | **🧾 Caja** | `Deployment` (2) · `ClusterIP` · `PDB` | `python:3.15-alpine` | `:8000` → `bodega-db:5432` | `UID 10001`, RO FS, `initContainer`, 3 probes, `API_KEY` + SQL param. |
+| **Worker** | **👨‍🍳 Barista** | `Deployment` (1) · `HPA` (1–4 réplicas) | `python:3.15-alpine` | Consume `caja:8000` | `UID 10001`, RO FS, `INTERNAL_API_KEY`, `SKIP LOCKED`. |
+| **Datos** | **🐘 Bodega DB** | `StatefulSet` · `Headless` · `PVC` | `postgres:16-alpine` | `:5432` (solo `caja`) | `UID 999`, RO FS + `emptyDir`, `StorageClass` dinámico. |
+| **Red** | **🧱 NetworkPolicies** | 6 `NetworkPolicy` (Cilium) | Nativo K8s | `default-deny-all` | Solo tráfico mínimo por `app` y DNS `:53`. |
+| **Gobierno** | **🔐 Identidad** | `SA`, `Quota`, `LimitRange`, `PSS` | Nativo K8s | Namespace `kubecafe-express` | `PSS: restricted`, sin token SA, límites CPU/RAM. |
+| **Registry** | **🐳 Harbor** | `Helm` · `PVCs` · `NodePort` | Harbor + Trivy | `harbor.local:30002` | Proyecto público `kubecafe`, escaneo Trivy, persistente. |
+| **Métricas** | **📊 Observabilidad** | `kube-prometheus-stack` | Prom + Grafana | `:30090` / `:30300` | `ServiceMonitor` scrape `/metrics` cada `15s`. |
+| **GitOps** | **🐙 Argo CD** | `AppProject` · `Application` | Argo CD + Helm | Fork → clúster | `Auto-Sync`, `Self-Heal`, `prune`, `helm test` + CI. |
 
 ---
 
