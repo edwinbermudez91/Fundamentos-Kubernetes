@@ -57,9 +57,20 @@ Ejecuta los 5 laboratorios en orden desde [`1.ejemplos/README.md`](./1.ejemplos/
 | **04** | Ciclo de vida: `helm upgrade`, `helm history` y `helm rollback` | [Ver paso a paso](./1.ejemplos/README.md#lab-04) |
 | **05** | Pruebas automatizadas con `helm test` (*Hooks*) | [Ver paso a paso](./1.ejemplos/README.md#lab-05) |
 
-### 💥 Retos Rotos (`2.reto-roto/` · `+60 XP`)
+## 💥 Retos Rotos de la Semana 06 (`2.reto-roto/` · `+60 XP`)
 
-👉 [**Abrir los 6 retos rotos de Helm**](./2.reto-roto/README.md) *(4 de Charts/Templates + 2 interactivos de CLI y `helm test`)*
+En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucciones completas y **6 retos prácticos de Helm** (+10 XP por reto):
+
+| # | Carpeta del Reto | Error / Misión | Pista rápida | Guía | XP |
+| :-: | :--- | :--- | :--- | :-: | :-: |
+| **01** | [`01-chart-metadata-roto/`](./2.reto-roto/01-chart-metadata-roto) | `Chart.yaml` con `apiVersion` y `version` SemVer inválidos. | Usa `apiVersion: v2` y SemVer válido (`0.1.0`). | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **02** | [`02-template-values-roto/`](./2.reto-roto/02-template-values-roto) | El template referencia `.Values.imagen.tag` inexistente. | Alinea la clave del template con `values.yaml`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **03** | [`03-template-indentacion-nindent/`](./2.reto-roto/03-template-indentacion-nindent) | Falta `\| nindent 12` en `resources` de `deployment.yaml`. | Valida la salida renderizada con `helm template`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **04** | [`04-service-port-mismatch/`](./2.reto-roto/04-service-port-mismatch) | `targetPort` y selector equivocados en `service.yaml`. | Nginx escucha en `80`; revisa el selector de labels. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **05** | [`05-helm-hook-test-roto/`](./2.reto-roto/05-helm-hook-test-roto) | El hook `helm.sh/hook: test` falla consultando `:9999`. | Corrige el puerto hasta ver `Phase: Succeeded`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **06** | [`06-helm-cli-upgrade-rollback/`](./2.reto-roto/06-helm-cli-upgrade-rollback) | Interactivo: `upgrade`, `history`, `rollback` y `solucion.sh`. | Entrega `values-prod.yaml` + `solucion.sh` corregidos. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+
+> 🚀 **Entrega:** copia la carpeta `2.reto-roto/` a `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-06/` y envía tu Pull Request.
 
 ---
 

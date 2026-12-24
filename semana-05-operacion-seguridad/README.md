@@ -58,9 +58,18 @@ Ejecuta los 6 laboratorios en orden desde [`1.ejemplos/README.md`](./1.ejemplos/
 | **05** | [`05a`](./1.ejemplos/05a-serviceaccount.yaml) · [`05b`](./1.ejemplos/05b-role.yaml) · [`05c`](./1.ejemplos/05c-rolebinding.yaml) | `RBAC` con mínimo privilegio y `kubectl auth can-i` | [Ver paso a paso](./1.ejemplos/README.md#lab-05) |
 | **06** | [`06a`](./1.ejemplos/06a-pods-y-servicio.yaml) · [`06b`](./1.ejemplos/06b-netpol-solo-backend.yaml) · [`06c`](./1.ejemplos/06c-netpol-default-deny.yaml) · [`06d`](./1.ejemplos/06d-ns-externo-y-politica.yaml) | Aislamiento de red con `NetworkPolicy` (*Zero Trust*) | [Ver paso a paso](./1.ejemplos/README.md#lab-06) |
 
-### 💥 Retos Rotos (`2.reto-roto/` · `+40 XP`)
+## 💥 Retos Rotos de la Semana 05 (`2.reto-roto/` · `+40 XP`)
 
-👉 [**Abrir los 4 retos rotos de la Semana 05**](./2.reto-roto/README.md)
+En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucciones completas y **4 incidentes de salud y seguridad** (+10 XP por reto):
+
+| # | Archivo del Reto | Error / Síntoma | Pista rápida | Guía | XP |
+| :-: | :--- | :--- | :--- | :-: | :-: |
+| **01** | [`01-liveness-probe-ruta-rota.yaml`](./2.reto-roto/01-liveness-probe-ruta-rota.yaml) | Reinicios continuos (`Unhealthy` HTTP 404 en `livenessProbe`). | Corrige el `path` que verifica la sonda HTTP. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **02** | [`02-pod-oomkilled-limite-bajo.yaml`](./2.reto-roto/02-pod-oomkilled-limite-bajo.yaml) | Contenedor muere con `OOMKilled` (`Exit Code 137`). | Sube `resources.limits.memory` por encima del consumo real. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **03** | [`03-security-context-root-bloqueado.yaml`](./2.reto-roto/03-security-context-root-bloqueado.yaml) | `CreateContainerConfigError` (`runAsNonRoot` con imagen root). | Define un UID no-root válido (`runAsUser: 10001`). | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **04** | [`04-rbac-permisos-insuficientes.yaml`](./2.reto-roto/04-rbac-permisos-insuficientes.yaml) | El `ServiceAccount` recibe `Forbidden` al listar Pods. | Alinea `Role` (`verbs`/`resources`) y `RoleBinding`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+
+> 🚀 **Entrega:** copia los 4 archivos corregidos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-05/` y envía tu Pull Request.
 
 ## Cierre de la semana
 

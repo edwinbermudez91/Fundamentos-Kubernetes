@@ -83,25 +83,22 @@ Ejecuta los 8 laboratorios en orden. Guía detallada y comandos completos en [`1
 | **07** | [`07-storageclass-dinamico-stateful.yaml`](./1.ejemplos/07-storageclass-dinamico-stateful.yaml) | `PVC` dinámico (`StorageClass`) + Deployment | [Ver paso a paso](./1.ejemplos/README.md#lab-07) |
 | **08** | [`08-statefulset-mysql-headless-app.yaml`](./1.ejemplos/08-statefulset-mysql-headless-app.yaml) | `StatefulSet` MySQL + `Headless Service` + App | [Ver paso a paso](./1.ejemplos/README.md#lab-08) |
 
-<details>
-<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>💥 Ver resumen de los 5 retos rotos (`2.reto-roto/`)</b></summary>
-
-| # | Archivo del Reto | Error a resolver | Pista rápida | Guía |
-| :-: | :--- | :--- | :--- | :-: |
-| **01** | [`01-configmap-clave-inexistente.yaml`](./2.reto-roto/01-configmap-clave-inexistente.yaml) | `CreateContainerConfigError` (key faltante) | Compara la clave en `configMapKeyRef` con `data:`. | [📘 Guía](./2.reto-roto/README.md) |
-| **02** | [`02-secret-base64-roto.yaml`](./2.reto-roto/02-secret-base64-roto.yaml) | `secretKeyRef` a Secret/clave inexistente | Revisa `name` y `key` del `Secret` referenciado. | [📘 Guía](./2.reto-roto/README.md) |
-| **03** | [`03-pvc-pendiente-storageclass.yaml`](./2.reto-roto/03-pvc-pendiente-storageclass.yaml) | PVC en `Pending` (`StorageClass` y tamaño) | Comprueba `kubectl get storageclass` y el tamaño pedido. | [📘 Guía](./2.reto-roto/README.md) |
-| **04** | [`04-volumen-mountpath-roto.yaml`](./2.reto-roto/04-volumen-mountpath-roto.yaml) | `volumeMounts.name` != `volumes.name` | Ambos nombres deben ser idénticos. | [📘 Guía](./2.reto-roto/README.md) |
-| **05** | [`05-configmap-volumen-roto.yaml`](./2.reto-roto/05-configmap-volumen-roto.yaml) | `MountVolume.SetUp failed` (`items.key`) | Verifica que `items[].key` exista en el `ConfigMap`. | [📘 Guía](./2.reto-roto/README.md) |
-
-</details>
-
 ---
 
-## 💥 Retos y Bitácora (`2.reto-roto/` · `+50 XP`)
+## 💥 Retos Rotos de la Semana 04 (`2.reto-roto/` · `+50 XP`)
 
-1. **Resuelve los 5 retos rotos (+50 XP):** Entra a [`2.reto-roto/README.md`](./2.reto-roto/README.md), reproduce los fallos en tu clúster, repáralos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-04/` y envía tu Pull Request.
-2. **Documenta tu bitácora (+10 XP):** Usa el [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-04`.
+En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucciones completas y **5 incidentes de configuración y persistencia** (+10 XP por reto):
+
+| # | Archivo del Reto | Error a resolver | Pista rápida | Guía | XP |
+| :-: | :--- | :--- | :--- | :-: | :-: |
+| **01** | [`01-configmap-clave-inexistente.yaml`](./2.reto-roto/01-configmap-clave-inexistente.yaml) | `CreateContainerConfigError` (key faltante) | Compara la clave en `configMapKeyRef` con `data:`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **02** | [`02-secret-base64-roto.yaml`](./2.reto-roto/02-secret-base64-roto.yaml) | `secretKeyRef` a Secret/clave inexistente | Revisa `name` y `key` del `Secret` referenciado. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **03** | [`03-pvc-pendiente-storageclass.yaml`](./2.reto-roto/03-pvc-pendiente-storageclass.yaml) | PVC en `Pending` (`StorageClass` y tamaño) | Comprueba `kubectl get storageclass` y el tamaño pedido. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **04** | [`04-volumen-mountpath-roto.yaml`](./2.reto-roto/04-volumen-mountpath-roto.yaml) | `volumeMounts.name` != `volumes.name` | Ambos nombres deben ser idénticos. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **05** | [`05-configmap-volumen-roto.yaml`](./2.reto-roto/05-configmap-volumen-roto.yaml) | `MountVolume.SetUp failed` (`items.key`) | Verifica que `items[].key` exista en el `ConfigMap`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+
+> 🚀 **Entrega:** copia los 5 archivos corregidos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-04/` y envía tu Pull Request.  
+> 📝 **Bitácora opcional (+10 XP):** [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-04`.
 
 ## Cierre de la semana
 

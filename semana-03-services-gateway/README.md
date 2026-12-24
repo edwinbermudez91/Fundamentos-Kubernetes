@@ -99,24 +99,21 @@ Ejecuta los laboratorios en orden. Guía detallada y comandos completos en [`1.e
 | **09** | [`09a`](./1.ejemplos/09a-crds-inference-extension.yaml) · [`09-bonus`](./1.ejemplos/09-bonus-gateway-inference-extension.yaml) · [`09b`](./1.ejemplos/09b-frontend-inference-chat.yaml) | Bonus: Gateway API Inference Extension + `/chat` | [Ver paso a paso](./1.ejemplos/README.md#lab-11) |
 | **10** | [`10a-cilium-ippool-l2.yaml`](./1.ejemplos/10a-cilium-ippool-l2.yaml) · [`10b-service-loadbalancer-app.yaml`](./1.ejemplos/10b-service-loadbalancer-app.yaml) | Cilium LB IPAM + L2 Announcements (`LoadBalancer`) | [Ver paso a paso](./1.ejemplos/README.md#lab-07) |
 
-<details>
-<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>💥 Ver resumen de los 4 retos rotos (`2.reto-roto/`)</b></summary>
-
-| # | Archivo del Reto | Error a resolver | Pista rápida | Guía |
-| :-: | :--- | :--- | :--- | :-: |
-| **01** | [`01-service-selector-roto.yaml`](./2.reto-roto/01-service-selector-roto.yaml) | `selector` mismatch (`Endpoints: <none>`) | Compara `spec.selector` con `labels` del Pod. | [📘 Guía](./2.reto-roto/README.md) |
-| **02** | [`02-service-targetport-incorrecto.yaml`](./2.reto-roto/02-service-targetport-incorrecto.yaml) | `targetPort` equivocado (`Connection refused`) | Alinea `targetPort` con `containerPort`. | [📘 Guía](./2.reto-roto/README.md) |
-| **03** | [`03-nodeport-fuera-de-rango.yaml`](./2.reto-roto/03-nodeport-fuera-de-rango.yaml) | `nodePort` fuera de `30000-32767` | Usa un puerto válido dentro del rango `30000-32767`. | [📘 Guía](./2.reto-roto/README.md) |
-| **04** | [`04-httproute-parentref-roto.yaml`](./2.reto-roto/04-httproute-parentref-roto.yaml) | `parentRefs` y `backendRefs` rotos | Verifica el nombre del `Gateway` y del `Service` destino. | [📘 Guía](./2.reto-roto/README.md) |
-
-</details>
-
 ---
 
-## 💥 Retos y Bitácora (`2.reto-roto/` · `+40 XP`)
+## 💥 Retos Rotos de la Semana 03 (`2.reto-roto/` · `+40 XP`)
 
-1. **Resuelve los 4 retos rotos (+40 XP):** Entra a [`2.reto-roto/README.md`](./2.reto-roto/README.md), reproduce los fallos en tu clúster, repáralos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-03/` y envía tu Pull Request.
-2. **Documenta tu bitácora (+10 XP):** Usa el [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-03`.
+En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucciones completas y **4 incidentes de red** (+10 XP por reto):
+
+| # | Archivo del Reto | Error a resolver | Pista rápida | Guía | XP |
+| :-: | :--- | :--- | :--- | :-: | :-: |
+| **01** | [`01-service-selector-roto.yaml`](./2.reto-roto/01-service-selector-roto.yaml) | `selector` mismatch (`Endpoints: <none>`) | Compara `spec.selector` con `labels` del Pod. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **02** | [`02-service-targetport-incorrecto.yaml`](./2.reto-roto/02-service-targetport-incorrecto.yaml) | `targetPort` equivocado (`Connection refused`) | Alinea `targetPort` con `containerPort`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **03** | [`03-nodeport-fuera-de-rango.yaml`](./2.reto-roto/03-nodeport-fuera-de-rango.yaml) | `nodePort` fuera de `30000-32767` | Usa un puerto válido dentro del rango `30000-32767`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **04** | [`04-httproute-parentref-roto.yaml`](./2.reto-roto/04-httproute-parentref-roto.yaml) | `parentRefs` y `backendRefs` rotos | Verifica el nombre del `Gateway` y del `Service` destino. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+
+> 🚀 **Entrega:** copia los 4 archivos corregidos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-03/` y envía tu Pull Request.  
+> 📝 **Bitácora opcional (+10 XP):** [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-03`.
 
 ## Cierre de la semana
 
