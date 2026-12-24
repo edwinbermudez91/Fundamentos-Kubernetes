@@ -20,14 +20,14 @@
           },
           colors: {
             k8s: {
-              blue: '#326CE5',
-              cyber: '#00F0FF',
-              term: '#10B981',
-              amber: '#F59E0B',
-              purple: '#A855F7',
-              bg: '#070B14',
-              panel: '#0F172A',
-              border: '#1E293B'
+              blue: '#E87524',
+              cyber: '#F7C948',
+              term: '#F5A623',
+              amber: '#F7C948',
+              purple: '#C87831',
+              bg: '#151310',
+              panel: '#211E19',
+              border: '#40382E'
             }
           }
         }
@@ -36,24 +36,24 @@
   </script>
   <style>
     body {
-      background-color: #070B14;
+      background-color: #151310;
       background-image:
-        radial-gradient(circle at 12% 18%, rgba(50, 108, 229, 0.14) 0%, transparent 38%),
-        radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.10) 0%, transparent 38%),
-        linear-gradient(to right, rgba(30, 41, 59, 0.22) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
+        radial-gradient(circle at 12% 18%, rgba(232, 117, 36, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(247, 201, 72, 0.08) 0%, transparent 38%),
+        linear-gradient(to right, rgba(64, 56, 46, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(64, 56, 46, 0.22) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
       color: #F8FAFC;
     }
     .glass-card {
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(33, 30, 25, 0.92);
       backdrop-filter: blur(10px);
-      border: 1px solid #1E293B;
+      border: 1px solid #40382E;
       transition: all 0.28s ease;
     }
     .node-active {
-      border-color: #00F0FF !important;
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.35), inset 0 0 12px rgba(50, 108, 229, 0.25);
+      border-color: #F7C948 !important;
+      box-shadow: 0 0 22px rgba(247, 201, 72, 0.18), inset 0 0 12px rgba(232, 117, 36, 0.18);
     }
     .pulse-dot {
       animation: pulseGlow 1.6s infinite;
@@ -70,15 +70,15 @@
       to { stroke-dashoffset: -12; }
     }
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(50, 108, 229, 0.35), rgba(0, 240, 255, 0.18));
-      border-color: #00F0FF;
+      background: linear-gradient(135deg, rgba(232, 117, 36, 0.28), rgba(247, 201, 72, 0.13));
+      border-color: #F7C948;
       color: #FFFFFF;
-      box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 16px rgba(247, 201, 72, 0.14);
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #090D16; }
-    ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #326CE5; }
+    ::-webkit-scrollbar-track { background: #151310; }
+    ::-webkit-scrollbar-thumb { background: #40382E; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #E87524; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans">
@@ -89,7 +89,7 @@
     <div id="topModeSwitcher" class="bg-slate-950 border-b border-slate-800/90 px-4 py-2">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-          <button id="mainTabPanel" onclick="switchMainView('panel')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-cyan-500/20">
+          <button id="mainTabPanel" onclick="switchMainView('panel')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-md shadow-amber-500/20">
             ☕ Panel Interactivo 360° (7 Semanas)
           </button>
           <button id="mainTabSim" onclick="switchMainView('simulador')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white">
@@ -100,7 +100,7 @@
           <button id="toggleAnalogyBtn" onclick="toggleAnalogyMode()" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition">
             ☕ Modo Dual: Técnico + KubeCafé
           </button>
-          <a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes" target="_top" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-blue-500/40 bg-blue-600/20 text-blue-300 hover:bg-blue-600/30 transition">
+          <a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes" target="_top" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-orange-500/40 bg-orange-600/20 text-orange-300 hover:bg-orange-600/30 transition">
             🏠 Volver al Repo
           </a>
         </div>
@@ -109,10 +109,10 @@
 
     <div id="panelHeaderSub" class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-400 flex items-center justify-center text-xl shadow-lg shadow-blue-500/20">☕</div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-600 to-amber-400 flex items-center justify-center text-xl shadow-lg shadow-orange-500/20">☕</div>
         <div>
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
-            KubeCafé <span class="text-cyan-400">Panel Interactivo 360°</span>
+            KubeCafé <span class="text-amber-400">Panel Interactivo 360°</span>
           </h1>
           <p class="text-xs text-slate-400">De Docker a Helm · Pod, ReplicaSet, Deployment, Services, Gateway (Cilium), Storage & Seguridad</p>
         </div>
@@ -155,6 +155,21 @@
     <iframe id="simIframe" src="" class="w-full flex-1 border-0" style="min-height: calc(100vh - 54px);"></iframe>
   </section>
 
+  <section id="panelGuide" aria-labelledby="panelGuideTitle" class="max-w-7xl w-full mx-auto px-4 pt-5">
+    <div class="glass-card rounded-2xl overflow-hidden border-l-4 border-l-orange-400">
+      <div class="p-4 sm:p-5 bg-gradient-to-r from-orange-950/45 via-stone-900/70 to-stone-900/70">
+        <p class="text-[11px] font-mono font-bold tracking-[.18em] text-amber-300">MAPA DE APRENDIZAJE · SIETE SEMANAS</p>
+        <h2 id="panelGuideTitle" class="mt-1 text-xl sm:text-2xl font-extrabold text-white">Explora Kubernetes por etapas</h2>
+        <p class="mt-1 max-w-3xl text-sm text-stone-300">Elige una semana, observa el cambio en el diagrama y usa los controles para recorrer cada paso. Es una demostración visual; no necesita conexión a un clúster.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 border-t border-stone-700/70">
+        <p class="p-3 sm:p-4 text-sm text-stone-300"><b class="text-amber-300">1 · Selecciona</b><br>Empieza en Docker y avanza hasta Helm.</p>
+        <p class="p-3 sm:p-4 text-sm text-stone-300 border-t sm:border-t-0 sm:border-l border-stone-700/70"><b class="text-orange-300">2 · Sigue el flujo</b><br>Usa Auto o cambia a paso a paso manual.</p>
+        <p class="p-3 sm:p-4 text-sm text-stone-300 border-t sm:border-t-0 sm:border-l border-stone-700/70"><b class="text-amber-300">3 · Prueba</b><br>Interactúa con los controles y compara el estado antes y después.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Main Workspace -->
   <main id="panelMain" class="max-w-7xl w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5">
 
@@ -165,7 +180,7 @@
       <div class="glass-card rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <span id="weekBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 mb-2">
+            <span id="weekBadge" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-2">
               Semana 00 · Contenedores
             </span>
             <h2 id="weekTitle" class="text-xl sm:text-2xl font-extrabold text-white"></h2>
@@ -182,9 +197,9 @@
       <div class="glass-card rounded-2xl p-4 sm:p-5 flex-1 flex flex-col gap-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-orange-400 pulse-dot"></span>
             <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Simulación Interactiva en Vivo</h3>
-            <select id="speedMode" onchange="setSpeedMode(this.value)" class="ml-2 text-[11px] bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-cyan-300 focus:outline-none">
+            <select id="speedMode" onchange="setSpeedMode(this.value)" class="ml-2 text-[11px] bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-amber-300 focus:outline-none">
               <option value="950">⚡ Auto (Normal)</option>
               <option value="1650">🐢 Auto (Lento)</option>
               <option value="manual">⏯️ Paso a Paso Manual</option>
@@ -194,20 +209,20 @@
         </div>
 
         <!-- Animated Process Stepper -->
-        <div id="processStepper" class="hidden rounded-xl bg-slate-900/90 border border-cyan-500/30 p-3">
+        <div id="processStepper" class="hidden rounded-xl bg-slate-900/90 border border-amber-500/30 p-3">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-300">⚡ Proceso en Ejecución</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">⚡ Proceso en Ejecución</span>
             <div class="flex items-center gap-2">
               <span id="processText" class="text-xs font-medium text-amber-300"></span>
-              <button id="nextStepBtn" onclick="advanceManualStep()" class="hidden px-2.5 py-1 rounded-lg bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400 text-white text-[11px] font-bold transition">➡️ Siguiente Paso</button>
+              <button id="nextStepBtn" onclick="advanceManualStep()" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400 text-white text-[11px] font-bold transition">➡️ Siguiente Paso</button>
             </div>
           </div>
           <div id="processNodes" class="flex flex-wrap items-center gap-2 text-xs"></div>
         </div>
 
         <!-- Active Command Banner -->
-        <div id="activeCmdBar" class="hidden rounded-xl bg-slate-950 border border-emerald-500/35 px-3 py-2 flex items-center justify-between gap-2">
-          <div class="font-mono text-xs text-emerald-300 overflow-x-auto whitespace-nowrap">
+        <div id="activeCmdBar" class="hidden rounded-xl bg-slate-950 border border-orange-500/35 px-3 py-2 flex items-center justify-between gap-2">
+          <div class="font-mono text-xs text-orange-300 overflow-x-auto whitespace-nowrap">
             <span class="text-slate-500 select-none">$ </span><span id="activeCmdText"></span>
           </div>
           <button onclick="copyActiveCmd()" class="shrink-0 text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Copiar</button>
@@ -228,16 +243,16 @@
       <!-- Live YAML Inspector -->
       <div class="glass-card rounded-2xl p-4 flex flex-col gap-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">📄 Manifiesto / Código en Vivo</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">📄 Manifiesto / Código en Vivo</span>
           <button onclick="copyYaml()" class="text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">Copiar</button>
         </div>
-        <pre id="yamlPreview" class="text-[11px] leading-relaxed font-mono bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-emerald-300 overflow-x-auto max-h-64"></pre>
+        <pre id="yamlPreview" class="text-[11px] leading-relaxed font-mono bg-slate-950/90 border border-slate-800 rounded-xl p-3 text-orange-300 overflow-x-auto max-h-64"></pre>
       </div>
 
       <!-- Simulated Cluster Console -->
       <div class="glass-card rounded-2xl p-4 flex-1 flex flex-col gap-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">💻 Bitácora del Clúster (Eventos)</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-orange-400">💻 Bitácora del Clúster (Eventos)</span>
           <button onclick="clearLogs()" class="text-[11px] px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-400 transition">Limpiar</button>
         </div>
         <div id="consoleLogs" class="font-mono text-[11px] bg-slate-950/90 border border-slate-800 rounded-xl p-3 flex-1 min-h-[200px] max-h-72 overflow-y-auto space-y-1.5 text-slate-300"></div>
@@ -319,8 +334,8 @@
       text.textContent = step.msg;
       nodes.innerHTML = steps.map((s, i) => `
         <div class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all ${
-          i < idx ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-300' :
-          i === idx ? 'border-cyan-400 bg-cyan-500/25 text-white shadow-md shadow-cyan-500/20 scale-105' :
+          i < idx ? 'border-orange-500/60 bg-orange-500/15 text-orange-300' :
+          i === idx ? 'border-amber-400 bg-amber-500/25 text-white shadow-md shadow-amber-500/20 scale-105' :
           'border-slate-700 bg-slate-950 text-slate-500'
         }">${i < idx ? '✅ ' : i === idx ? '⏳ ' : ''}${s.label}</div>
         ${i < steps.length - 1 ? '<span class="text-slate-600">➔</span>' : ''}
@@ -447,10 +462,10 @@
       const box = document.getElementById('consoleLogs');
       const colors = {
         info: 'text-slate-300',
-        ok: 'text-emerald-400',
+        ok: 'text-orange-400',
         warn: 'text-amber-300',
-        err: 'text-rose-400',
-        cmd: 'text-cyan-300'
+        err: 'text-orange-400',
+        cmd: 'text-amber-300'
       };
       const time = new Date().toLocaleTimeString('es-CO', { hour12: false });
       const line = document.createElement('div');
@@ -495,7 +510,7 @@
 
       document.getElementById('flowSummary').innerHTML = w.steps.map(s => `
         <div class="rounded-xl bg-slate-900/70 border border-slate-800 p-3">
-          <div class="text-xs font-bold text-cyan-300">${s.t}</div>
+          <div class="text-xs font-bold text-amber-300">${s.t}</div>
           <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">${s.d}</p>
         </div>
       `).join('');
@@ -512,9 +527,9 @@
       if (state.week === 0) {
         controls.innerHTML = `
           <button onclick="setDockerStep(0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.dockerStep === 0 ? 'bg-amber-600/35 border-amber-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">1. Escribir Dockerfile</button>
-          <button onclick="setDockerStep(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.dockerStep === 1 ? 'bg-blue-600/45 border-blue-400 text-white' : 'bg-blue-600/20 border-blue-500/40 text-blue-200'} border">2. docker build (Multi-Stage)</button>
-          <button onclick="setDockerStep(2)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.dockerStep === 2 ? 'bg-emerald-600/45 border-emerald-400 text-white' : 'bg-emerald-600/20 border-emerald-500/40 text-emerald-200'} border">3. docker run (:8000)</button>
-          <button onclick="toggleDockerSecurity()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.dockerRootless ? 'bg-cyan-600/25 border-cyan-500/50 text-cyan-200' : 'bg-rose-600/30 border-rose-500 text-rose-200'} border">
+          <button onclick="setDockerStep(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.dockerStep === 1 ? 'bg-orange-600/45 border-orange-400 text-white' : 'bg-orange-600/20 border-orange-500/40 text-orange-200'} border">2. docker build (Multi-Stage)</button>
+          <button onclick="setDockerStep(2)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.dockerStep === 2 ? 'bg-orange-600/45 border-orange-400 text-white' : 'bg-orange-600/20 border-orange-500/40 text-orange-200'} border">3. docker run (:8000)</button>
+          <button onclick="toggleDockerSecurity()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.dockerRootless ? 'bg-amber-600/25 border-amber-500/50 text-amber-200' : 'bg-orange-600/30 border-orange-500 text-orange-200'} border">
             ${state.dockerRootless ? '🛡️ Modo Seguro (Rootless ~130MB)' : '⚠️ Modo Inseguro (Root ~1.1GB)'}
           </button>
         `;
@@ -527,17 +542,17 @@
                 <div class="text-xs text-slate-300 mt-1">${state.dockerRootless ? 'Etapa 1: Builder → Etapa 2: Slim' : '1 sola etapa pesada (con compiladores)'}</div>
                 <div class="mt-2 text-[11px] text-amber-300">☕ Receta del tostador</div>
               </div>
-              <svg class="w-10 h-6 shrink-0 hidden md:block" viewBox="0 0 40 20"><path d="M2 10 H34 M28 4 L36 10 L28 16" fill="none" stroke="${state.dockerStep >= 1 ? '#00F0FF' : '#334155'}" stroke-width="2.5" class="${state.dockerStep >= 1 ? 'flow-line' : ''}"/></svg>
+              <svg class="w-10 h-6 shrink-0 hidden md:block" viewBox="0 0 40 20"><path d="M2 10 H34 M28 4 L36 10 L28 16" fill="none" stroke="${state.dockerStep >= 1 ? '#F7C948' : '#334155'}" stroke-width="2.5" class="${state.dockerStep >= 1 ? 'flow-line' : ''}"/></svg>
               <div class="flex-1 w-full p-4 rounded-xl border ${state.dockerStep >= 1 ? 'node-active bg-slate-900/90' : 'border-slate-800 bg-slate-900/40 opacity-50'} text-center">
-                <svg class="w-11 h-11 mx-auto mb-1.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <svg class="w-11 h-11 mx-auto mb-1.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                 <div class="font-bold text-sm text-white">2. Imagen OCI (${state.dockerRootless ? '~130 MB' : '~1.1 GB'})</div>
-                <div class="text-xs text-slate-300 mt-1">Capas RO inmutables · <code class="${state.dockerRootless ? 'text-emerald-300' : 'text-rose-300'}">${state.dockerRootless ? 'USER appuser' : 'USER root ⚠️'}</code></div>
+                <div class="text-xs text-slate-300 mt-1">Capas RO inmutables · <code class="${state.dockerRootless ? 'text-orange-300' : 'text-orange-300'}">${state.dockerRootless ? 'USER appuser' : 'USER root ⚠️'}</code></div>
                 <div class="mt-2 text-[11px] text-amber-300">☕ Bolsa sellada inmutable</div>
               </div>
-              <svg class="w-10 h-6 shrink-0 hidden md:block" viewBox="0 0 40 20"><path d="M2 10 H34 M28 4 L36 10 L28 16" fill="none" stroke="${state.dockerStep >= 2 ? '#10B981' : '#334155'}" stroke-width="2.5" class="${state.dockerStep >= 2 ? 'flow-line' : ''}"/></svg>
-              <div class="flex-1 w-full p-4 rounded-xl border ${state.dockerStep >= 2 ? 'node-active bg-emerald-950/30' : 'border-slate-800 bg-slate-900/40 opacity-50'} text-center">
-                <svg class="w-11 h-11 mx-auto mb-1.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
-                <div class="font-bold text-sm text-emerald-300">3. Contenedor Activo</div>
+              <svg class="w-10 h-6 shrink-0 hidden md:block" viewBox="0 0 40 20"><path d="M2 10 H34 M28 4 L36 10 L28 16" fill="none" stroke="${state.dockerStep >= 2 ? '#F5A623' : '#334155'}" stroke-width="2.5" class="${state.dockerStep >= 2 ? 'flow-line' : ''}"/></svg>
+              <div class="flex-1 w-full p-4 rounded-xl border ${state.dockerStep >= 2 ? 'node-active bg-orange-950/30' : 'border-slate-800 bg-slate-900/40 opacity-50'} text-center">
+                <svg class="w-11 h-11 mx-auto mb-1.5 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                <div class="font-bold text-sm text-orange-300">3. Contenedor Activo</div>
                 <div class="text-xs text-slate-300 mt-1">Capa RW efímera · Host :8000 → :8000</div>
                 <div class="mt-2 text-[11px] text-amber-300">☕ Taza servida al cliente</div>
               </div>
@@ -554,27 +569,27 @@
 
       else if (state.week === 1) {
         controls.innerHTML = `
-          <button onclick="setPodState('Running')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.podState === 'Running' ? 'bg-emerald-600/40 border-emerald-400 text-white' : 'bg-emerald-600/20 border-emerald-500/40 text-emerald-200'} border">🚀 1. Desplegar Pod (Flujo Completo)</button>
+          <button onclick="setPodState('Running')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.podState === 'Running' ? 'bg-orange-600/40 border-orange-400 text-white' : 'bg-orange-600/20 border-orange-500/40 text-orange-200'} border">🚀 1. Desplegar Pod (Flujo Completo)</button>
           <button onclick="setPodState('Pending')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.podState === 'Pending' ? 'bg-amber-600/40 border-amber-400 text-white' : 'bg-amber-600/20 border-amber-500/40 text-amber-200'} border">⚠️ 2. Simular Pending (Sin RAM)</button>
-          <button onclick="setPodState('Sidecar')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.podState === 'Sidecar' ? 'bg-cyan-600/40 border-cyan-400 text-white' : 'bg-cyan-600/20 border-cyan-500/40 text-cyan-200'} border">📋 3. Pod Multicontenedor (Sidecar)</button>
+          <button onclick="setPodState('Sidecar')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${state.podState === 'Sidecar' ? 'bg-amber-600/40 border-amber-400 text-white' : 'bg-amber-600/20 border-amber-500/40 text-amber-200'} border">📋 3. Pod Multicontenedor (Sidecar)</button>
         `;
         const inWorker = state.podState !== 'Pending' && (state.podStage === -1 || state.podStage >= 4);
         stage.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-4 rounded-xl border border-blue-500/40 bg-blue-950/20 flex flex-col justify-between">
+            <div class="p-4 rounded-xl border border-orange-500/40 bg-orange-950/20 flex flex-col justify-between">
               <div>
-                <div class="text-xs font-bold text-blue-300 uppercase mb-2">🏢 Control Plane (Gerencia)</div>
+                <div class="text-xs font-bold text-orange-300 uppercase mb-2">🏢 Control Plane (Gerencia)</div>
                 <div class="space-y-2 text-xs">
-                  <div class="p-2 rounded border transition-all ${state.podStage === 0 ? 'node-active bg-blue-950/70' : 'bg-slate-900 border-slate-700'}">
+                  <div class="p-2 rounded border transition-all ${state.podStage === 0 ? 'node-active bg-orange-950/70' : 'bg-slate-900 border-slate-700'}">
                     <b>1. kube-apiserver</b>: Única puerta REST; autentica, valida el YAML y coordina todo
                   </div>
-                  <div class="p-2 rounded border transition-all ${state.podStage === 1 ? 'node-active bg-blue-950/70' : 'bg-slate-900 border-slate-700'}">
+                  <div class="p-2 rounded border transition-all ${state.podStage === 1 ? 'node-active bg-orange-950/70' : 'bg-slate-900 border-slate-700'}">
                     <b>2. etcd</b>: Base de datos clave-valor donde se persiste el estado del clúster
                   </div>
                   <div class="p-2 rounded border transition-all ${state.podStage === 3 ? 'node-active bg-amber-950/60 border-amber-400' : 'bg-slate-900 border-slate-700'}">
-                    <b>3. kube-scheduler</b>: Filtra y puntúa nodos para asignar <code class="text-cyan-300">spec.nodeName</code>
+                    <b>3. kube-scheduler</b>: Filtra y puntúa nodos para asignar <code class="text-amber-300">spec.nodeName</code>
                   </div>
-                  <div class="p-2 rounded border transition-all ${state.podStage === 2 ? 'node-active bg-purple-950/60' : 'bg-slate-900/70 border-slate-800 text-slate-300'}">
+                  <div class="p-2 rounded border transition-all ${state.podStage === 2 ? 'node-active bg-amber-950/60' : 'bg-slate-900/70 border-slate-800 text-slate-300'}">
                     <b>4. kube-controller-manager</b>: Ejecuta bucles de control (Node, ReplicaSet, Deployment, Job)
                   </div>
                 </div>
@@ -584,25 +599,25 @@
             <div class="p-4 rounded-xl border ${inWorker ? 'node-active' : 'border-amber-500/40'} bg-slate-900/70 transition-all flex flex-col justify-between">
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold text-emerald-300 uppercase">🪵 Worker Node (worker-01)</span>
+                  <span class="text-xs font-bold text-orange-300 uppercase">🪵 Worker Node (worker-01)</span>
                   <span class="text-[10px] font-mono text-slate-400">kubelet + containerd + Cilium CNI</span>
                 </div>
                 <div class="grid grid-cols-3 gap-1.5 mb-3 text-[10px] text-center">
-                  <div class="p-1.5 rounded bg-slate-950 border ${state.podStage === 4 ? 'border-cyan-400 text-cyan-200' : 'border-slate-800 text-slate-400'}">👷 <b>kubelet</b><br/>Agente del nodo</div>
-                  <div class="p-1.5 rounded bg-slate-950 border ${state.podStage === 4 ? 'border-cyan-400 text-cyan-200' : 'border-slate-800 text-slate-400'}">📦 <b>containerd</b><br/>Runtime CRI</div>
-                  <div class="p-1.5 rounded bg-slate-950 border ${state.podStage === 4 ? 'border-cyan-400 text-cyan-200' : 'border-slate-800 text-slate-400'}">🕸️ <b>Cilium CNI</b><br/>Red / eBPF</div>
+                  <div class="p-1.5 rounded bg-slate-950 border ${state.podStage === 4 ? 'border-amber-400 text-amber-200' : 'border-slate-800 text-slate-400'}">👷 <b>kubelet</b><br/>Agente del nodo</div>
+                  <div class="p-1.5 rounded bg-slate-950 border ${state.podStage === 4 ? 'border-amber-400 text-amber-200' : 'border-slate-800 text-slate-400'}">📦 <b>containerd</b><br/>Runtime CRI</div>
+                  <div class="p-1.5 rounded bg-slate-950 border ${state.podStage === 4 ? 'border-amber-400 text-amber-200' : 'border-slate-800 text-slate-400'}">🕸️ <b>Cilium CNI</b><br/>Red / eBPF</div>
                 </div>
               </div>
               ${inWorker ? `
-              <div class="p-3 rounded-xl border border-dashed border-cyan-500/50 bg-slate-950/80">
+              <div class="p-3 rounded-xl border border-dashed border-amber-500/50 bg-slate-950/80">
                 <div class="flex justify-between items-center mb-1.5">
                   <span class="text-xs font-bold text-white">🍽️ Pod: kubecafe-barista</span>
-                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">${state.podState === 'Sidecar' ? 'Running (2/2)' : 'Running (1/1)'}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 font-semibold">${state.podState === 'Sidecar' ? 'Running (2/2)' : 'Running (1/1)'}</span>
                 </div>
-                <div class="text-[10px] font-mono text-cyan-300 mb-2">🌐 IP compartida (localhost): 10.244.1.18 · Vol: /var/log</div>
+                <div class="text-[10px] font-mono text-amber-300 mb-2">🌐 IP compartida (localhost): 10.244.1.18 · Vol: /var/log</div>
                 <div class="flex gap-2">
-                  <div class="flex-1 p-2 rounded bg-slate-900 border border-emerald-500/40 text-xs text-center">☕ cafe-app (:80)<br/><span class="text-[10px] text-slate-400">Escribe logs</span></div>
-                  ${state.podState === 'Sidecar' ? '<div class="flex-1 p-2 rounded bg-cyan-950/50 border border-cyan-500/50 text-xs text-center text-cyan-200">📋 log-sidecar<br/><span class="text-[10px] text-cyan-300">Lee /var/log</span></div>' : ''}
+                  <div class="flex-1 p-2 rounded bg-slate-900 border border-orange-500/40 text-xs text-center">☕ cafe-app (:80)<br/><span class="text-[10px] text-slate-400">Escribe logs</span></div>
+                  ${state.podState === 'Sidecar' ? '<div class="flex-1 p-2 rounded bg-amber-950/50 border border-amber-500/50 text-xs text-center text-amber-200">📋 log-sidecar<br/><span class="text-[10px] text-amber-300">Lee /var/log</span></div>' : ''}
                 </div>
               </div>` : `
               <div class="p-4 rounded-xl border border-dashed border-amber-500/50 bg-amber-950/15 text-center my-auto">
@@ -620,10 +635,10 @@
 
       else if (state.week === 2) {
         controls.innerHTML = `
-          <button onclick="scalePods(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 hover:border-cyan-400">➕ Escalar (+1)</button>
-          <button onclick="scalePods(-1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 hover:border-cyan-400">➖ Reducir (-1)</button>
-          <button onclick="killOnePod(0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/25 border border-rose-500/50 text-rose-200">💥 Matar 1 Pod</button>
-          <button onclick="rollingUpdate()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/25 border border-emerald-500/50 text-emerald-200">🔄 Rolling Update (v1 ↔ v2)</button>
+          <button onclick="scalePods(1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 hover:border-amber-400">➕ Escalar (+1)</button>
+          <button onclick="scalePods(-1)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 hover:border-amber-400">➖ Reducir (-1)</button>
+          <button onclick="killOnePod(0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">💥 Matar 1 Pod</button>
+          <button onclick="rollingUpdate()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">🔄 Rolling Update (v1 ↔ v2)</button>
           <button onclick="simulateBadDeployAndRollback()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/25 border border-amber-500/50 text-amber-200">🚨 Imagen Rota + Rollback</button>
         `;
         const healthyPods = state.pods.filter(p => p.healthy);
@@ -638,20 +653,20 @@
         stage.innerHTML = `
           <div class="flex flex-col gap-3">
             <!-- Nivel 1: Deployment -->
-            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-blue-950/35 border border-blue-500/50">
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-orange-950/35 border border-orange-500/50">
               <div>
-                <div class="text-xs font-bold text-blue-300">🧐 Nivel 1 · Deployment: kubecafe-baristas (Revisión #${state.revision})</div>
-                <div class="text-[11px] text-slate-300">Deseado: <b>${state.replicas} réplicas</b> · Estrategia: <code class="text-cyan-300">RollingUpdate (maxSurge: 1, maxUnavailable: 0)</code></div>
+                <div class="text-xs font-bold text-orange-300">🧐 Nivel 1 · Deployment: kubecafe-baristas (Revisión #${state.revision})</div>
+                <div class="text-[11px] text-slate-300">Deseado: <b>${state.replicas} réplicas</b> · Estrategia: <code class="text-amber-300">RollingUpdate (maxSurge: 1, maxUnavailable: 0)</code></div>
               </div>
-              <span class="text-xs px-2.5 py-1 rounded-full ${healthyPods.length >= state.replicas ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'} border font-bold">${healthyPods.length}/${state.replicas} READY</span>
+              <span class="text-xs px-2.5 py-1 rounded-full ${healthyPods.length >= state.replicas ? 'bg-orange-500/20 text-orange-300 border-orange-500/30' : 'bg-amber-500/20 text-amber-300 border-amber-500/30'} border font-bold">${healthyPods.length}/${state.replicas} READY</span>
             </div>
 
             <!-- Nivel 2: ReplicaSets (con historial de revisiones) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               ${rsList.map(rs => `
-                <div class="p-2.5 rounded-xl border ${rs.bad ? 'border-rose-500/60 bg-rose-950/25' : rs.active ? 'border-emerald-500/50 bg-slate-900/90' : 'border-slate-800 bg-slate-950/60 opacity-65'} flex items-center justify-between">
+                <div class="p-2.5 rounded-xl border ${rs.bad ? 'border-orange-500/60 bg-orange-950/25' : rs.active ? 'border-orange-500/50 bg-slate-900/90' : 'border-slate-800 bg-slate-950/60 opacity-65'} flex items-center justify-between">
                   <div class="text-xs">
-                    <span class="font-bold ${rs.bad ? 'text-rose-300' : rs.active ? 'text-emerald-300' : 'text-slate-400'}">📋 Nivel 2 · ReplicaSet: ${rs.name}</span>
+                    <span class="font-bold ${rs.bad ? 'text-orange-300' : rs.active ? 'text-orange-300' : 'text-slate-400'}">📋 Nivel 2 · ReplicaSet: ${rs.name}</span>
                     <span class="block text-[10px] text-slate-400">${rs.count === 0 ? 'Guardado en historial (0 Pods) para Rollback instantáneo' : `Mantiene ${rs.count} Pod(s) con selector app=barista`}</span>
                   </div>
                   <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-slate-950 border border-slate-700 text-white">${rs.count} Pods</span>
@@ -662,11 +677,11 @@
             <!-- Nivel 3: Pods (clic para matar) -->
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
               ${state.pods.map((p, idx) => `
-                <div class="p-3 rounded-xl border ${!p.healthy ? 'border-rose-500 bg-rose-950/35' : p.ver === 'v2.0' ? 'border-cyan-400 bg-cyan-950/30' : 'border-emerald-500/50 bg-slate-900/90'} text-center transition-all">
+                <div class="p-3 rounded-xl border ${!p.healthy ? 'border-orange-500 bg-orange-950/35' : p.ver === 'v2.0' ? 'border-amber-400 bg-amber-950/30' : 'border-orange-500/50 bg-slate-900/90'} text-center transition-all">
                   <div class="text-xl">${p.healthy ? '☕' : '💥'}</div>
                   <div class="text-xs font-mono font-bold text-white mt-1">${p.id}</div>
-                  <div class="text-[11px] ${p.healthy ? 'text-slate-300' : 'text-rose-300 font-semibold'}">${p.ver} · ${p.healthy ? 'Running (Ready)' : 'ImagePullBackOff'}</div>
-                  ${p.healthy ? `<button onclick="killOnePod(${idx})" class="mt-2 w-full py-1 rounded bg-rose-500/15 hover:bg-rose-500/35 border border-rose-500/40 text-[10px] font-semibold text-rose-200 transition">🗑️ Matar este Pod</button>` : ''}
+                  <div class="text-[11px] ${p.healthy ? 'text-slate-300' : 'text-orange-300 font-semibold'}">${p.ver} · ${p.healthy ? 'Running (Ready)' : 'ImagePullBackOff'}</div>
+                  ${p.healthy ? `<button onclick="killOnePod(${idx})" class="mt-2 w-full py-1 rounded bg-orange-500/15 hover:bg-orange-500/35 border border-orange-500/40 text-[10px] font-semibold text-orange-200 transition">🗑️ Matar este Pod</button>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -677,12 +692,12 @@
 
       else if (state.week === 3) {
         controls.innerHTML = `
-          <button onclick="sendTraffic('/cocina')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netRoute === '/cocina' ? 'bg-cyan-600/40 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">🌐 1. GET /cocina</button>
-          <button onclick="sendTraffic('/menu')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netRoute === '/menu' ? 'bg-cyan-600/40 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">🌐 2. GET /menu</button>
+          <button onclick="sendTraffic('/cocina')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netRoute === '/cocina' ? 'bg-amber-600/40 border-amber-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">🌐 1. GET /cocina</button>
+          <button onclick="sendTraffic('/menu')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netRoute === '/menu' ? 'bg-amber-600/40 border-amber-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">🌐 2. GET /menu</button>
           <button onclick="sendNodePortTraffic()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netRoute === 'nodeport' ? 'bg-amber-600/40 border-amber-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">🔌 3. NodePort (:30080)</button>
-          <button onclick="sendLoadBalancerTraffic()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netRoute === 'lb' ? 'bg-emerald-600/40 border-emerald-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">⚖️ 4. LoadBalancer (Cilium L2)</button>
-          <button onclick="sendAiGatewayTraffic()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netRoute === '/ia/auto' ? 'bg-purple-600/40 border-purple-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">🤖 5. AI Gateway (70/30)</button>
-          <button onclick="toggleBrokenSelector()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netLabelBroken ? 'bg-rose-600/40 border-rose-400 text-white' : 'bg-rose-600/20 border-rose-500/40 text-rose-200'} border">🏷️ 6. ${state.netLabelBroken ? 'Reparar Selector' : 'Romper Selector'}</button>
+          <button onclick="sendLoadBalancerTraffic()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netRoute === 'lb' ? 'bg-orange-600/40 border-orange-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">⚖️ 4. LoadBalancer (Cilium L2)</button>
+          <button onclick="sendAiGatewayTraffic()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netRoute === '/ia/auto' ? 'bg-amber-600/40 border-amber-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300'} border">🤖 5. AI Gateway (70/30)</button>
+          <button onclick="toggleBrokenSelector()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ${state.netLabelBroken ? 'bg-orange-600/40 border-orange-400 text-white' : 'bg-orange-600/20 border-orange-500/40 text-orange-200'} border">🏷️ 6. ${state.netLabelBroken ? 'Reparar Selector' : 'Romper Selector'}</button>
         `;
         const isCocina = state.netRoute === '/cocina';
         const isNodePort = state.netRoute === 'nodeport';
@@ -695,36 +710,36 @@
         stage.innerHTML = `
           <div class="flex flex-col gap-3">
             <div class="flex flex-col md:flex-row items-center justify-between gap-2">
-              <div class="flex-1 w-full p-3 rounded-xl border ${hop === 0 ? 'node-active' : skipGw ? 'border-slate-800 opacity-45' : 'border-blue-500/50'} bg-blue-950/30 text-center transition-all">
-                <svg class="w-9 h-9 mx-auto mb-1 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+              <div class="flex-1 w-full p-3 rounded-xl border ${hop === 0 ? 'node-active' : skipGw ? 'border-slate-800 opacity-45' : 'border-orange-500/50'} bg-orange-950/30 text-center transition-all">
+                <svg class="w-9 h-9 mx-auto mb-1 text-orange-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
                 <div class="text-xs font-bold text-white">1. Gateway (Cilium)</div>
-                <div class="text-[11px] text-cyan-300">${isLb ? 'Omitido (Cilium L2 ARP)' : isNodePort ? 'Omitido (Acceso a Nodo)' : 'gatewayClassName: cilium (:80)'}</div>
+                <div class="text-[11px] text-amber-300">${isLb ? 'Omitido (Cilium L2 ARP)' : isNodePort ? 'Omitido (Acceso a Nodo)' : 'gatewayClassName: cilium (:80)'}</div>
               </div>
-              <svg class="w-7 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="${hop >= 1 && !skipGw ? '#00F0FF' : '#334155'}" stroke-width="2.5" class="${hop >= 1 && !skipGw ? 'flow-line' : ''}"/></svg>
-              <div class="flex-1 w-full p-3 rounded-xl border ${hop === 1 ? 'node-active' : skipGw ? 'border-slate-800 opacity-45' : 'border-purple-500/50'} bg-purple-950/30 text-center transition-all">
-                <svg class="w-9 h-9 mx-auto mb-1 text-purple-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+              <svg class="w-7 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="${hop >= 1 && !skipGw ? '#F7C948' : '#334155'}" stroke-width="2.5" class="${hop >= 1 && !skipGw ? 'flow-line' : ''}"/></svg>
+              <div class="flex-1 w-full p-3 rounded-xl border ${hop === 1 ? 'node-active' : skipGw ? 'border-slate-800 opacity-45' : 'border-amber-500/50'} bg-amber-950/30 text-center transition-all">
+                <svg class="w-9 h-9 mx-auto mb-1 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
                 <div class="text-xs font-bold text-white">2. ${isAi ? 'HTTPRoute (AI 70/30)' : 'HTTPRoute'}</div>
-                <div class="text-[11px] text-purple-300">${isLb ? 'EXTERNAL-IP: 172.16.0.200' : isNodePort ? 'Sin HTTPRoute (L4)' : `PathPrefix: ${state.netRoute}`}</div>
+                <div class="text-[11px] text-amber-300">${isLb ? 'EXTERNAL-IP: 172.16.0.200' : isNodePort ? 'Sin HTTPRoute (L4)' : `PathPrefix: ${state.netRoute}`}</div>
               </div>
-              <svg class="w-7 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="${hop >= 2 ? '#A855F7' : '#334155'}" stroke-width="2.5" class="${hop >= 2 ? 'flow-line' : ''}"/></svg>
-              <div class="flex-1 w-full p-3 rounded-xl border ${hop === 2 ? 'node-active' : state.netLabelBroken ? 'border-rose-500 bg-rose-950/30' : 'border-cyan-500/50 bg-slate-900'} text-center transition-all">
-                <svg class="w-9 h-9 mx-auto mb-1 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="6" rx="2"/><rect x="2" y="15" width="20" height="6" rx="2"/></svg>
+              <svg class="w-7 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="${hop >= 2 ? '#C87831' : '#334155'}" stroke-width="2.5" class="${hop >= 2 ? 'flow-line' : ''}"/></svg>
+              <div class="flex-1 w-full p-3 rounded-xl border ${hop === 2 ? 'node-active' : state.netLabelBroken ? 'border-orange-500 bg-orange-950/30' : 'border-amber-500/50 bg-slate-900'} text-center transition-all">
+                <svg class="w-9 h-9 mx-auto mb-1 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="6" rx="2"/><rect x="2" y="15" width="20" height="6" rx="2"/></svg>
                 <div class="text-xs font-bold text-white">3. ${svcName}</div>
-                <div class="text-[11px] ${state.netLabelBroken ? 'text-rose-300 font-bold' : 'text-emerald-300'}">${isLb ? 'allocateLoadBalancerNodePorts: false' : `EndpointSlices: ${epsCount} IPs`}</div>
+                <div class="text-[11px] ${state.netLabelBroken ? 'text-orange-300 font-bold' : 'text-orange-300'}">${isLb ? 'allocateLoadBalancerNodePorts: false' : `EndpointSlices: ${epsCount} IPs`}</div>
               </div>
-              <svg class="w-7 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="${hop >= 3 && !state.netLabelBroken ? '#10B981' : '#334155'}" stroke-width="2.5" class="${hop >= 3 && !state.netLabelBroken ? 'flow-line' : ''}"/></svg>
+              <svg class="w-7 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="${hop >= 3 && !state.netLabelBroken ? '#F5A623' : '#334155'}" stroke-width="2.5" class="${hop >= 3 && !state.netLabelBroken ? 'flow-line' : ''}"/></svg>
               <div class="flex-1 w-full space-y-2">
-                <div class="p-2 rounded-lg border ${state.netLabelBroken ? 'border-rose-500/50 bg-rose-950/20 text-rose-300' : hop >= 3 ? 'node-active bg-emerald-950/50 text-white' : 'border-emerald-500/40 bg-emerald-950/20 text-slate-200'} text-xs text-center transition-all">
+                <div class="p-2 rounded-lg border ${state.netLabelBroken ? 'border-orange-500/50 bg-orange-950/20 text-orange-300' : hop >= 3 ? 'node-active bg-orange-950/50 text-white' : 'border-orange-500/40 bg-orange-950/20 text-slate-200'} text-xs text-center transition-all">
                   ${isAi ? '🤖 llama3.2:1b (:11434 · 70%)' : '☕ Pod-1 (10.244.0.12:80)'}<br/><span class="text-[10px] font-mono">label: app=${ isCocina ? 'cocina' : isLb ? 'kubecafe-lb' : isAi ? 'ollama-rapido' : 'menu' }</span>
                 </div>
-                <div class="p-2 rounded-lg border ${state.netLabelBroken ? 'border-rose-500/50 bg-rose-950/20 text-rose-300' : hop >= 3 ? 'border-emerald-400 bg-emerald-950/40 text-white' : 'border-emerald-500/40 bg-emerald-950/20 text-slate-200'} text-xs text-center transition-all">
+                <div class="p-2 rounded-lg border ${state.netLabelBroken ? 'border-orange-500/50 bg-orange-950/20 text-orange-300' : hop >= 3 ? 'border-orange-400 bg-orange-950/40 text-white' : 'border-orange-500/40 bg-orange-950/20 text-slate-200'} text-xs text-center transition-all">
                   ${isAi ? '🧠 gemma2:2b (:11434 · 30%)' : '☕ Pod-2 (10.244.0.15:80)'}<br/><span class="text-[10px] font-mono">label: app=${ isCocina ? 'cocina' : isLb ? 'kubecafe-lb' : isAi ? 'ollama-avanzado' : 'menu' }</span>
                 </div>
               </div>
             </div>
             <div class="p-2.5 rounded-lg bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 flex flex-wrap justify-between gap-2">
-              <span>📡 <b>CoreDNS interno:</b> <code class="text-cyan-300">${isCocina ? 'cocina-svc' : isLb ? 'kubecafe-lb-svc' : isAi ? 'ollama-llama-svc' : 'menu-svc'}.default.svc.cluster.local</code></span>
-              <span>Selector del Service: <code class="${state.netLabelBroken ? 'text-rose-400 font-bold' : 'text-emerald-300'}">app: ${state.netLabelBroken ? 'typo-erroneo ❌' : (isCocina ? 'cocina' : isLb ? 'kubecafe-lb' : isAi ? 'ollama-*' : 'menu')}</code></span>
+              <span>📡 <b>CoreDNS interno:</b> <code class="text-amber-300">${isCocina ? 'cocina-svc' : isLb ? 'kubecafe-lb-svc' : isAi ? 'ollama-llama-svc' : 'menu-svc'}.default.svc.cluster.local</code></span>
+              <span>Selector del Service: <code class="${state.netLabelBroken ? 'text-orange-400 font-bold' : 'text-orange-300'}">app: ${state.netLabelBroken ? 'typo-erroneo ❌' : (isCocina ? 'cocina' : isLb ? 'kubecafe-lb' : isAi ? 'ollama-*' : 'menu')}</code></span>
             </div>
           </div>
         `;
@@ -740,20 +755,20 @@
       else if (state.week === 4) {
         controls.innerHTML = `
           <button onclick="cycleColor()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/25 border border-amber-500/50 text-amber-200">🧂 1. Cambiar ConfigMap (${state.appColor})</button>
-          <button onclick="toggleSecret()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/25 border border-rose-500/50 text-rose-200">🔐 2. ${state.secretRevealed ? 'Ocultar' : 'Decodificar'} Secret</button>
-          <button onclick="addOrder()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/25 border border-emerald-500/50 text-emerald-200">💾 3. Guardar Pedido (+1)</button>
-          <button onclick="restartPodWithPvc()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600/25 border border-cyan-500/50 text-cyan-200">🔄 4. Borrar Pod y Verificar PVC</button>
+          <button onclick="toggleSecret()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">🔐 2. ${state.secretRevealed ? 'Ocultar' : 'Decodificar'} Secret</button>
+          <button onclick="addOrder()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">💾 3. Guardar Pedido (+1)</button>
+          <button onclick="restartPodWithPvc()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/25 border border-amber-500/50 text-amber-200">🔄 4. Borrar Pod y Verificar PVC</button>
         `;
-        const colorMap = { blue: 'border-blue-500 bg-blue-950/40', green: 'border-emerald-500 bg-emerald-950/40', purple: 'border-purple-500 bg-purple-950/40' };
+        const colorMap = { blue: 'border-orange-500 bg-orange-950/40', green: 'border-orange-500 bg-orange-950/40', purple: 'border-amber-500 bg-amber-950/40' };
         stage.innerHTML = `
           <div class="flex flex-col gap-3">
             <!-- Pod consumidor en la parte superior -->
             <div class="p-3 rounded-xl border ${state.pvcPodRestarting ? 'border-amber-400 bg-amber-950/25' : colorMap[state.appColor]} flex flex-wrap items-center justify-between gap-2 transition-all">
               <div>
                 <div class="text-xs font-bold text-white">🍽️ Pod: kubecafe-db-app ${state.pvcPodRestarting ? '(Reiniciando contenedor...)' : '(Running)'}</div>
-                <div class="text-[11px] text-slate-300">Recibe variables por <code class="text-cyan-300">envFrom</code> y monta el volumen persistente en <code class="text-emerald-300">/var/lib/mysql</code></div>
+                <div class="text-[11px] text-slate-300">Recibe variables por <code class="text-amber-300">envFrom</code> y monta el volumen persistente en <code class="text-orange-300">/var/lib/mysql</code></div>
               </div>
-              <span class="text-xs font-mono px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-cyan-300">Tema UI: ${state.appColor.toUpperCase()}</span>
+              <span class="text-xs font-mono px-2.5 py-1 rounded bg-slate-950 border border-slate-700 text-amber-300">Tema UI: ${state.appColor.toUpperCase()}</span>
             </div>
 
             <!-- Las 3 fuentes de datos y persistencia -->
@@ -761,20 +776,20 @@
               <div class="p-3.5 rounded-xl border ${state.s04Active === 'cm' ? 'node-active' : 'border-amber-500/40'} bg-slate-900/80 text-center">
                 <div class="text-xl mb-1">🧂</div>
                 <div class="text-xs font-bold text-white">ConfigMap: app-config</div>
-                <div class="text-xs font-mono text-cyan-300 mt-1">APP_COLOR="${state.appColor}"</div>
+                <div class="text-xs font-mono text-amber-300 mt-1">APP_COLOR="${state.appColor}"</div>
                 <div class="text-[10px] text-slate-400 mt-1">Datos NO sensibles (clave-valor). Si se inyecta como env var, requiere reiniciar el Pod para reflejar cambios.</div>
               </div>
-              <div class="p-3.5 rounded-xl border ${state.s04Active === 'secret' ? 'node-active' : 'border-rose-500/40'} bg-rose-950/15 text-center">
+              <div class="p-3.5 rounded-xl border ${state.s04Active === 'secret' ? 'node-active' : 'border-orange-500/40'} bg-orange-950/15 text-center">
                 <div class="text-xl mb-1">🔐</div>
                 <div class="text-xs font-bold text-white">Secret: db-credentials</div>
-                <div class="text-xs font-mono text-rose-300 mt-1">${state.secretRevealed ? 'dbpassword123 (Texto plano)' : 'ZGJwYXNzd29yZDEyMw== (Base64)'}</div>
+                <div class="text-xs font-mono text-orange-300 mt-1">${state.secretRevealed ? 'dbpassword123 (Texto plano)' : 'ZGJwYXNzd29yZDEyMw== (Base64)'}</div>
                 <div class="text-[10px] text-slate-400 mt-1">⚠️ Base64 NO es cifrado; protege el acceso con RBAC y cifrado de etcd en reposo.</div>
               </div>
-              <div class="p-3.5 rounded-xl border ${state.s04Active === 'pvc' ? 'node-active' : 'border-emerald-500/50'} bg-emerald-950/20 text-center transition-all">
+              <div class="p-3.5 rounded-xl border ${state.s04Active === 'pvc' ? 'node-active' : 'border-orange-500/50'} bg-orange-950/20 text-center transition-all">
                 <div class="text-xl mb-1">${state.pvcPodRestarting ? '⏳' : '🏬'}</div>
                 <div class="text-xs font-bold text-white">PVC (Bound) ➔ PV (5Gi)</div>
-                <div class="text-base font-extrabold text-emerald-300 mt-1">${state.pvcOrders} pedidos en disco</div>
-                <div class="text-[10px] text-slate-400 mt-1">StorageClass: <code class="text-emerald-300">standard (RWO)</code> · Independiente del ciclo de vida del Pod.</div>
+                <div class="text-base font-extrabold text-orange-300 mt-1">${state.pvcOrders} pedidos en disco</div>
+                <div class="text-[10px] text-slate-400 mt-1">StorageClass: <code class="text-orange-300">standard (RWO)</code> · Independiente del ciclo de vida del Pod.</div>
               </div>
             </div>
           </div>
@@ -786,41 +801,41 @@
         const t = state.s05Tab;
         const tabHeader = `
           <div class="flex flex-wrap gap-1.5 mr-2 pr-2 border-r border-slate-700">
-            <button onclick="setS05Tab('probes')" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${t === 'probes' ? 'bg-cyan-600/35 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">🌡️ 1. Probes</button>
+            <button onclick="setS05Tab('probes')" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${t === 'probes' ? 'bg-amber-600/35 border-amber-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">🌡️ 1. Probes</button>
             <button onclick="setS05Tab('resources')" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${t === 'resources' ? 'bg-amber-600/35 border-amber-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">⚖️ 2. Resources</button>
-            <button onclick="setS05Tab('rbac')" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${t === 'rbac' ? 'bg-purple-600/35 border-purple-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">🪪 3. RBAC</button>
+            <button onclick="setS05Tab('rbac')" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${t === 'rbac' ? 'bg-amber-600/35 border-amber-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">🪪 3. RBAC</button>
           </div>
         `;
 
         if (t === 'probes') {
           controls.innerHTML = tabHeader + `
-            <button onclick="simStartup()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600/25 border border-blue-500/50 text-blue-200">🚀 1. Simular Startup</button>
-            <button onclick="simLivenessFail()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600/25 border border-rose-500/50 text-rose-200">💥 2. Fallo Liveness</button>
+            <button onclick="simStartup()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">🚀 1. Simular Startup</button>
+            <button onclick="simLivenessFail()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">💥 2. Fallo Liveness</button>
             <button onclick="toggleProbe()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600/25 border border-amber-500/50 text-amber-200">✂️ 3. ${state.probeHealthy ? 'Fallo Readiness' : 'Restaurar Readiness'}</button>
           `;
           stage.innerHTML = `
             <div class="flex flex-col gap-3">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                <div class="p-3.5 rounded-xl border ${state.startupDone ? 'border-blue-500/50 bg-blue-950/20' : 'node-active bg-blue-950/40'} text-center">
+                <div class="p-3.5 rounded-xl border ${state.startupDone ? 'border-orange-500/50 bg-orange-950/20' : 'node-active bg-orange-950/40'} text-center">
                   <div class="text-xl mb-1">🚀</div>
                   <div class="text-xs font-bold text-white">1. StartupProbe (/healthz)</div>
                   <div class="text-[11px] text-slate-300 mt-1">¿Terminó de arrancar la app?</div>
-                  <div class="text-xs font-bold mt-2 ${state.startupDone ? 'text-emerald-300' : 'text-amber-300'}">${state.startupDone ? '✅ Completado (Desbloquea Liveness)' : '⏳ Arrancando... (Liveness en pausa)'}</div>
+                  <div class="text-xs font-bold mt-2 ${state.startupDone ? 'text-orange-300' : 'text-amber-300'}">${state.startupDone ? '✅ Completado (Desbloquea Liveness)' : '⏳ Arrancando... (Liveness en pausa)'}</div>
                 </div>
-                <div class="p-3.5 rounded-xl border ${state.livenessAlive ? 'border-emerald-500/50 bg-emerald-950/20' : 'border-rose-500 bg-rose-950/40'} text-center">
+                <div class="p-3.5 rounded-xl border ${state.livenessAlive ? 'border-orange-500/50 bg-orange-950/20' : 'border-orange-500 bg-orange-950/40'} text-center">
                   <div class="text-xl mb-1">💓</div>
                   <div class="text-xs font-bold text-white">2. LivenessProbe (/healthz)</div>
                   <div class="text-[11px] text-slate-300 mt-1">Si falla → <b>kubelet mata y reinicia</b></div>
-                  <div class="text-xs font-bold mt-2 ${state.livenessAlive ? 'text-emerald-300' : 'text-rose-300'}">${state.livenessAlive ? `✅ 200 OK · Restarts: ${state.livenessRestarts}` : '💥 Deadlock → Reiniciando contenedor!'}</div>
+                  <div class="text-xs font-bold mt-2 ${state.livenessAlive ? 'text-orange-300' : 'text-orange-300'}">${state.livenessAlive ? `✅ 200 OK · Restarts: ${state.livenessRestarts}` : '💥 Deadlock → Reiniciando contenedor!'}</div>
                 </div>
-                <div class="p-3.5 rounded-xl border ${state.probeHealthy ? 'border-emerald-500/50 bg-emerald-950/20' : 'border-amber-500 bg-amber-950/35'} text-center">
+                <div class="p-3.5 rounded-xl border ${state.probeHealthy ? 'border-orange-500/50 bg-orange-950/20' : 'border-amber-500 bg-amber-950/35'} text-center">
                   <div class="text-xl mb-1">🚦</div>
                   <div class="text-xs font-bold text-white">3. ReadinessProbe (/ready)</div>
                   <div class="text-[11px] text-slate-300 mt-1">Si falla → <b>Sale del Service (NO reinicia)</b></div>
-                  <div class="text-xs font-bold mt-2 ${state.probeHealthy ? 'text-emerald-300' : 'text-amber-300'}">${state.probeHealthy ? '✅ Ready=True (Recibe tráfico)' : '✂️ Ready=False (Fuera de EndpointSlice)'}</div>
+                  <div class="text-xs font-bold mt-2 ${state.probeHealthy ? 'text-orange-300' : 'text-amber-300'}">${state.probeHealthy ? '✅ Ready=True (Recibe tráfico)' : '✂️ Ready=False (Fuera de EndpointSlice)'}</div>
                 </div>
               </div>
-              <div class="p-2.5 rounded-xl border ${state.probeHealthy && state.startupDone && state.livenessAlive ? 'border-emerald-500/40 bg-emerald-950/15 text-emerald-200' : 'border-amber-500/50 bg-amber-950/20 text-amber-200'} text-xs text-center">
+              <div class="p-2.5 rounded-xl border ${state.probeHealthy && state.startupDone && state.livenessAlive ? 'border-orange-500/40 bg-orange-950/15 text-orange-200' : 'border-amber-500/50 bg-amber-950/20 text-amber-200'} text-xs text-center">
                 🌐 <b>Estado en Service EndpointSlice:</b> ${state.probeHealthy && state.startupDone && state.livenessAlive ? '✅ Pod incluido en el balanceo de carga (10.244.1.18:8000)' : '🚫 Pod retirado temporalmente del Service para no dar errores 500 a clientes'}
               </div>
             </div>
@@ -828,9 +843,9 @@
           yaml.textContent = `startupProbe:\n  httpGet: { path: /healthz, port: 8000 }\n  failureThreshold: 30\n  periodSeconds: 5\nlivenessProbe:\n  httpGet: { path: /healthz, port: 8000 }\n  periodSeconds: 10\nreadinessProbe:\n  httpGet: { path: /ready, port: 8000 }\n  periodSeconds: 5`;
         } else if (t === 'resources') {
           controls.innerHTML = tabHeader + `
-            <button onclick="simResources('normal')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600/25 border border-emerald-500/50 text-emerald-200">⚡ 1. Uso Normal</button>
+            <button onclick="simResources('normal')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">⚡ 1. Uso Normal</button>
             <button onclick="simResources('cpu_throttle')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600/25 border border-amber-500/50 text-amber-200">🔥 2. Tope CPU (Throttling)</button>
-            <button onclick="simResources('oom')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600/25 border border-rose-500/50 text-rose-200">💥 3. Tope RAM (OOMKilled)</button>
+            <button onclick="simResources('oom')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">💥 3. Tope RAM (OOMKilled)</button>
           `;
           const r = state.resLoad;
           const cpuPct = r === 'normal' ? 40 : r === 'cpu_throttle' ? 100 : 50;
@@ -841,36 +856,36 @@
                 <div class="p-4 rounded-xl border ${r === 'cpu_throttle' ? 'border-amber-500 bg-amber-950/25' : 'border-slate-700 bg-slate-900/70'}">
                   <div class="flex justify-between text-xs font-bold mb-2">
                     <span>⚙️ CPU (Request: 100m | Limit: 250m)</span>
-                    <span class="${r === 'cpu_throttle' ? 'text-amber-300' : 'text-emerald-300'}">${r === 'cpu_throttle' ? '250m → CFS Throttling!' : '100m OK'}</span>
+                    <span class="${r === 'cpu_throttle' ? 'text-amber-300' : 'text-orange-300'}">${r === 'cpu_throttle' ? '250m → CFS Throttling!' : '100m OK'}</span>
                   </div>
                   <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                    <div class="h-full ${r === 'cpu_throttle' ? 'bg-amber-400' : 'bg-emerald-400'} transition-all" style="width:${cpuPct}%"></div>
+                    <div class="h-full ${r === 'cpu_throttle' ? 'bg-amber-400' : 'bg-orange-400'} transition-all" style="width:${cpuPct}%"></div>
                   </div>
                   <p class="text-[11px] text-slate-300 mt-2">La CPU es un recurso <b>compresible</b>: al llegar al Limit, Linux cgroups restringe ciclos de CPU (más lento, pero <b>no muere</b>).</p>
                 </div>
-                <div class="p-4 rounded-xl border ${r === 'oom' ? 'border-rose-500 bg-rose-950/30' : 'border-slate-700 bg-slate-900/70'}">
+                <div class="p-4 rounded-xl border ${r === 'oom' ? 'border-orange-500 bg-orange-950/30' : 'border-slate-700 bg-slate-900/70'}">
                   <div class="flex justify-between text-xs font-bold mb-2">
                     <span>🧠 Memoria (Request: 128Mi | Limit: 256Mi)</span>
-                    <span class="${r === 'oom' ? 'text-rose-300' : 'text-emerald-300'}">${r === 'oom' ? 'OOMKilled (Exit 137)' : '128Mi OK'}</span>
+                    <span class="${r === 'oom' ? 'text-orange-300' : 'text-orange-300'}">${r === 'oom' ? 'OOMKilled (Exit 137)' : '128Mi OK'}</span>
                   </div>
                   <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
-                    <div class="h-full ${r === 'oom' ? 'bg-rose-500' : 'bg-cyan-400'} transition-all" style="width:${ramPct}%"></div>
+                    <div class="h-full ${r === 'oom' ? 'bg-orange-500' : 'bg-amber-400'} transition-all" style="width:${ramPct}%"></div>
                   </div>
-                  <p class="text-[11px] text-slate-300 mt-2">La RAM es <b>incompresible</b>: si supera el Limit (256Mi), el Kernel invoca OOM Killer (<code class="text-rose-300">SIGKILL / Exit 137</code>).</p>
+                  <p class="text-[11px] text-slate-300 mt-2">La RAM es <b>incompresible</b>: si supera el Limit (256Mi), el Kernel invoca OOM Killer (<code class="text-orange-300">SIGKILL / Exit 137</code>).</p>
                 </div>
               </div>
               <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-[11px] text-slate-300 text-center">
-                📊 <b>QoS Class del Pod:</b> <code class="text-cyan-300">Burstable</code> (porque <code class="text-slate-200">requests &lt; limits</code>; si fueran iguales sería <code class="text-emerald-300">Guaranteed</code>).
+                📊 <b>QoS Class del Pod:</b> <code class="text-amber-300">Burstable</code> (porque <code class="text-slate-200">requests &lt; limits</code>; si fueran iguales sería <code class="text-orange-300">Guaranteed</code>).
               </div>
             </div>
           `;
           yaml.textContent = `resources:\n  requests:          # Usado por kube-scheduler para elegir Nodo\n    cpu: "100m"\n    memory: "128Mi"\n  limits:            # Aplicado por cgroups del Kernel en el Nodo\n    cpu: "250m"      # Compresible -> Throttling\n    memory: "256Mi"  # Incompresible -> OOMKilled (Exit 137)`;
         } else {
           controls.innerHTML = tabHeader + `
-            <button onclick="toggleRbac()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-600/25 border border-purple-500/50 text-purple-200">🪪 Cambiar Rol: ${state.rbacRole}</button>
-            <button onclick="testRbac('get')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-600/25 border border-emerald-500/50 text-emerald-200">🔍 get pods</button>
-            <button onclick="testRbac('create')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-600/25 border border-cyan-500/50 text-cyan-200">🚀 create pods</button>
-            <button onclick="testRbac('delete')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600/25 border border-rose-500/50 text-rose-200">🗑️ delete pods</button>
+            <button onclick="toggleRbac()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600/25 border border-amber-500/50 text-amber-200">🪪 Cambiar Rol: ${state.rbacRole}</button>
+            <button onclick="testRbac('get')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">🔍 get pods</button>
+            <button onclick="testRbac('create')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600/25 border border-amber-500/50 text-amber-200">🚀 create pods</button>
+            <button onclick="testRbac('delete')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">🗑️ delete pods</button>
           `;
           const permsMap = {
             viewer: ['get', 'list', 'watch'],
@@ -880,24 +895,24 @@
           const roleVerbs = permsMap[state.rbacRole];
           stage.innerHTML = `
             <div class="flex flex-col md:flex-row items-center justify-between gap-3">
-              <div class="flex-1 w-full p-4 rounded-xl border border-cyan-500/50 bg-cyan-950/20 text-center">
+              <div class="flex-1 w-full p-4 rounded-xl border border-amber-500/50 bg-amber-950/20 text-center">
                 <div class="text-2xl mb-1">🪪</div>
                 <div class="text-xs font-bold text-white">1. Subject (ServiceAccount)</div>
-                <div class="text-xs font-mono text-cyan-300 mt-1">sa: ${state.rbacRole}</div>
+                <div class="text-xs font-mono text-amber-300 mt-1">sa: ${state.rbacRole}</div>
                 <div class="text-[10px] text-slate-400 mt-1">Quién hace la petición</div>
               </div>
-              <svg class="w-8 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="#A855F7" stroke-width="2.5" class="flow-line"/></svg>
-              <div class="flex-1 w-full p-4 rounded-xl border border-purple-500/50 bg-purple-950/20 text-center">
+              <svg class="w-8 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="#C87831" stroke-width="2.5" class="flow-line"/></svg>
+              <div class="flex-1 w-full p-4 rounded-xl border border-amber-500/50 bg-amber-950/20 text-center">
                 <div class="text-2xl mb-1">📜</div>
                 <div class="text-xs font-bold text-white">2. RoleBinding ➔ Role</div>
-                <div class="text-[11px] text-purple-300 mt-1 font-mono">[${roleVerbs.join(', ')}]</div>
+                <div class="text-[11px] text-amber-300 mt-1 font-mono">[${roleVerbs.join(', ')}]</div>
                 <div class="text-[10px] text-slate-400 mt-1">Nivel: Namespace (Role)</div>
               </div>
-              <svg class="w-8 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="#10B981" stroke-width="2.5" class="flow-line"/></svg>
-              <div class="flex-1 w-full p-4 rounded-xl border ${state.rbacResult ? (state.rbacResult.ok ? 'border-emerald-500 bg-emerald-950/30' : 'border-rose-500 bg-rose-950/30') : 'border-slate-700 bg-slate-900/70'} text-center">
+              <svg class="w-8 h-6 shrink-0 hidden md:block" viewBox="0 0 32 20"><path d="M2 10 H26 M20 4 L28 10 L20 16" fill="none" stroke="#F5A623" stroke-width="2.5" class="flow-line"/></svg>
+              <div class="flex-1 w-full p-4 rounded-xl border ${state.rbacResult ? (state.rbacResult.ok ? 'border-orange-500 bg-orange-950/30' : 'border-orange-500 bg-orange-950/30') : 'border-slate-700 bg-slate-900/70'} text-center">
                 <div class="text-2xl mb-1">${state.rbacResult ? (state.rbacResult.ok ? '✅' : '🚫') : '🛡️'}</div>
                 <div class="text-xs font-bold text-white">3. Decisión RBAC (API Server)</div>
-                <div class="text-[11px] mt-1 font-semibold ${state.rbacResult ? (state.rbacResult.ok ? 'text-emerald-300' : 'text-rose-300') : 'text-slate-400'}">${state.rbacResult ? state.rbacResult.text : 'Prueba get, create o delete'}</div>
+                <div class="text-[11px] mt-1 font-semibold ${state.rbacResult ? (state.rbacResult.ok ? 'text-orange-300' : 'text-orange-300') : 'text-slate-400'}">${state.rbacResult ? state.rbacResult.text : 'Prueba get, create o delete'}</div>
               </div>
             </div>
           `;
@@ -909,17 +924,17 @@
         const isProd = state.helmEnv === 'prod';
         controls.innerHTML = `
           <button onclick="toggleHelmEnv()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/25 border border-amber-500/50 text-amber-200">📄 Values: ${isProd ? 'values-prod.yaml (3 rép)' : 'values-dev.yaml (1 rép)'}</button>
-          <button onclick="previewHelmTemplate()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-cyan-300">🔍 1. helm template</button>
-          <button onclick="deployHelm()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-lg shadow-cyan-500/20">
+          <button onclick="previewHelmTemplate()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 border border-slate-700 text-amber-300">🔍 1. helm template</button>
+          <button onclick="deployHelm()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-lg shadow-amber-500/20">
             🚀 2. ${state.helmStage >= 4 ? 'helm upgrade (Nueva Rev)' : 'helm install kubecafe'}
           </button>
-          ${state.helmRev > 1 ? `<button onclick="rollbackHelm()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/25 border border-rose-500/50 text-rose-200">⏪ 3. helm rollback</button>` : ''}
+          ${state.helmRev > 1 ? `<button onclick="rollbackHelm()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-600/25 border border-orange-500/50 text-orange-200">⏪ 3. helm rollback</button>` : ''}
         `;
         const h = state.helmStage;
         stage.innerHTML = `
           <div class="p-4 rounded-xl border ${h >= 4 ? 'node-active bg-slate-900/90' : 'border-slate-700 bg-slate-900/50'} text-center">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-800">
-              <span class="text-xs font-bold text-cyan-300">🍱 Release: kubecafe · Revisión Helm #${state.helmRev}</span>
+              <span class="text-xs font-bold text-amber-300">🍱 Release: kubecafe · Revisión Helm #${state.helmRev}</span>
               <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Ambiente: ${isProd ? 'PRODUCCIÓN (3 réplicas · 10Gi)' : 'DESARROLLO (1 réplica · 2Gi)'}</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-3 text-left text-xs">
@@ -928,19 +943,19 @@
                 <div class="font-mono text-[11px] text-slate-300 mt-1">replicaCount: ${isProd ? 3 : 1}<br/>tag: "${isProd ? 'v2.0' : 'v2.0-dev'}"</div>
               </div>
               <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
-                <div class="font-bold text-cyan-300">2. templates/*.yaml</div>
+                <div class="font-bold text-amber-300">2. templates/*.yaml</div>
                 <div class="font-mono text-[11px] text-slate-300 mt-1">replicas: {{ .Values.replicaCount }}</div>
               </div>
-              <div class="p-2.5 rounded-lg bg-slate-950 border border-emerald-500/40">
-                <div class="font-bold text-emerald-300">3. Manifiesto Renderizado</div>
-                <div class="font-mono text-[11px] text-emerald-200 mt-1">replicas: ${isProd ? 3 : 1} (Enviado a API Server)</div>
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-orange-500/40">
+                <div class="font-bold text-orange-300">3. Manifiesto Renderizado</div>
+                <div class="font-mono text-[11px] text-orange-200 mt-1">replicas: ${isProd ? 3 : 1} (Enviado a API Server)</div>
               </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-              <div class="p-2 rounded bg-slate-950 border ${h >= 1 ? 'border-emerald-500/60 text-emerald-300' : 'border-slate-800 text-slate-500'}">🚪 Gateway + HTTPRoute</div>
-              <div class="p-2 rounded bg-slate-950 border ${h >= 2 ? 'border-emerald-500/60 text-emerald-300' : 'border-slate-800 text-slate-500'}">🔄 Deployment (${isProd ? 3 : 1} Pods)</div>
-              <div class="p-2 rounded bg-slate-950 border ${h >= 3 ? 'border-emerald-500/60 text-emerald-300' : 'border-slate-800 text-slate-500'}">🧂 ConfigMap + Secret</div>
-              <div class="p-2 rounded bg-slate-950 border ${h >= 4 ? 'border-emerald-500/60 text-emerald-300' : 'border-slate-800 text-slate-500'}">🏬 PVC (${isProd ? '10Gi' : '2Gi'})</div>
+              <div class="p-2 rounded bg-slate-950 border ${h >= 1 ? 'border-orange-500/60 text-orange-300' : 'border-slate-800 text-slate-500'}">🚪 Gateway + HTTPRoute</div>
+              <div class="p-2 rounded bg-slate-950 border ${h >= 2 ? 'border-orange-500/60 text-orange-300' : 'border-slate-800 text-slate-500'}">🔄 Deployment (${isProd ? 3 : 1} Pods)</div>
+              <div class="p-2 rounded bg-slate-950 border ${h >= 3 ? 'border-orange-500/60 text-orange-300' : 'border-slate-800 text-slate-500'}">🧂 ConfigMap + Secret</div>
+              <div class="p-2 rounded bg-slate-950 border ${h >= 4 ? 'border-orange-500/60 text-orange-300' : 'border-slate-800 text-slate-500'}">🏬 PVC (${isProd ? '10Gi' : '2Gi'})</div>
             </div>
           </div>
         `;
@@ -1273,6 +1288,7 @@
     function switchMainView(view) {
       const isSim = view === 'simulador';
       const panelMain = document.getElementById('panelMain');
+      const panelGuide = document.getElementById('panelGuide');
       const panelHeaderSub = document.getElementById('panelHeaderSub');
       const weekTabsBar = document.getElementById('weekTabsBar');
       const toggleAnalogyBtn = document.getElementById('toggleAnalogyBtn');
@@ -1281,13 +1297,14 @@
       const tabPanel = document.getElementById('mainTabPanel');
       const tabSim = document.getElementById('mainTabSim');
 
-      const activeClasses = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-blue-600 to-cyan-500 text-white shadow-md shadow-cyan-500/20';
+      const activeClasses = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-md shadow-amber-500/20';
       const inactiveClasses = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-300 hover:text-white';
 
       tabPanel.className = isSim ? inactiveClasses : activeClasses;
       tabSim.className = isSim ? activeClasses : inactiveClasses;
 
       panelMain.classList.toggle('hidden', isSim);
+      panelGuide.classList.toggle('hidden', isSim);
       panelHeaderSub.classList.toggle('hidden', isSim);
       weekTabsBar.classList.toggle('hidden', isSim);
       toggleAnalogyBtn.classList.toggle('hidden', isSim);
