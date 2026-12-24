@@ -1,14 +1,38 @@
-# ❓ Preguntas frecuentes: diagnóstico y soluciones
+# ❓ Preguntas Frecuentes: Diagnóstico y Soluciones
 
-Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entregas y proyecto final de **Fundamentos de Kubernetes**. Cada respuesta sigue la misma ruta: **problema → explicación → ejemplo(s) → conclusión**.
+> 🏠 [Inicio](../README.md) · ⬅️ [Recursos](./README.md) · 📋 [Cheat Sheet `kubectl`](./cheatsheet-kubectl.md) · 🏆 [Entregar Retos](../aportes-comunidad/soluciones-retos/README.md)
 
-> 💡 ¿No encuentras tu caso? Regístralo en el campo **7️⃣ ¿Te quedó alguna duda?** del [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) o abre un [Issue de Duda en Laboratorio](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=01-duda-laboratorio.md). Incluye el comando que ejecutaste y el mensaje de error, pero nunca publiques contraseñas, tokens ni archivos `.env`.
+Guía rápida con los **23 problemas más frecuentes** en los laboratorios, retos rotos y proyecto final de **Fundamentos de Kubernetes**. Haz clic en cualquier pregunta para desplegar la solución (**problema → explicación → ejemplo → conclusión**).
+
+> [!TIP]
+> ¿No encuentras tu caso? Regístralo en el campo **7️⃣ ¿Te quedó alguna duda?** del [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) o abre un [Issue de Duda en Laboratorio](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=01-duda-laboratorio.md). *(Nunca publiques contraseñas, tokens ni archivos `.env`.)*
 
 ---
 
+<a id="indice-faq"></a>
+
+## 🧭 Índice rápido por módulo (23 preguntas)
+
+| Módulo | Acceso directo |
+| :--- | :-: |
+| **🐳 Semana 00 — Docker y contenedores** | [Ver preguntas](#sec-00) |
+| **☸️ Semana 01 — Pods y arquitectura** | [Ver preguntas](#sec-01) |
+| **🔄 Semana 02 — Deployments y actualizaciones** | [Ver preguntas](#sec-02) |
+| **🌐 Semana 03 — Services y Gateway API** | [Ver preguntas](#sec-03) |
+| **🗃️ Semana 04 — Configuración y almacenamiento** | [Ver preguntas](#sec-04) |
+| **🛡️ Semana 05 — Operación y seguridad** | [Ver preguntas](#sec-05) |
+| **📦 Semana 06 — Helm** | [Ver preguntas](#sec-06) |
+| **🎓 Proyecto Final — Harbor, Argo CD y entrega** | [Ver preguntas](#sec-07) |
+| **🐙 Git y flujo del workshop** | [Ver preguntas](#sec-08) |
+
+---
+<a id="sec-00"></a>
+
 ## 🐳 Semana 00 — Docker y contenedores
 
-### 1. El contenedor se apaga apenas lo inicio
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>1. El contenedor se apaga apenas lo inicio</b></summary>
+<br>
 
 **Problema.** `docker run -d` termina enseguida y el contenedor no aparece en `docker ps`.
 
@@ -21,7 +45,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Mantén el servicio como proceso principal y consulta los logs antes de reconstruir la imagen.
 
-### 2. La aplicación dice que falta una variable o no responde desde el host
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>2. La aplicación dice que falta una variable o no responde desde el host</b></summary>
+<br>
 
 **Problema.** El proceso falla por una configuración ausente, o el contenedor está `Up` pero `curl localhost` devuelve `Connection refused`.
 
@@ -34,11 +62,19 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Revisa logs, variables, dirección de enlace y ambos lados del mapeo de puertos.
 
+</details>
+
+> ⬆️ [Volver al índice](#indice-faq)
+
 ---
+
+<a id="sec-01"></a>
 
 ## ☸️ Semana 01 — Pods y arquitectura
 
-### 3. El Pod aparece como `Pending`
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>3. El Pod aparece como <code>Pending</code></b></summary>
+<br>
 
 **Problema.** El Pod queda en `Pending` y no inicia.
 
@@ -51,7 +87,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Corrige la condición que indican los eventos. `requests` reserva capacidad para la planificación; no representa necesariamente el consumo actual.
 
-### 4. El Pod muestra `ImagePullBackOff` o `CrashLoopBackOff`
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>4. El Pod muestra <code>ImagePullBackOff</code> o <code>CrashLoopBackOff</code></b></summary>
+<br>
 
 **Problema.** El Pod no llega a `Running` o se reinicia repetidamente.
 
@@ -64,7 +104,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Usa el estado y los eventos para distinguir un problema de descarga de uno dentro de la aplicación.
 
-### 5. `kubectl apply` rechaza un cambio al Pod o dice `Forbidden`
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>5. <code>kubectl apply</code> rechaza un cambio al Pod o dice <code>Forbidden</code></b></summary>
+<br>
 
 **Problema.** Cambias `command`, `args` o `resources` de un Pod existente y la API rechaza el cambio.
 
@@ -77,11 +121,19 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Usa Pods sueltos para aprender y diagnosticar; usa Deployments para administrar réplicas y cambios de aplicación.
 
+</details>
+
+> ⬆️ [Volver al índice](#indice-faq)
+
 ---
+
+<a id="sec-02"></a>
 
 ## 🔄 Semana 02 — Deployments y actualizaciones
 
-### 6. El Deployment no crea Pods o sus réplicas están en cero
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>6. El Deployment no crea Pods o sus réplicas están en cero</b></summary>
+<br>
 
 **Problema.** El Deployment existe, pero no hay Pods disponibles o el rollout no avanza.
 
@@ -94,7 +146,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Alinea selector y etiquetas, y luego revisa eventos y estado del rollout para encontrar el siguiente bloqueo.
 
-### 7. `kubectl rollout undo` no recupera la aplicación
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>7. <code>kubectl rollout undo</code> no recupera la aplicación</b></summary>
+<br>
 
 **Problema.** El rollback no cambia el Deployment roto.
 
@@ -107,11 +163,19 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** El rollback necesita una revisión previa; mantén el historial y valida cada rollout.
 
+</details>
+
+> ⬆️ [Volver al índice](#indice-faq)
+
 ---
+
+<a id="sec-03"></a>
 
 ## 🌐 Semana 03 — Services y Gateway API
 
-### 8. El Service no tiene `Endpoints` o la conexión es rechazada
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>8. El Service no tiene <code>Endpoints</code> o la conexión es rechazada</b></summary>
+<br>
 
 **Problema.** El Service muestra `Endpoints: <none>` o la petición termina en `Connection refused`.
 
@@ -124,7 +188,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Primero confirma que el Service encuentre Pods; después valida puerto, disponibilidad y proceso de la aplicación.
 
-### 9. `port-forward` funciona, pero el Service no reparte tráfico como esperaba
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>9. <code>port-forward</code> funciona, pero el Service no reparte tráfico como esperaba</b></summary>
+<br>
 
 **Problema.** Al probar con `kubectl port-forward` parece que todas las solicitudes llegan al mismo Pod.
 
@@ -137,7 +205,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Usa `port-forward` para acceso de depuración; prueba el balanceo mediante el Service desde dentro del clúster.
 
-### 10. Un `HTTPRoute` no recibe tráfico
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>10. Un <code>HTTPRoute</code> no recibe tráfico</b></summary>
+<br>
 
 **Problema.** La ruta existe, pero no se acepta o las peticiones no llegan al backend.
 
@@ -150,11 +222,19 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Una ruta declarada no implica que haya un controlador activo ni que sus referencias sean válidas.
 
+</details>
+
+> ⬆️ [Volver al índice](#indice-faq)
+
 ---
+
+<a id="sec-04"></a>
 
 ## 🗃️ Semana 04 — Configuración y almacenamiento
 
-### 11. La aplicación no ve un ConfigMap, Secret o archivo de configuración
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>11. La aplicación no ve un ConfigMap, Secret o archivo de configuración</b></summary>
+<br>
 
 **Problema.** El Pod inicia, pero usa valores vacíos o la aplicación dice que falta configuración.
 
@@ -167,7 +247,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Verifica nombre, namespace y clave; reinicia los Pods cuando la configuración se inyecta como variable de entorno.
 
-### 12. El PVC queda en `Pending` o el Pod no monta el volumen
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>12. El PVC queda en <code>Pending</code> o el Pod no monta el volumen</b></summary>
+<br>
 
 **Problema.** El PVC no se enlaza a un PV o el contenedor falla al montar el volumen.
 
@@ -180,11 +264,19 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Resuelve primero los eventos del PVC y confirma que el clúster pueda aprovisionar la clase y capacidad solicitadas.
 
+</details>
+
+> ⬆️ [Volver al índice](#indice-faq)
+
 ---
+
+<a id="sec-05"></a>
 
 ## 🛡️ Semana 05 — Operación y seguridad
 
-### 13. Una probe reinicia el contenedor aunque la aplicación parezca estar activa
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>13. Una probe reinicia el contenedor aunque la aplicación parezca estar activa</b></summary>
+<br>
 
 **Problema.** El Pod entra en reinicios y los eventos muestran fallos de `livenessProbe` o `readinessProbe`.
 
@@ -197,7 +289,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Configura cada probe según su propósito y la respuesta real de la aplicación.
 
-### 14. El contenedor termina con `OOMKilled` o no puede ejecutarse como usuario no root
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>14. El contenedor termina con <code>OOMKilled</code> o no puede ejecutarse como usuario no root</b></summary>
+<br>
 
 **Problema.** El estado indica `OOMKilled` o aparece `CreateContainerConfigError` por `runAsNonRoot`.
 
@@ -210,7 +306,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** No elimines el límite ni relajes la seguridad a ciegas: identifica el consumo o ajusta la imagen al usuario requerido.
 
-### 15. Una llamada a la API devuelve `Forbidden`
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>15. Una llamada a la API devuelve <code>Forbidden</code></b></summary>
+<br>
 
 **Problema.** Un usuario o `ServiceAccount` recibe `Forbidden` al consultar un recurso Kubernetes.
 
@@ -223,11 +323,19 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Otorga solo el permiso mínimo necesario y valida la identidad exacta que hace la solicitud.
 
+</details>
+
+> ⬆️ [Volver al índice](#indice-faq)
+
 ---
+
+<a id="sec-06"></a>
 
 ## 📦 Semana 06 — Helm
 
-### 16. `helm install` o `helm upgrade` falla al renderizar el Chart
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>16. <code>helm install</code> o <code>helm upgrade</code> falla al renderizar el Chart</b></summary>
+<br>
 
 **Problema.** Helm informa que falta un valor, que el YAML generado es inválido o que la plantilla tiene un error de indentación.
 
@@ -240,7 +348,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Corrige el valor o template que aparece en el error y valida el YAML renderizado antes de desplegar.
 
-### 17. El Chart falla con `no matches for kind "ServiceMonitor"`
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>17. El Chart falla con <code>no matches for kind "ServiceMonitor"</code></b></summary>
+<br>
 
 **Problema.** Kubernetes rechaza un `ServiceMonitor` porque no reconoce `monitoring.coreos.com/v1`.
 
@@ -253,7 +365,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Instala primero el CRD que necesita el Chart o deshabilita esa integración opcional.
 
-### 18. `helm rollback` no arregla el último cambio
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>18. <code>helm rollback</code> no arregla el último cambio</b></summary>
+<br>
 
 **Problema.** El rollback no vuelve al estado que esperabas.
 
@@ -266,11 +382,19 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Identifica release, namespace y revisión antes de hacer rollback; después verifica el estado.
 
+</details>
+
+> ⬆️ [Volver al índice](#indice-faq)
+
 ---
+
+<a id="sec-07"></a>
 
 ## 🎓 Proyecto Final — Harbor, Argo CD y entrega
 
-### 19. Los Pods no descargan imágenes desde `harbor.local`
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>19. Los Pods no descargan imágenes desde <code>harbor.local</code></b></summary>
+<br>
 
 **Problema.** El Pod queda en `ErrImagePull` o `ImagePullBackOff` y los eventos muestran un error DNS o de conexión a Harbor.
 
@@ -283,7 +407,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Diagnostica desde el nodo del clúster, no solo desde el navegador del host.
 
-### 20. Argo CD muestra `OutOfSync`, `Unknown` o `ComparisonError`
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>20. Argo CD muestra <code>OutOfSync</code>, <code>Unknown</code> o <code>ComparisonError</code></b></summary>
+<br>
 
 **Problema.** La aplicación de Argo CD no sincroniza los recursos de tu sucursal.
 
@@ -296,7 +424,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Alinea la fuente declarada con tu fork y corrige el primer error de renderizado o permiso que reporte Argo CD.
 
-### 21. El validador pide `PyYAML`, falla en Windows/macOS o GitHub Actions no valida mi entrega
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>21. El validador pide <code>PyYAML</code>, falla en Windows/macOS o GitHub Actions no valida mi entrega</b></summary>
+<br>
 
 **Problema.** El script no se ejecuta, muestra un error de dependencia o un workflow de un fork falla aunque en el repositorio oficial funcione.
 
@@ -309,7 +441,11 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Primero sincroniza y reproduce el fallo localmente; si persiste, reporta el enlace del run y el paso exacto que falla.
 
-### 22. ¿Cómo entrego soluciones sin dañar los retos originales?
+</details>
+
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>22. ¿Cómo entrego soluciones sin dañar los retos originales?</b></summary>
+<br>
 
 **Problema.** No sabes dónde guardar la solución o si debes editar el manifiesto con error.
 
@@ -322,11 +458,19 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 
 **Conclusión.** Conserva intacto el ejercicio original, valida tu copia y entrega mediante Pull Request siguiendo [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
+</details>
+
+> ⬆️ [Volver al índice](#indice-faq)
+
 ---
+
+<a id="sec-08"></a>
 
 ## 🐙 Git y flujo del workshop
 
-### 23. ¿Cómo actualizo mi fork sin perder mis soluciones?
+<details>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>23. ¿Cómo actualizo mi fork sin perder mis soluciones?</b></summary>
+<br>
 
 **Problema.** El fork quedó desactualizado y temes sobrescribir tus cambios.
 
@@ -338,3 +482,14 @@ Esta guía reúne problemas que aparecen en los laboratorios, retos rotos, entre
 - Si Git reporta conflictos, conserva la solución propia donde corresponda, integra los cambios oficiales y vuelve a ejecutar el validador.
 
 **Conclusión.** Sincroniza con el repositorio oficial antes de iniciar cada semana y valida de nuevo antes de abrir el PR.
+
+</details>
+
+> ⬆️ [Volver al índice](#indice-faq)
+
+---
+<div align="center">
+
+🏠 [Inicio](../README.md) · ⬅️ [Recursos](./README.md) · 📋 [Cheat Sheet `kubectl`](./cheatsheet-kubectl.md) · 🏆 [Entregar Retos](../aportes-comunidad/soluciones-retos/README.md)
+
+</div>
