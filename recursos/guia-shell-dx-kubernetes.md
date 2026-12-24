@@ -1,4 +1,6 @@
-# ⚡ Terminal Pro en KubeCafé: Productividad y Velocidad con `kubectl` — Cloud Native Medellín 🏔️☕
+# ⚡ Guía de Terminal Pro para Kubernetes (`kubectl`, alias, Starship y Krew)
+
+> 🏠 [Inicio](../README.md) · ⬅️ [Recursos](./README.md) · 📋 [Cheat Sheet `kubectl`](./cheatsheet-kubectl.md) · 🏆 [Entregar Retos](../aportes-comunidad/soluciones-retos/README.md)
 
 <div align="center">
 
@@ -8,147 +10,232 @@
 
 </div>
 
-> ☕ **La Estación del Barista Senior en KubeCafé:**  
-> Un barista experto no busca la cuchara ni el termómetro cada vez que entra un pedido: tiene su estación organizada para preparar un café expreso perfecto en segundos y sin equivocarse de mesa.  
-> En ingeniería Cloud Native (y en certificaciones prácticas de la CNCF como **CKA**, **CKAD** y **CKS**), preparar tu terminal reduce errores humanos, evita que apliques cambios en el clúster equivocado y multiplica tu velocidad al diagnosticar los **Retos Rotos** de cada semana.
+Esta guía te ayuda a configurar tu terminal para trabajar **más rápido y con menos errores** en Kubernetes (tanto en los **Retos Rotos** como en exámenes prácticos **CKA / CKAD / CKS**).
+
+> [!TIP]
+> **¿Es tu primera vez?** No necesitas instalarlo todo. Empieza solo con el **[Nivel 0 (30 segundos, sin instalar nada)](#nivel-0)** y añade el resto cuando te sientas cómodo.
 
 ---
 
-## 🎯 ¿Qué vas a lograr en tu estación de trabajo?
+## 🗺️ Ruta de esta guía (elige hasta dónde llegar)
 
-1. **Tablero de control en tu prompt (`Starship`):** Verás en todo momento en qué **clúster** y en qué **namespace** de KubeCafé estás conectado (`☕ kind-kubecafe (sucursal-centro)`).
-2. **Autocompletado oficial (`kubectl completion`):** Al presionar `Tab`, la terminal completará por ti los nombres de Pods, Deployments y parámetros sin errores de digitación.
-3. **Buscador interactivo (`fzf`):** Podrás filtrar cualquier comando de tu historial o seleccionar recursos del clúster en segundos.
-4. **Extensiones oficiales con `Krew`:** Cambiarás de sucursal (*namespace*) al instante, limpiarás manifiestos exportados y leerás logs de múltiples réplicas simultáneamente.
+| Nivel | Qué logras | Tiempo | Ir |
+| :-: | :--- | :-: | :-: |
+| **0** | Escribir `k` en vez de `kubectl`, usar `Tab` y generar YAMLs con `$do` | `30 seg` | [Ir](#nivel-0) |
+| **1** | Instalar utilidades visuales (`fzf`, `bat`, `jq`, `yq`, `Starship`) | `3 min` | [Ir](#paso-1) |
+| **2** | Ver siempre tu **clúster y namespace** en el prompt (`Starship`) | `1 min` | [Ir](#paso-2) |
+| **3** | Añadir atajos de diagnóstico (`kgp`, `kdp`, `klf`) en **Zsh o Bash** | `1 min` | [Ir](#paso-3) |
+| **4** | Instalar plugins oficiales con **Krew** (`ctx`, `ns`, `neat`, `stern`, `tree`) | `3 min` | [Ir](#paso-4) |
+
+### 🧩 ¿Qué es cada herramienta? (en español simple)
+
+| Herramienta | ¿Para qué te sirve en el día a día? |
+| :--- | :--- |
+| **`alias k=kubectl`** | Escribes `k get pods` en vez de `kubectl get pods`. |
+| **`kubectl completion`** | Al presionar `Tab`, la terminal completa nombres de Pods y comandos por ti. |
+| **`$do`** | Atajo de `--dry-run=client -o yaml` para generar YAMLs sin crear nada en el clúster. |
+| **`Starship`** | Cambia el texto de tu terminal para mostrar siempre en qué **clúster y namespace** estás. |
+| **`fzf`** | Buscador interactivo (con `Ctrl+R` filtras cualquier comando viejo al instante). |
+| **`bat`** | Como `cat`, pero muestra archivos YAML con **colores y números de línea**. |
+| **`jq` / `yq`** | Sirven para leer y filtrar respuestas **JSON** (`jq`) o archivos **YAML** (`yq`). |
+| **`Krew`** | La "tienda de plugins" oficial de `kubectl`. |
+| **`ctx` / `ns`** | Te permiten cambiar de clúster (`ctx`) o namespace (`ns`) en un comando. |
+| **`neat`** | Limpia campos basura (`managedFields`, `uid`, `resourceVersion`) al exportar un YAML. |
+| **`stern`** | Muestra los **logs en vivo de varios Pods** a la vez con colores. |
+| **`tree`** | Dibuja el árbol `Deployment → ReplicaSet → Pods` en la terminal. |
 
 ---
 
-## 🛠️ Paso 1: Equipa tu Estación (Instalación por Sistema Operativo)
+<a id="nivel-0"></a>
 
-Selecciona tu sistema operativo para instalar los utilitarios recomendados por la comunidad de **Cloud Native Medellín**:
+## ⚡ Nivel 0 · Configuración mínima en 30 segundos (sin instalar nada)
+
+¿Solo quieres saber si usas **Zsh** o **Bash** y activar `k` + `Tab` + `$do`?
+
+Primero mira qué shell usas:
+
+```bash
+echo $SHELL
+```
+
+- Si termina en **`/zsh`** (común en macOS): usa **`~/.zshrc`**.
+- Si termina en **`/bash`** (común en Linux, WSL2 e **iximiuz Labs**): usa **`~/.bashrc`**.
+
+Copia y pega **el bloque que corresponda a tu terminal**:
+
+```bash
+# Si usas Zsh (~/.zshrc):
+cat << 'EOF' >> ~/.zshrc
+source <(kubectl completion zsh)
+alias k='kubectl'
+compdef __start_kubectl k
+export do="--dry-run=client -o yaml"
+EOF
+source ~/.zshrc
+```
+
+```bash
+# Si usas Bash (~/.bashrc):
+cat << 'EOF' >> ~/.bashrc
+source <(kubectl completion bash)
+alias k='kubectl'
+complete -o default -F __start_kubectl k
+export do="--dry-run=client -o yaml"
+EOF
+source ~/.bashrc
+```
+
+**Comprueba que funciona:**
+
+```bash
+k version --client
+```
+
+> ⬆️ [Volver al inicio de la guía](#-ruta-de-esta-guía-elige-hasta-dónde-llegar)
+
+---
+
+<a id="paso-1"></a>
+
+## 🛠️ Paso 1 · Instalar herramientas (opcional)
+
+Elige tu sistema operativo. **No necesitas instalar `kubectx` aquí si en el Paso 4 instalas `ctx`/`ns` con Krew** (son lo mismo).
 
 <details open>
 <summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🍎 macOS (con Homebrew)</b></summary>
 <br>
 
 ```bash
-# 1. Utilitarios de terminal, resaltado de sintaxis YAML y buscador interactivo
-brew install zsh fzf starship zsh-autosuggestions zsh-syntax-highlighting bat jq yq
+# 1. Instalar herramientas de terminal, búsqueda y colores YAML/JSON
+brew install fzf starship bat jq yq
 
-# 2. Selector rápido de clúster y namespace
-brew install kubectx
-
-# 3. Activar búsqueda interactiva con Ctrl+R en el historial
+# 2. (Opcional) Activar Ctrl+R interactivo de fzf
 "$(brew --prefix)"/opt/fzf/install --key-bindings --completion --no-update-rc
 ```
+
 </details>
 
 <details>
-<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🐧 Linux (Ubuntu / Debian / WSL2 en Windows)</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🐧 Linux (Ubuntu / Debian / WSL2)</b></summary>
 <br>
 
 ```bash
-# 1. Instalar Zsh, fzf, bat y jq desde repositorios oficiales
-sudo apt update && sudo apt install -y zsh fzf bat jq curl git zsh-autosuggestions zsh-syntax-highlighting
+# 1. Instalar herramientas base
+sudo apt update && sudo apt install -y fzf bat jq curl git
 
-# Crear enlace estándar para bat en Ubuntu/Debian:
+# En Ubuntu/Debian el binario de bat se llama 'batcat'; creamos el alias 'bat':
 mkdir -p ~/.local/bin
 ln -sf /usr/bin/batcat ~/.local/bin/bat
 
-# 2. Instalar Starship Prompt (instalador oficial)
+# 2. Instalar Starship (prompt con clúster y namespace)
 curl -sS https://starship.rs/install.sh | sh
 
-# 3. Instalar yq para inspeccionar archivos YAML
+# 3. Instalar yq (cambia amd64 por arm64 si usas ARM/Raspberry/Apple Silicon)
 sudo wget -qO /usr/local/bin/yq https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
 sudo chmod +x /usr/local/bin/yq
 ```
+
 </details>
+
+> ⬆️ [Volver al inicio de la guía](#-ruta-de-esta-guía-elige-hasta-dónde-llegar)
 
 ---
 
-## 🧭 Paso 2: Muestra el Clúster y la Sucursal (`Namespace`) en tu Prompt
+<a id="paso-2"></a>
 
-El accidente más común administrando Kubernetes es lanzar un `kubectl delete` pensando que estás en tu laboratorio de **Kind** cuando sigues conectado a un entorno compartido. Con [**Starship**](https://starship.rs/) tu terminal te muestra siempre dónde estás parado.
+## 🧭 Paso 2 · Ver tu clúster y namespace en el prompt (`Starship`)
 
-1. Configura el indicador de Kubernetes en `~/.config/starship.toml`:
+El error más común en Kubernetes es ejecutar `kubectl delete` creyendo que estás en **Kind** cuando sigues conectado a otro clúster. Starship te lo muestra siempre en pantalla:
+
+```text
+~/Fundamentos-Kubernetes en ☕ ⛵ kind-kubecafe (default) ❯
+```
+
+1. **Crea (o reemplaza) el bloque `[kubernetes]` en `~/.config/starship.toml`:**
+
    ```bash
    mkdir -p ~/.config
-   cat << 'EOF' >> ~/.config/starship.toml
+   cat << 'EOF' > ~/.config/starship.toml
    [kubernetes]
    format = 'en [☕ ⛵ $context \($namespace\)](bold cyan) '
    disabled = false
    EOF
    ```
-2. Agrega la inicialización al final de tu archivo `~/.zshrc` (o `~/.bashrc`):
-   ```bash
-   # Si usas Zsh (~/.zshrc):
-   eval "$(starship init zsh)"
 
-   # Si usas Bash (~/.bashrc):
-   # eval "$(starship init bash)"
+   *(Nota: usa `>` la primera vez para no duplicar la sección `[kubernetes]`. Si ya tienes un archivo `starship.toml` personalizado, agrega solo esas 3 líneas al final.)*
+
+2. **Activa Starship en tu terminal:**
+
+   ```bash
+   # En Zsh:
+   echo 'eval "$(starship init zsh)"' >> ~/.zshrc && source ~/.zshrc
+
+   # En Bash:
+   # echo 'eval "$(starship init bash)"' >> ~/.bashrc && source ~/.bashrc
    ```
 
-Tu línea de comandos lucirá así automáticamente:
-```text
-~/Fundamentos-Kubernetes en ☕ ⛵ kind-kubecafe (default) ❯
-```
+> ⬆️ [Volver al inicio de la guía](#-ruta-de-esta-guía-elige-hasta-dónde-llegar)
 
 ---
 
-## ⚡ Paso 3: Autocompletado Oficial y Atajos de KubeCafé
+<a id="paso-3"></a>
 
-En lugar de escribir `kubectl` completo decenas de veces por sesión, configura el alias oficial `k` junto con las variables rápidas recomendadas en el [Cheat Sheet Oficial de Kubernetes](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/):
+## ⚡ Paso 3 · Atajos rápidos de `kubectl` (Zsh o Bash)
 
-Agrega este bloque a tu `~/.zshrc`:
+Estos alias funcionan exactamente igual en **Zsh** y **Bash** y cubren el 90% del diagnóstico de los **Retos Rotos**:
 
-```zsh
-# =========================================================================
-# ☕ CONFIGURACIÓN DE TERMINAL KUBECAFÉ — CLOUD NATIVE MEDELLÍN (CNCF)
-# =========================================================================
-autoload -Uz compinit && compinit
-source <(kubectl completion zsh)
+| Alias | Comando real | Para qué sirve |
+| :--- | :--- | :--- |
+| `k` | `kubectl` | Comando base corto |
+| `kgp` | `kubectl get pods -o wide` | Lista Pods con su IP y nodo |
+| `kgd` | `kubectl get deployments -o wide` | Lista Deployments |
+| `kgs` | `kubectl get services -o wide` | Lista Services y puertos |
+| `kgn` | `kubectl get nodes -o wide` | Lista nodos del clúster |
+| `kdp` | `kubectl describe pod` | Ver eventos y errores de un Pod |
+| `klf` | `kubectl logs -f` | Seguir logs en vivo |
+| `kex` | `kubectl exec -it` | Entrar a la terminal de un Pod |
+| `kap` | `kubectl apply -f` | Aplicar un archivo YAML |
+| `krep` | `kubectl replace --force -f` | Borrar y recrear un Pod desde YAML |
 
-# Alias corto con soporte completo de autocompletado (Tab)
-alias k='kubectl'
-compdef __start_kubectl k
+Pega este bloque en tu **`~/.zshrc`** (o **`~/.bashrc`**) y recarga con `source`:
 
-# Atajos de diagnóstico para los Retos Rotos
+```bash
+# Atajos de diagnóstico KubeCafé (funcionan igual en Zsh y Bash)
 alias kgp='kubectl get pods -o wide'
 alias kgd='kubectl get deployments -o wide'
 alias kgs='kubectl get services -o wide'
 alias kgn='kubectl get nodes -o wide'
-alias kga='kubectl get all'
 alias kdp='kubectl describe pod'
-alias kdd='kubectl describe deployment'
-alias kl='kubectl logs'
 alias klf='kubectl logs -f'
 alias kex='kubectl exec -it'
-
-# Aplicación y generación rápida de manifiestos YAML (estilo examen CKA/CKAD)
 alias kap='kubectl apply -f'
 alias krep='kubectl replace --force -f'
 export do="--dry-run=client -o yaml"
 export now="--force --grace-period=0"
 ```
 
-### 💡 Truco de Velocidad: Genera tus plantillas YAML en 3 segundos con `$do`
-Nunca escribas un manifiesto YAML desde cero arriesgándote a fallar en la indentación. Pídele a `kubectl` que arme el esqueleto oficial por ti:
+### 💡 Ejemplo real: generar un YAML en 3 segundos con `$do`
 
 ```bash
-# Generar el YAML de un Deployment de 3 réplicas para KubeCafé sin aplicarlo aún:
-k create deployment kubecafe-pedidos-api --image=nginx:1.27-alpine --replicas=3 $do > pedidos-deployment.yaml
+# Crea el archivo pedidos-deployment.yaml SIN aplicarlo en el clúster:
+k create deployment pedidos-demo --image=nginx:1.27-alpine --replicas=3 $do > pedidos-deployment.yaml
 
-# Previsualizar en pantalla el YAML de un Pod con colores usando bat:
+# Ver el YAML con colores en pantalla (requiere 'bat' del Paso 1):
 k run barista-prueba --image=nginx:alpine --port=80 $do | bat -l yaml
 ```
 
+> ⬆️ [Volver al inicio de la guía](#-ruta-de-esta-guía-elige-hasta-dónde-llegar)
+
 ---
 
-## 🧩 Paso 4: Superpoderes Oficiales con `Krew` (Kubernetes SIG CLI)
+<a id="paso-4"></a>
 
-[**Krew**](https://krew.sigs.k8s.io/) es el gestor oficial de complementos de `kubectl` mantenido por la comunidad de Kubernetes.
+## 🧩 Paso 4 · Plugins oficiales con `Krew` (opcional)
 
-### 1. Instala Krew en tu terminal (macOS / Linux):
+[**Krew**](https://krew.sigs.k8s.io/) es el gestor oficial de plugins de `kubectl` (mantenido por Kubernetes SIG CLI).
+
+### 1. Instalar Krew (macOS / Linux)
+
 ```bash
 (
   set -x; cd "$(mktemp -d)" &&
@@ -161,36 +248,58 @@ k run barista-prueba --image=nginx:alpine --port=80 $do | bat -l yaml
 )
 ```
 
-Añade la ruta de Krew a tu `~/.zshrc`:
-```zsh
-export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
-```
+### 2. Agregar Krew al `PATH` y recargar tu terminal
 
-### 2. Instala los complementos favoritos para diagnosticar el clúster:
 ```bash
-kubectl krew install ctx          # Cambia de clúster con menú interactivo
-kubectl krew install ns           # Cambia de namespace con menú interactivo
-kubectl krew install neat         # Limpia metadatos internos al exportar un YAML del clúster
-kubectl krew install stern        # Sigue los logs en vivo de todas las réplicas de un Deployment
-kubectl krew install tree         # Muestra la jerarquía Deployment -> ReplicaSet -> Pods como un árbol
+# En Zsh:
+echo 'export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+
+# En Bash:
+# echo 'export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"' >> ~/.bashrc && source ~/.bashrc
 ```
 
-#### 🧪 Ponlos a prueba con los ejercicios de la Semana 02:
+### 3. Instalar los 5 plugins más útiles
+
 ```bash
-# 1. Ver el árbol completo desde el Deployment hasta sus ReplicaSets y Pods hijos:
-kubectl tree deployment kubecafe-pedidos-api
-
-# 2. Ver los logs en tiempo real de los 3 baristas (Pods) al mismo tiempo:
-kubectl stern -l app=cafeteriamovil-api
-
-# 3. Exportar un manifiesto limpio de un Pod en ejecución:
-kubectl get pod <nombre-del-pod> -o yaml | kubectl neat | bat -l yaml
+kubectl krew install ctx      # Cambiar de clúster con menú interactivo
+kubectl krew install ns       # Cambiar de namespace con menú interactivo
+kubectl krew install neat     # Limpiar metadatos internos al exportar un YAML
+kubectl krew install stern    # Ver logs en vivo de varios Pods a la vez
+kubectl krew install tree     # Ver árbol Deployment -> ReplicaSet -> Pods
 ```
+
+### 🧪 Pruébalos con el ejemplo real de Semana 02
+
+Primero aplica [`01-primer-deployment-replicas.yaml`](../semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml) desde la raíz del repo:
+
+```bash
+k apply -f semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml
+
+# 1. Ver el árbol Deployment -> ReplicaSet -> Pods:
+kubectl tree deployment cafecito-app
+
+# 2. Ver los logs de los 3 Pods al mismo tiempo:
+kubectl stern -l app=cafecito
+
+# 3. Exportar un Pod limpio (sin metadatos internos basura):
+kubectl get pod -l app=cafecito -o yaml | kubectl neat | bat -l yaml
+```
+
+> [!TIP]
+> ¿Quieres confirmar que no dejaste nada colgado? Borra el ejemplo al terminar con `k delete -f semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml`.
 
 ---
 
-## 📚 Enlaces a la Documentación Oficial
+## 📚 Documentación oficial
 
-* ☸️ **Kubernetes:** [Cheat Sheet Oficial de `kubectl`](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/) • [Autocompletado Oficial en Zsh](https://kubernetes.io/es/docs/tasks/tools/included/optional-kubectl-configs-zsh/) • [Autocompletado Oficial en Bash](https://kubernetes.io/es/docs/tasks/tools/included/optional-kubectl-configs-bash-linux/)
-* 🧩 **Krew (Kubernetes SIG CLI):** [Guía de Instalación de Krew](https://krew.sigs.k8s.io/docs/user-guide/setup/install/) • [Catálogo Oficial de Plugins](https://krew.sigs.k8s.io/plugins/)
-* 🚀 **Utilidades CLI:** [Starship Prompt](https://starship.rs/guide/) • [fzf Buscador Interactivo](https://github.com/junegunn/fzf) • [kubectx & kubens](https://github.com/ahmetb/kubectx)
+- **Kubernetes:** [Cheat Sheet `kubectl`](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/) · [Autocompletado Zsh](https://kubernetes.io/es/docs/tasks/tools/included/optional-kubectl-configs-zsh/) · [Autocompletado Bash](https://kubernetes.io/es/docs/tasks/tools/included/optional-kubectl-configs-bash-linux/)
+- **Krew:** [Instalación oficial](https://krew.sigs.k8s.io/docs/user-guide/setup/install/) · [Catálogo de plugins](https://krew.sigs.k8s.io/plugins/)
+- **Utilidades:** [Starship](https://starship.rs/guide/) · [fzf](https://github.com/junegunn/fzf) · [kubectx & kubens](https://github.com/ahmetb/kubectx)
+
+---
+
+<div align="center">
+
+🏠 [Inicio](../README.md) · ⬅️ [Recursos](./README.md) · 📋 [Cheat Sheet `kubectl`](./cheatsheet-kubectl.md) · 🏆 [Entregar Retos](../aportes-comunidad/soluciones-retos/README.md)
+
+</div>
