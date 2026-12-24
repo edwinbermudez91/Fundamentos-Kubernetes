@@ -7,7 +7,24 @@
 </p>
 
 ¡Felicidades por llegar al **Proyecto Final** del workshop **Fundamentos de Kubernetes (7 Semanas)**! 🚀  
-Aquí integrarás **todo lo aprendido** en un laboratorio que simula un entorno de producción con **Docker**, **Kind / iximiuz Labs + Cilium**, **Harbor Registry (vía Helm con persistencia y Trivy)**, **PostgreSQL en `StatefulSet` con `StorageClass` dinámico**, **Zero Trust `NetworkPolicy`**, **Helm**, **observabilidad opcional con Prometheus y Grafana** y **GitOps con Argo CD** apuntando a **tu propio Fork de GitHub**.
+
+> 🎯 **Objetivo único:** Desplegar **tu propia sucursal de KubeCafé Express** de principio a fin (Docker → Harbor → Helm → Resiliencia/Seguridad → GitOps con Argo CD) y enviar tu PR validado para acreditar **+250 XP** y la insignia **Arquitecto K8s**.
+
+<a id="ruta-misiones"></a>
+
+## 🗺️ Tu ruta del Proyecto Final (síguela en orden)
+
+| Paso | Misión | Qué lograrás | Acceso directo |
+| :-: | :--- | :--- | :-: |
+| **0** | **Elige tu clúster** | **Opción A** (Kind local) **o** **Opción B** (iximiuz online) | [Ir a Misión 0](#mision-0) |
+| **1** | **Tu sucursal** (`+10 XP`) | Genera `mi-sucursal.yaml` y `argocd-application.yaml` | [Ir a Misión 1](#mision-1) |
+| **2** | **Contenedores** (`+25 XP`) | Construye las 3 imágenes (`UID 10001`) y prueba con Compose | [Ir a Misión 2](#mision-2) |
+| **3** | **Harbor y Helm** (`+40 XP`) | Publica en Harbor, despliega con Helm y pasa `helm test` | [Ir a Misión 3](#mision-3) |
+| **4** | **Pruebas de fuego** (`+55 XP`) | Escalado, caos en PostgreSQL, `NetworkPolicy` y `PSS restricted` | [Ir a Misión 4](#mision-4) |
+| **5** | **GitOps con Argo CD** (`+60 XP`) | Sincroniza desde tu Fork con `Auto-Sync` y `Self-Heal` | [Ir a Misión 5](#mision-5) |
+| **★** | **Bonus Observabilidad** (`+100 XP` opc.) | Prometheus + Grafana (`ServiceMonitor`) | [Ir a Bonus](#bonus-obs) |
+| **6** | **Entrega final** (`+60 XP`) | Bitácora, 2 capturas, validador y Pull Request | [Ir a Misión 6](#mision-6) |
+| **?** | **¿Algo falló?** | Soluciones rápidas a errores comunes | [Troubleshooting](#troubleshooting) |
 
 ---
 
@@ -187,12 +204,21 @@ Si cambias el enlace se vuelve a evaluar. Una publicación no puntúa dos veces.
 > **¡ATENCIÓN — REEMPLAZA `TU-USUARIO-GITHUB` POR TU USUARIO REAL DE GITHUB!**  
 > En todos los comandos de esta guía donde veas **`TU-USUARIO-GITHUB`**, debes cambiarlo por tu usuario exacto de GitHub (por ejemplo `ing-ehbc` o `criguex`). Si lo copias literal, comandos como `git add`, `helm` o `kubectl apply` fallarán con `No such file or directory`.
 
-## ![Misión 0](../recursos/insignias/botones/mision-0.svg) Prerrequisitos y Elección de Clúster (`Opción A: Local` vs `Opción B: iximiuz Labs`)
+<a id="mision-0"></a>
 
-Puedes completar todo el Proyecto Final **en tu computador (Kind)** o **100% online sin instalar nada (iximiuz Labs)**. Elige una de las dos opciones:
+## <img src="../recursos/insignias/botones/mision-0.svg" height="38" align="absmiddle" alt="Misión 0" /> &nbsp;Prerrequisitos y Elección de Clúster
 
-#### 🅰️ Opción A — Clúster Local (Kind + Cilium)
-Confirma que tienes instaladas las herramientas y tu clúster **Kind con Cilium** activo (el mismo de `semana-01-arquitectura/0.prepara-tu-laboratorio`):
+> [!IMPORTANT]
+> **Elige UNA sola opción** para todo el Proyecto Final:
+
+| Opción | Dónde corre | Ideal si… |
+| :-: | :--- | :--- |
+| **🅰️ Opción A · Local** | Tu computador (**Kind + Cilium**) | Ya tienes Docker, Kind y `kubectl` funcionando |
+| **🅱️ Opción B · Online** | **iximiuz Labs** (Multi-nodo + Cilium) | No quieres instalar nada y prefieres navegador |
+
+> [!TIP]
+> ### 🅰️ Opción A — Clúster Local (Kind + Cilium)
+> Usa tu clúster local de `semana-01-arquitectura/0.prepara-tu-laboratorio`:
 
 ```bash
 # 1. Verifica versiones de herramientas
@@ -217,8 +243,9 @@ kubectl get pods -n kube-system -l k8s-app=cilium
 
 > 💡 **¿Qué debes ver?** Al menos 1 nodo en estado `Ready`, un `StorageClass` marcado como `(default)` (en Kind suele ser `standard`) y los pods de `cilium` en `Running`.
 
-#### 🅱️ Opción B — Clúster Online en iximiuz Labs (Multi-Nodo + Cilium)
-Si prefieres no instalar Kubernetes en tu equipo, usa el playground oficial [**Kubernetes Cluster Playground en iximiuz Labs**](https://labs.iximiuz.com/playgrounds/kubernetes-cluster):
+> [!TIP]
+> ### 🅱️ Opción B — Clúster Online en iximiuz Labs (Multi-Nodo + Cilium)
+> Usa el playground oficial [**Kubernetes Cluster Playground en iximiuz Labs**](https://labs.iximiuz.com/playgrounds/kubernetes-cluster) — **no necesitas instalar Kubernetes en tu equipo**:
 
 <p align="center">
   <img src="./img/iximiuz-k8s-playground.jpg" width="760" alt="Configuración de Kubernetes Cluster Playground en iximiuz Labs con Cilium y containerd" />
@@ -249,9 +276,13 @@ Si prefieres no instalar Kubernetes en tu equipo, usa el playground oficial [**K
    helm version
    ```
 
+> ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 1 — Tu Sucursal](#mision-1)
+
 ---
 
-## ![Misión 1](../recursos/insignias/botones/mision-1.svg) Pon tu Marca Real en el Proyecto (`+10 XP`)
+<a id="mision-1"></a>
+
+## <img src="../recursos/insignias/botones/mision-1.svg" height="38" align="absmiddle" alt="Misión 1" /> &nbsp;Pon tu Marca Real en el Proyecto (`+10 XP`)
 
 1. **Asegúrate de trabajar sobre tu propio Fork sincronizado** en GitHub (`https://github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes`) y de estar en la raíz del repositorio:
    ```bash
@@ -275,9 +306,13 @@ Si prefieres no instalar Kubernetes en tu equipo, usa el playground oficial [**K
 
 4. **Personaliza tu sucursal (opcional):** abre `mi-sucursal.yaml` y ajusta `cafeName`, `city` o `signatureDrink`. Si vas por el **Bonus Producción (+100 XP)**, también puedes activar `hpa.enabled: true`, `monitoring.serviceMonitor.enabled: true` o `gateway.enabled: true`.
 
+> ⬅️ [Misión 0](#mision-0) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 2 — Contenedores](#mision-2)
+
 ---
 
-## ![Misión 2](../recursos/insignias/botones/mision-2.svg) Containeriza tu Cafetería (`+25 XP` · Semana 00)
+<a id="mision-2"></a>
+
+## <img src="../recursos/insignias/botones/mision-2.svg" height="38" align="absmiddle" alt="Misión 2" /> &nbsp;Containeriza tu Cafetería (`+25 XP` · Semana 00)
 
 En esta misión construirás las 3 imágenes endurecidas (Caja con construcción multietapa, Barista y Mostrador), validarás que corren como **usuario no-root (`UID 10001`)** y probarás el flujo completo en local con Docker Compose:
 
@@ -327,11 +362,13 @@ docker compose ps
    docker compose down -v
    ```
 
+> ⬅️ [Misión 1](#mision-1) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 3 — Harbor y Helm](#mision-3)
+
 ---
 
 <a id="mision-3"></a>
 
-## ![Misión 3](../recursos/insignias/botones/mision-3.svg) Registry Harbor (Helm) y Despliegue con `StorageClass` Dinámico (`+40 XP`)
+## <img src="../recursos/insignias/botones/mision-3.svg" height="38" align="absmiddle" alt="Misión 3" /> &nbsp;Registry Harbor (Helm) y Despliegue con `StorageClass` Dinámico (`+40 XP`)
 
 En entornos con máquina pivote (como `dev-machine` en **iximiuz Labs**) o múltiples nodos, las imágenes construidas en Misión 2 solo viven en esa máquina. Para que los nodos del clúster (y luego **Argo CD** en Misión 5) puedan descargarlas siempre, instalaremos **Harbor Registry vía Helm** antes de desplegar nuestra aplicación.
 
@@ -379,11 +416,11 @@ kubectl rollout status deployment/kubecafe-mostrador -n kubecafe-express --timeo
 # Inspecciona todos los recursos creados (StatefulSet, Pods, PVC->PV->SC, NetPol, PDB, Quota)
 kubectl get sts,pods,svc,pvc,pv,sc,netpol,pdb,resourcequota -n kubecafe-express
 
-# 6. Ejecuta la prueba automatizada de Helm (valida /ready, /metrics y /api/inspection bajo NetworkPolicy)
+# 4. Ejecuta la prueba automatizada de Helm (valida /ready, /metrics y /api/inspection bajo NetworkPolicy)
 helm test kubecafe -n kubecafe-express
 ```
 
-7. **Accede a tu sucursal web:**
+4. **Accede a tu sucursal web:**
    - **Opción A — Vía `NodePort` (Linux / iximiuz Labs / Kind con IP directa):**
      ```bash
      export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
@@ -396,16 +433,20 @@ helm test kubecafe -n kubecafe-express
      # Luego abre http://localhost:8080 en tu navegador
      ```
 
-8. **Verificación visual obligatoria:**
+5. **Verificación visual obligatoria:**
    - Abre la URL del Mostrador y comprueba que aparece **tu nombre, ciudad y bebida estrella**.
    - Revisa que los **6 controles del Sello de Inspección Capitán K8s** estén en verde (`✅`): `Non-Root`, `Read-Only RootFS`, `Zero SA Token`, `PostgreSQL StatefulSet`, `Secret Auth (API + DB)` y `Baristas Activos`.
    - Comprueba también las métricas Prometheus en `/api/metrics` (`kubecafe_db_up 1`, `kubecafe_baristas_active`, `kubecafe_orders_total`).
 
+> ⬅️ [Misión 2](#mision-2) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 4 — Pruebas de Fuego](#mision-4)
+
 ---
 
-## ![Misión 4](../recursos/insignias/botones/mision-4.svg) Pruebas de Fuego (`+55 XP` · CKA / CKAD / CKS)
+<a id="mision-4"></a>
 
-Ejecuta las **3 pruebas prácticas** y anota lo observado en tu `bitacora.md`:
+## <img src="../recursos/insignias/botones/mision-4.svg" height="38" align="absmiddle" alt="Misión 4" /> &nbsp;Pruebas de Fuego (`+55 XP` · CKA / CKAD / CKS)
+
+Ejecuta las **4 pruebas prácticas** y anota lo observado en tu `bitacora.md`:
 
 #### 1. ⚡ Hora Pico — Escalado en paralelo sin duplicar pedidos
 
@@ -472,9 +513,13 @@ kubectl run pod-inseguro --image=busybox:1.36 -n kubecafe-express \
 ```
 > 💡 **Resultado esperado en el paso 4:** `Error from server (Forbidden): pods "pod-inseguro" is forbidden: violates PodSecurity "restricted:latest": privileged ...` seguido de `✅ Rechazado correctamente por Pod Security Admission (restricted)`.
 
+> ⬅️ [Misión 3](#mision-3) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 5 — GitOps Argo CD](#mision-5)
+
 ---
 
-## ![Misión 5](../recursos/insignias/botones/mision-5.svg) Aprovisionamiento GitOps con Argo CD desde tu Fork (`+60 XP`)
+<a id="mision-5"></a>
+
+## <img src="../recursos/insignias/botones/mision-5.svg" height="38" align="absmiddle" alt="Misión 5" /> &nbsp;Aprovisionamiento GitOps con Argo CD desde tu Fork (`+60 XP`)
 
 En esta misión cederás el control del despliegue a **Argo CD** para que **tu propio Fork de GitHub** sea la única fuente de verdad.
 
@@ -536,20 +581,26 @@ helm uninstall kubecafe -n kubecafe-express
 > [!IMPORTANT]
 > **Guía completa de Argo CD:** Abre [**`gitops/install-argocd.md`**](./gitops/install-argocd.md), **ejecuta todos sus pasos** (instalar Argo CD + CRDs con `--server-side`, exponer `NodePort` HTTP `80` con `server.insecure: "true"`, aplicar `AppProject` + `Application` y validar las 2 pruebas `Auto-Sync` y `Self-Heal`) y luego **vuelve aquí** para continuar con la **Misión 6**.
 
+> ⬅️ [Misión 4](#mision-4) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Bonus: Observabilidad](#bonus-obs) · [Misión 6: Entrega](#mision-6)
+
 ---
 
-## ![Observabilidad](../recursos/insignias/botones/mision-obs.svg) Monitoreo en Tiempo Real (`+100 XP` Bonus Producción)
+<a id="bonus-obs"></a>
+
+## <img src="../recursos/insignias/botones/mision-obs.svg" height="38" align="absmiddle" alt="Bonus Observabilidad" /> &nbsp;Monitoreo en Tiempo Real (`+100 XP` opcional)
 
 Conecta tu sucursal **KubeCafé Express** a un stack real de observabilidad con **Prometheus** y **Grafana** para monitorear en tiempo real los pedidos (`kubecafe_orders_total`), baristas activos (`kubecafe_baristas_active`) y estado de PostgreSQL (`kubecafe_db_up`).
 
 > [!IMPORTANT]
 > **Guía completa de Observabilidad:** Abre [**`observability/install-monitoring.md`**](./observability/install-monitoring.md), **ejecuta todos sus pasos** (instalar `kube-prometheus-stack` vía Helm en el namespace `monitoring`, activar `monitoring.serviceMonitor.enabled: true` en `mi-sucursal.yaml`, verificar el target `UP` en Prometheus y crear tu dashboard en Grafana) y luego **vuelve aquí** para continuar con la **Misión 6**.
 
+> ⬅️ [Misión 5](#mision-5) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 6 — Entrega Final](#mision-6)
+
 ---
 
 <a id="mision-6"></a>
 
-## ![Misión 6](../recursos/insignias/botones/mision-6.svg) Evidencias, bitácora, validación y PR (`+60 XP`)
+## <img src="../recursos/insignias/botones/mision-6.svg" height="38" align="absmiddle" alt="Misión 6" /> &nbsp;Evidencias, bitácora, validación y PR (`+60 XP`)
 
 #### Validación de Argo CD
 
@@ -627,6 +678,8 @@ el verificador en modo entrega aprueba el conjunto, incluidas las dos capturas.
 > #Kubernetes #DevOps #CloudNative #ArgoCD #Helm #Docker #SRE
 
 ---
+
+<a id="troubleshooting"></a>
 
 ## 🛟 Troubleshooting Rápido
 
