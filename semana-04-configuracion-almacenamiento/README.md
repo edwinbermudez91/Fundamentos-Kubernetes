@@ -72,16 +72,16 @@ flowchart TD
 
 Ejecuta los 8 laboratorios en orden. Guía detallada y comandos completos en [`1.ejemplos/README.md`](./1.ejemplos/README.md):
 
-| # | Archivo YAML | Qué aprenderás |
-| :-: | :--- | :--- |
-| **01** | [`01-configmap-variables-entorno.yaml`](./1.ejemplos/01-configmap-variables-entorno.yaml) | `ConfigMap` → `envFrom` en Pod |
-| **02** | [`02-configmap-volumen-archivo.yaml`](./1.ejemplos/02-configmap-volumen-archivo.yaml) | `ConfigMap` montado como archivo HTML en Nginx |
-| **03** | [`03-secret-credenciales.yaml`](./1.ejemplos/03-secret-credenciales.yaml) | `Secret` `Opaque` → `env` y volumen `readOnly` |
-| **04** | [`04-volumen-emptydir-vs-hostpath.yaml`](./1.ejemplos/04-volumen-emptydir-vs-hostpath.yaml) | Comparación `emptyDir` vs `hostPath` |
-| **05** | [`05-pv-pvc-paso-a-paso.yaml`](./1.ejemplos/05-pv-pvc-paso-a-paso.yaml) | `PV` (`Available`) → `PVC` (`Bound`) → persistencia entre Pods |
-| **06** | [`06-pv-pvc-almacenamiento-persistente.yaml`](./1.ejemplos/06-pv-pvc-almacenamiento-persistente.yaml) | `PV` + `PVC` manual + Pod |
-| **07** | [`07-storageclass-dinamico-stateful.yaml`](./1.ejemplos/07-storageclass-dinamico-stateful.yaml) | `PVC` dinámico (`StorageClass`) + Deployment |
-| **08** | [`08-statefulset-mysql-headless-app.yaml`](./1.ejemplos/08-statefulset-mysql-headless-app.yaml) | `StatefulSet` MySQL + `Headless Service` + App |
+| # | Archivo YAML | Qué aprenderás | Guía paso a paso |
+| :-: | :--- | :--- | :--- |
+| **01** | [`01-configmap-variables-entorno.yaml`](./1.ejemplos/01-configmap-variables-entorno.yaml) | `ConfigMap` → `envFrom` en Pod | [Ver paso a paso](./1.ejemplos/README.md#lab-01) |
+| **02** | [`02-configmap-volumen-archivo.yaml`](./1.ejemplos/02-configmap-volumen-archivo.yaml) | `ConfigMap` montado como archivo HTML en Nginx | [Ver paso a paso](./1.ejemplos/README.md#lab-02) |
+| **03** | [`03-secret-credenciales.yaml`](./1.ejemplos/03-secret-credenciales.yaml) | `Secret` `Opaque` → `env` y volumen `readOnly` | [Ver paso a paso](./1.ejemplos/README.md#lab-03) |
+| **04** | [`04-volumen-emptydir-vs-hostpath.yaml`](./1.ejemplos/04-volumen-emptydir-vs-hostpath.yaml) | Comparación `emptyDir` vs `hostPath` | [Ver paso a paso](./1.ejemplos/README.md#lab-04) |
+| **05** | [`05-pv-pvc-paso-a-paso.yaml`](./1.ejemplos/05-pv-pvc-paso-a-paso.yaml) | `PV` (`Available`) → `PVC` (`Bound`) → persistencia | [Ver paso a paso](./1.ejemplos/README.md#lab-05) |
+| **06** | [`06-pv-pvc-almacenamiento-persistente.yaml`](./1.ejemplos/06-pv-pvc-almacenamiento-persistente.yaml) | `PV` + `PVC` manual + Pod | [Ver paso a paso](./1.ejemplos/README.md#lab-06) |
+| **07** | [`07-storageclass-dinamico-stateful.yaml`](./1.ejemplos/07-storageclass-dinamico-stateful.yaml) | `PVC` dinámico (`StorageClass`) + Deployment | [Ver paso a paso](./1.ejemplos/README.md#lab-07) |
+| **08** | [`08-statefulset-mysql-headless-app.yaml`](./1.ejemplos/08-statefulset-mysql-headless-app.yaml) | `StatefulSet` MySQL + `Headless Service` + App | [Ver paso a paso](./1.ejemplos/README.md#lab-08) |
 
 <details>
 <summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>💥 Ver resumen de los 5 retos rotos (`2.reto-roto/`)</b></summary>

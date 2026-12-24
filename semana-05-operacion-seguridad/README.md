@@ -49,14 +49,14 @@ Al finalizar esta semana serás capaz de:
 
 Ejecuta los 6 laboratorios en orden desde [`1.ejemplos/README.md`](./1.ejemplos/README.md):
 
-| Lab | Archivos YAML | Qué aprenderás |
-| :-: | :--- | :--- |
-| **01** | [`01-probes-salud-startup-liveness-readiness.yaml`](./1.ejemplos/01-probes-salud-startup-liveness-readiness.yaml) | `startupProbe`, `readinessProbe` y `livenessProbe` |
-| **02** | [`02-recursos-limits-oomkilled.yaml`](./1.ejemplos/02-recursos-limits-oomkilled.yaml) | `requests`, `limits` y simulación de `OOMKilled` (`137`) |
-| **03** | [`03a-namespace.yaml`](./1.ejemplos/03a-namespace.yaml) · [`03b-resourcequota.yaml`](./1.ejemplos/03b-resourcequota.yaml) · [`03c-limitrange.yaml`](./1.ejemplos/03c-limitrange.yaml) · [`03d-pod-sin-limites.yaml`](./1.ejemplos/03d-pod-sin-limites.yaml) | `Namespace`, `ResourceQuota` y `LimitRange` |
-| **04** | [`04-security-context-nonroot.yaml`](./1.ejemplos/04-security-context-nonroot.yaml) | `SecurityContext` no-root, `readOnlyRootFilesystem` y `capabilities` |
-| **05** | [`05a-serviceaccount.yaml`](./1.ejemplos/05a-serviceaccount.yaml) · [`05b-role.yaml`](./1.ejemplos/05b-role.yaml) · [`05c-rolebinding.yaml`](./1.ejemplos/05c-rolebinding.yaml) | `RBAC` con mínimo privilegio y `kubectl auth can-i` |
-| **06** | [`06a-pods-y-servicio.yaml`](./1.ejemplos/06a-pods-y-servicio.yaml) · [`06b-netpol-solo-backend.yaml`](./1.ejemplos/06b-netpol-solo-backend.yaml) · [`06c-netpol-default-deny.yaml`](./1.ejemplos/06c-netpol-default-deny.yaml) · [`06d-ns-externo-y-politica.yaml`](./1.ejemplos/06d-ns-externo-y-politica.yaml) | Aislamiento de red con `NetworkPolicy` (*Zero Trust*) |
+| Lab | Archivos YAML | Qué aprenderás | Guía paso a paso |
+| :-: | :--- | :--- | :--- |
+| **01** | [`01-probes-salud-startup-liveness-readiness.yaml`](./1.ejemplos/01-probes-salud-startup-liveness-readiness.yaml) | `startupProbe`, `readinessProbe` y `livenessProbe` | [Ver paso a paso](./1.ejemplos/README.md#lab-01) |
+| **02** | [`02-recursos-limits-oomkilled.yaml`](./1.ejemplos/02-recursos-limits-oomkilled.yaml) | `requests`, `limits` y simulación de `OOMKilled` (`137`) | [Ver paso a paso](./1.ejemplos/README.md#lab-02) |
+| **03** | [`03a`](./1.ejemplos/03a-namespace.yaml) · [`03b`](./1.ejemplos/03b-resourcequota.yaml) · [`03c`](./1.ejemplos/03c-limitrange.yaml) · [`03d`](./1.ejemplos/03d-pod-sin-limites.yaml) | `Namespace`, `ResourceQuota` y `LimitRange` | [Ver paso a paso](./1.ejemplos/README.md#lab-03) |
+| **04** | [`04-security-context-nonroot.yaml`](./1.ejemplos/04-security-context-nonroot.yaml) | `SecurityContext` no-root, `readOnlyRootFilesystem` y `capabilities` | [Ver paso a paso](./1.ejemplos/README.md#lab-04) |
+| **05** | [`05a`](./1.ejemplos/05a-serviceaccount.yaml) · [`05b`](./1.ejemplos/05b-role.yaml) · [`05c`](./1.ejemplos/05c-rolebinding.yaml) | `RBAC` con mínimo privilegio y `kubectl auth can-i` | [Ver paso a paso](./1.ejemplos/README.md#lab-05) |
+| **06** | [`06a`](./1.ejemplos/06a-pods-y-servicio.yaml) · [`06b`](./1.ejemplos/06b-netpol-solo-backend.yaml) · [`06c`](./1.ejemplos/06c-netpol-default-deny.yaml) · [`06d`](./1.ejemplos/06d-ns-externo-y-politica.yaml) | Aislamiento de red con `NetworkPolicy` (*Zero Trust*) | [Ver paso a paso](./1.ejemplos/README.md#lab-06) |
 
 ### 💥 Retos Rotos (`2.reto-roto/` · `+40 XP`)
 

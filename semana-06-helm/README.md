@@ -51,11 +51,11 @@ Ejecuta los 5 laboratorios en orden desde [`1.ejemplos/README.md`](./1.ejemplos/
 
 | Lab | Tema | Guía paso a paso |
 | :-: | :--- | :--- |
-| **01** | Instalar un Chart desde un repositorio oficial (`helm repo`, `--dry-run`) | [Ver Lab 1](./1.ejemplos/README.md#-lab-1-instalar-un-chart-desde-un-repositorio-oficial) |
-| **02** | Anatomía de `kubecafe-chart/` y `helm create` | [Ver Lab 2](./1.ejemplos/README.md#-lab-2-anatomía-de-kubecafe-chart-y-helm-create) |
-| **03** | `helm lint`, `helm template` y despliegue (`dev` vs `prod`) | [Ver Lab 3](./1.ejemplos/README.md#-lab-3-helm-lint-helm-template-y-despliegue-dev-vs-prod) |
-| **04** | Ciclo de vida: `helm upgrade`, `helm history` y `helm rollback` | [Ver Lab 4](./1.ejemplos/README.md#-lab-4-ciclo-de-vida-upgrade-history-y-rollback) |
-| **05** | Pruebas automatizadas con `helm test` (*Hooks*) | [Ver Lab 5](./1.ejemplos/README.md#-lab-5-pruebas-automatizadas-con-helm-test) |
+| **01** | Instalar un Chart desde un repositorio oficial (`helm repo`, `--dry-run`) | [Ver paso a paso](./1.ejemplos/README.md#lab-01) |
+| **02** | Anatomía de `kubecafe-chart/` y `helm create` | [Ver paso a paso](./1.ejemplos/README.md#lab-02) |
+| **03** | `helm lint`, `helm template` y despliegue (`dev` vs `prod`) | [Ver paso a paso](./1.ejemplos/README.md#lab-03) |
+| **04** | Ciclo de vida: `helm upgrade`, `helm history` y `helm rollback` | [Ver paso a paso](./1.ejemplos/README.md#lab-04) |
+| **05** | Pruebas automatizadas con `helm test` (*Hooks*) | [Ver paso a paso](./1.ejemplos/README.md#lab-05) |
 
 ### 💥 Retos Rotos (`2.reto-roto/` · `+60 XP`)
 

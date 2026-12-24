@@ -86,21 +86,18 @@ flowchart LR
 
 Ejecuta los laboratorios en orden. Guía detallada y comandos completos en [`1.ejemplos/README.md`](./1.ejemplos/README.md):
 
-| # | Archivo YAML | Qué aprenderás |
-| :-: | :--- | :--- |
-| **01** | [`01-service-clusterip-interno.yaml`](./1.ejemplos/01-service-clusterip-interno.yaml) | Deployment + Service `ClusterIP` interno |
-| **02** | [`02-service-nodeport-externo.yaml`](./1.ejemplos/02-service-nodeport-externo.yaml) | Deployment + Service `NodePort` (`:30080`) |
-| **03** | [`03-dns-interno-coredns.yaml`](./1.ejemplos/03-dns-interno-coredns.yaml) | Namespace `kubecafe-salon` + Pod tester CoreDNS |
-| **04** | [`04-gateway-api-httproute.yaml`](./1.ejemplos/04-gateway-api-httproute.yaml) | `Gateway` (Cilium) + `HTTPRoute` (`/cocina` y `/menu`) |
-| **04b** | [`04b-httproute-por-dominio.yaml`](./1.ejemplos/04b-httproute-por-dominio.yaml) | `HTTPRoute` por hostname (`cocina.kubecafe.local`) |
-| **04c** | [`04c-httproute-por-header.yaml`](./1.ejemplos/04c-httproute-por-header.yaml) | `HTTPRoute` por header HTTP (`X-Env: beta`) |
-| **04d** | [`04d-httproute-canary-peso.yaml`](./1.ejemplos/04d-httproute-canary-peso.yaml) | `HTTPRoute` canary por peso (`80% / 20%` en `/peso`) |
-| **05** | [`05-frontend-nodeport-backend-clusterip.yaml`](./1.ejemplos/05-frontend-nodeport-backend-clusterip.yaml) | Integrador Frontend `NodePort` → Backend `ClusterIP` |
-| **06** | [`06-canary-solo-service.yaml`](./1.ejemplos/06-canary-solo-service.yaml) | Canary Deployment con solo Service (`75% / 25%`) |
-| **07** | [`07-gateway-canary-deployment.yaml`](./1.ejemplos/07-gateway-canary-deployment.yaml) | Canary con Gateway API (`80% / 20%`) + Monitor `/canary-ui` |
-| **08** | [`08-gateway-ia-ollama-modelos.yaml`](./1.ejemplos/08-gateway-ia-ollama-modelos.yaml) | AI Gateway: Frontend → 2 modelos Ollama + `/ia/auto` |
-| **09** | [`09a-crds-inference-extension.yaml`](./1.ejemplos/09a-crds-inference-extension.yaml) · [`09-bonus-gateway-inference-extension.yaml`](./1.ejemplos/09-bonus-gateway-inference-extension.yaml) · [`09b-frontend-inference-chat.yaml`](./1.ejemplos/09b-frontend-inference-chat.yaml) | Bonus: Gateway API Inference Extension + Chat `/chat` |
-| **10** | [`10a-cilium-ippool-l2.yaml`](./1.ejemplos/10a-cilium-ippool-l2.yaml) · [`10b-service-loadbalancer-app.yaml`](./1.ejemplos/10b-service-loadbalancer-app.yaml) | Cilium LB IPAM + L2 Announcements (`LoadBalancer` sin `NodePort`) |
+| # | Archivo YAML | Qué aprenderás | Guía paso a paso |
+| :-: | :--- | :--- | :--- |
+| **01** | [`01-service-clusterip-interno.yaml`](./1.ejemplos/01-service-clusterip-interno.yaml) | Service `ClusterIP`, `Endpoints` y `EndpointSlices` | [Ver paso a paso](./1.ejemplos/README.md#lab-01) |
+| **02** | [`02-service-nodeport-externo.yaml`](./1.ejemplos/02-service-nodeport-externo.yaml) | Exposición directa con `NodePort` (`:30080`) | [Ver paso a paso](./1.ejemplos/README.md#lab-02) |
+| **03** | [`03-dns-interno-coredns.yaml`](./1.ejemplos/03-dns-interno-coredns.yaml) | Descubrimiento DNS con `CoreDNS` (*cross-namespace*) | [Lab 3](./1.ejemplos/README.md#lab-03) · [Imperativo](./1.ejemplos/README.md#lab-04) |
+| **04** | [`04-gateway-api-httproute.yaml`](./1.ejemplos/04-gateway-api-httproute.yaml) · [`04b`](./1.ejemplos/04b-httproute-por-dominio.yaml) · [`04c`](./1.ejemplos/04c-httproute-por-header.yaml) · [`04d`](./1.ejemplos/04d-httproute-canary-peso.yaml) | `Gateway` (Cilium) + `HTTPRoute` (path, dominio, header, peso) | [Ver paso a paso](./1.ejemplos/README.md#lab-08) |
+| **05** | [`05-frontend-nodeport-backend-clusterip.yaml`](./1.ejemplos/05-frontend-nodeport-backend-clusterip.yaml) | Integrador Frontend `NodePort` → Backend `ClusterIP` | [Ver paso a paso](./1.ejemplos/README.md#lab-05) |
+| **06** | [`06-canary-solo-service.yaml`](./1.ejemplos/06-canary-solo-service.yaml) | Canary Deployment con solo Service (`75% / 25%`) | [Ver paso a paso](./1.ejemplos/README.md#lab-06) |
+| **07** | [`07-gateway-canary-deployment.yaml`](./1.ejemplos/07-gateway-canary-deployment.yaml) | Canary con Gateway API (`80% / 20%`) + `/canary-ui` | [Ver paso a paso](./1.ejemplos/README.md#lab-09) |
+| **08** | [`08-gateway-ia-ollama-modelos.yaml`](./1.ejemplos/08-gateway-ia-ollama-modelos.yaml) | AI Gateway: Frontend → 2 modelos Ollama + `/ia/auto` | [Ver paso a paso](./1.ejemplos/README.md#lab-10) |
+| **09** | [`09a`](./1.ejemplos/09a-crds-inference-extension.yaml) · [`09-bonus`](./1.ejemplos/09-bonus-gateway-inference-extension.yaml) · [`09b`](./1.ejemplos/09b-frontend-inference-chat.yaml) | Bonus: Gateway API Inference Extension + `/chat` | [Ver paso a paso](./1.ejemplos/README.md#lab-11) |
+| **10** | [`10a-cilium-ippool-l2.yaml`](./1.ejemplos/10a-cilium-ippool-l2.yaml) · [`10b-service-loadbalancer-app.yaml`](./1.ejemplos/10b-service-loadbalancer-app.yaml) | Cilium LB IPAM + L2 Announcements (`LoadBalancer`) | [Ver paso a paso](./1.ejemplos/README.md#lab-07) |
 
 <details>
 <summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>💥 Ver resumen de los 4 retos rotos (`2.reto-roto/`)</b></summary>

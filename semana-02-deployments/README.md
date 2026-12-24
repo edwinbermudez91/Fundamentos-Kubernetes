@@ -90,13 +90,13 @@ graph TD
 
 Ejecuta los 5 ejemplos en orden. Guía detallada y comandos completos en [`1.ejemplos/README.md`](./1.ejemplos/README.md):
 
-| # | Archivo YAML | Qué aprenderás |
-| :-: | :--- | :--- |
-| **01** | [`01-primer-deployment-replicas.yaml`](./1.ejemplos/01-primer-deployment-replicas.yaml) | 3 réplicas, `selector`, `labels` y `resources` |
-| **02** | [`02-rolling-update-cero-caidas.yaml`](./1.ejemplos/02-rolling-update-cero-caidas.yaml) | `RollingUpdate` con `maxSurge` y `maxUnavailable` |
-| **03** | [`03-estrategia-recreate.yaml`](./1.ejemplos/03-estrategia-recreate.yaml) | Estrategia `Recreate` para migraciones |
-| **04** | [`04-deployment-con-recursos-y-probes.yaml`](./1.ejemplos/04-deployment-con-recursos-y-probes.yaml) | Health checks (`liveness`/`readiness`) + `securityContext` |
-| **05** | [`05-deployment-ia-inferencia.yaml`](./1.ejemplos/05-deployment-ia-inferencia.yaml) | Microservicio barista IA con respuesta JSON |
+| # | Archivo YAML | Qué aprenderás | Guía paso a paso |
+| :-: | :--- | :--- | :--- |
+| **01** | [`01-primer-deployment-replicas.yaml`](./1.ejemplos/01-primer-deployment-replicas.yaml) | 3 réplicas, `selector`, `labels` y *Self-Healing* (+ escalado) | [Lab 1](./1.ejemplos/README.md#lab-01) · [Lab 2](./1.ejemplos/README.md#lab-02) |
+| **02** | [`02-rolling-update-cero-caidas.yaml`](./1.ejemplos/02-rolling-update-cero-caidas.yaml) | `RollingUpdate` con cero caídas y *Rollback* | [Lab 3](./1.ejemplos/README.md#lab-03) · [Lab 4](./1.ejemplos/README.md#lab-04) |
+| **03** | [`03-estrategia-recreate.yaml`](./1.ejemplos/03-estrategia-recreate.yaml) | Estrategia `Recreate` para migraciones | [Ver paso a paso](./1.ejemplos/README.md#lab-05) |
+| **04** | [`04-deployment-con-recursos-y-probes.yaml`](./1.ejemplos/04-deployment-con-recursos-y-probes.yaml) | Estándar de producción: probes + `securityContext` | [Ver paso a paso](./1.ejemplos/README.md#lab-06) |
+| **05** | [`05-deployment-ia-inferencia.yaml`](./1.ejemplos/05-deployment-ia-inferencia.yaml) | Barista IA: inferencia escalable con JSON | [Ver paso a paso](./1.ejemplos/README.md#lab-07) |
 
 <details>
 <summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📂 Ver árbol completo de carpetas</b></summary>
