@@ -42,7 +42,7 @@ def insignia(datos):
     <rect width="84" height="26" fill="#0F172A"/>
     <rect x="84" width="{ancho}" height="26" fill="#0369A1"/>
   </g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-weight="700">
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-weight="700">
     <text x="42" y="16.6" font-size="9.5">{etiqueta}</text>
     <text x="{84 + ancho / 2:g}" y="17" font-size="11">{version}</text>
   </g>

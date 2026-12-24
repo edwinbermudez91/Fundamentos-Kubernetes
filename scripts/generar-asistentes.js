@@ -1068,7 +1068,7 @@ function buildReadmeMosaicSection(students, instructorsList = []) {
   const lw = 112;
   const rw = Math.max(Math.round(countStr.length * 7.2 + 18), 86);
   const tw = lw + rw;
-  const countSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tw}" height="32" role="img" aria-label="TRIPULANTES: ${countStr}">\n  <defs><clipPath id="r"><rect width="${tw}" height="32" rx="6" fill="#fff"/></clipPath></defs>\n  <g clip-path="url(#r)"><rect width="${lw}" height="32" fill="#0F172A"/><rect x="${lw}" width="${rw}" height="32" fill="#0D9488"/></g>\n  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10.5" font-weight="700"><text x="${(lw / 2).toFixed(1)}" y="20">TRIPULANTES</text><text x="${(lw + rw / 2).toFixed(1)}" y="20">${countStr}</text></g>\n</svg>\n`;
+  const countSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tw}" height="32" role="img" aria-label="TRIPULANTES: ${countStr}">\n  <defs><clipPath id="r"><rect width="${tw}" height="32" rx="6" fill="#fff"/></clipPath></defs>\n  <g clip-path="url(#r)"><rect width="${lw}" height="32" fill="#0F172A"/><rect x="${lw}" width="${rw}" height="32" fill="#0D9488"/></g>\n  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="700"><text x="${(lw / 2).toFixed(1)}" y="20">TRIPULANTES</text><text x="${(lw + rw / 2).toFixed(1)}" y="20">${countStr}</text></g>\n</svg>\n`;
   try {
     fs.writeFileSync(path.join(__dirname, '..', 'recursos/insignias/botones/btn-tripulantes.svg'), countSvg, 'utf8');
   } catch (_) { }
