@@ -168,14 +168,16 @@ Puedes utilizarla de tres formas según lo que prefieras:
 
 ## 💥 Los Retos Rotos de la Semana 1 (`2.reto-roto/`)
 
-En la carpeta [`2.reto-roto/`](./2.reto-roto) encontrarás **4 incidentes reales en KubeCafé** (+10 XP por cada reto solucionado):
+En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucciones completas y **4 incidentes reales en KubeCafé** (+10 XP por cada reto solucionado):
 
-| # | Archivo del Reto | ¿Qué pasó en ☕ KubeCafé? | Estado / Síntoma |
-| :-: | :--- | :--- | :--- |
-| **01** | [`01-pod-con-errores.yaml`](./2.reto-roto/01-pod-con-errores.yaml) | El barista buscó una 📦 **bolsa de café** con etiqueta mal escrita y puerto inválido. | `ImagePullBackOff` / Error de puerto |
-| **02** | [`02-pod-crashloop.yaml`](./2.reto-roto/02-pod-crashloop.yaml) | La ☕ **taza se sirve pero se derrama** al instante porque el comando falla. | `CrashLoopBackOff` |
-| **03** | [`03-pod-pendiente-infinito.yaml`](./2.reto-roto/03-pod-pendiente-infinito.yaml) | La orden del pedido pide **64 cafeteras (CPU)** y ninguna 🪵 mesa tiene capacidad. | `Pending` (`Insufficient cpu`) |
-| **04** | [`04-pod-yaml-molesto.yaml`](./2.reto-roto/04-pod-yaml-molesto.yaml) | El archivo de pedido entregado en 🛎️ **Caja (`apiserver`)** tiene errores de escritura y formato YAML. | Error de validación al hacer `apply` |
+| # | Archivo del Reto | ¿Qué pasó en ☕ KubeCafé? | Estado / Síntoma | Pista rápida | Guía |
+| :-: | :--- | :--- | :--- | :--- | :-: |
+| **01** | [`01-pod-con-errores.yaml`](./2.reto-roto/01-pod-con-errores.yaml) | El barista buscó una 📦 **bolsa de café** con etiqueta mal escrita y puerto inválido. | `ImagePullBackOff` / Error de puerto | Revisa `image:` y `containerPort:` con `kubectl describe pod`. | [📘 Guía](./2.reto-roto/README.md) |
+| **02** | [`02-pod-crashloop.yaml`](./2.reto-roto/02-pod-crashloop.yaml) | La ☕ **taza se sirve pero se derrama** al instante porque el comando falla. | `CrashLoopBackOff` | Mira la salida de `kubectl logs <pod>` y corrige `command:`. | [📘 Guía](./2.reto-roto/README.md) |
+| **03** | [`03-pod-pendiente-infinito.yaml`](./2.reto-roto/03-pod-pendiente-infinito.yaml) | La orden del pedido pide **64 cafeteras (CPU)** y ninguna 🪵 mesa tiene capacidad. | `Pending` (`Insufficient cpu`) | Baja `resources.requests` a valores que quepan en tu nodo. | [📘 Guía](./2.reto-roto/README.md) |
+| **04** | [`04-pod-yaml-molesto.yaml`](./2.reto-roto/04-pod-yaml-molesto.yaml) | El archivo de pedido entregado en 🛎️ **Caja (`apiserver`)** tiene errores de escritura y formato YAML. | Error de validación al hacer `apply` | Revisa indentación, `apiVersion` y `kind` (o usa `--dry-run=client`). | [📘 Guía](./2.reto-roto/README.md) |
+
+👉 Abre la [**Guía de Retos Rotos (`2.reto-roto/README.md`)**](./2.reto-roto/README.md) para no perder la navegación de vuelta a esta semana.
 
 ### ¿Cómo superarlos y ganar hasta +40 XP?
 1. Intenta aplicar cada archivo en tu clúster:

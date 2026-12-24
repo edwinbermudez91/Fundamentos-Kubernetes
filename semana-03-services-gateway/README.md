@@ -105,12 +105,12 @@ Ejecuta los laboratorios en orden. Guía detallada y comandos completos en [`1.e
 <details>
 <summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>💥 Ver resumen de los 4 retos rotos (`2.reto-roto/`)</b></summary>
 
-| # | Archivo del Reto | Error a resolver |
-| :-: | :--- | :--- |
-| **01** | [`01-service-selector-roto.yaml`](./2.reto-roto/01-service-selector-roto.yaml) | `selector` mismatch (`Endpoints: <none>`) |
-| **02** | [`02-service-targetport-incorrecto.yaml`](./2.reto-roto/02-service-targetport-incorrecto.yaml) | `targetPort` equivocado (`Connection refused`) |
-| **03** | [`03-nodeport-fuera-de-rango.yaml`](./2.reto-roto/03-nodeport-fuera-de-rango.yaml) | `nodePort` fuera de `30000-32767` |
-| **04** | [`04-httproute-parentref-roto.yaml`](./2.reto-roto/04-httproute-parentref-roto.yaml) | `parentRefs` y `backendRefs` rotos |
+| # | Archivo del Reto | Error a resolver | Pista rápida | Guía |
+| :-: | :--- | :--- | :--- | :-: |
+| **01** | [`01-service-selector-roto.yaml`](./2.reto-roto/01-service-selector-roto.yaml) | `selector` mismatch (`Endpoints: <none>`) | Compara `spec.selector` con `labels` del Pod. | [📘 Guía](./2.reto-roto/README.md) |
+| **02** | [`02-service-targetport-incorrecto.yaml`](./2.reto-roto/02-service-targetport-incorrecto.yaml) | `targetPort` equivocado (`Connection refused`) | Alinea `targetPort` con `containerPort`. | [📘 Guía](./2.reto-roto/README.md) |
+| **03** | [`03-nodeport-fuera-de-rango.yaml`](./2.reto-roto/03-nodeport-fuera-de-rango.yaml) | `nodePort` fuera de `30000-32767` | Usa un puerto válido dentro del rango `30000-32767`. | [📘 Guía](./2.reto-roto/README.md) |
+| **04** | [`04-httproute-parentref-roto.yaml`](./2.reto-roto/04-httproute-parentref-roto.yaml) | `parentRefs` y `backendRefs` rotos | Verifica el nombre del `Gateway` y del `Service` destino. | [📘 Guía](./2.reto-roto/README.md) |
 
 </details>
 

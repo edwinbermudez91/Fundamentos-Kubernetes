@@ -86,13 +86,13 @@ Ejecuta los 8 laboratorios en orden. Guía detallada y comandos completos en [`1
 <details>
 <summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>💥 Ver resumen de los 5 retos rotos (`2.reto-roto/`)</b></summary>
 
-| # | Archivo del Reto | Error a resolver |
-| :-: | :--- | :--- |
-| **01** | [`01-configmap-clave-inexistente.yaml`](./2.reto-roto/01-configmap-clave-inexistente.yaml) | `CreateContainerConfigError` (key faltante) |
-| **02** | [`02-secret-base64-roto.yaml`](./2.reto-roto/02-secret-base64-roto.yaml) | `secretKeyRef` a Secret/clave inexistente |
-| **03** | [`03-pvc-pendiente-storageclass.yaml`](./2.reto-roto/03-pvc-pendiente-storageclass.yaml) | PVC en `Pending` (`StorageClass` y tamaño) |
-| **04** | [`04-volumen-mountpath-roto.yaml`](./2.reto-roto/04-volumen-mountpath-roto.yaml) | `volumeMounts.name` != `volumes.name` |
-| **05** | [`05-configmap-volumen-roto.yaml`](./2.reto-roto/05-configmap-volumen-roto.yaml) | `MountVolume.SetUp failed` (`items.key`) |
+| # | Archivo del Reto | Error a resolver | Pista rápida | Guía |
+| :-: | :--- | :--- | :--- | :-: |
+| **01** | [`01-configmap-clave-inexistente.yaml`](./2.reto-roto/01-configmap-clave-inexistente.yaml) | `CreateContainerConfigError` (key faltante) | Compara la clave en `configMapKeyRef` con `data:`. | [📘 Guía](./2.reto-roto/README.md) |
+| **02** | [`02-secret-base64-roto.yaml`](./2.reto-roto/02-secret-base64-roto.yaml) | `secretKeyRef` a Secret/clave inexistente | Revisa `name` y `key` del `Secret` referenciado. | [📘 Guía](./2.reto-roto/README.md) |
+| **03** | [`03-pvc-pendiente-storageclass.yaml`](./2.reto-roto/03-pvc-pendiente-storageclass.yaml) | PVC en `Pending` (`StorageClass` y tamaño) | Comprueba `kubectl get storageclass` y el tamaño pedido. | [📘 Guía](./2.reto-roto/README.md) |
+| **04** | [`04-volumen-mountpath-roto.yaml`](./2.reto-roto/04-volumen-mountpath-roto.yaml) | `volumeMounts.name` != `volumes.name` | Ambos nombres deben ser idénticos. | [📘 Guía](./2.reto-roto/README.md) |
+| **05** | [`05-configmap-volumen-roto.yaml`](./2.reto-roto/05-configmap-volumen-roto.yaml) | `MountVolume.SetUp failed` (`items.key`) | Verifica que `items[].key` exista en el `ConfigMap`. | [📘 Guía](./2.reto-roto/README.md) |
 
 </details>
 

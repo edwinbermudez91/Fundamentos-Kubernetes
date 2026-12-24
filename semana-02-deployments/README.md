@@ -218,12 +218,12 @@ kubectl rollout status deployment/api-pedidos-rolling
 
 En la carpeta [`2.reto-roto/`](./2.reto-roto/) encontrarás 4 manifiestos dañados que impiden que los pedidos de KubeCafé salgan a producción. Tu misión es corregirlos:
 
-| Reto | Archivo | Error que debes diagnosticar | XP |
-| :--- | :--- | :--- | :---: |
-| **01** | [`01-deployment-selector-roto.yaml`](./2.reto-roto/01-deployment-selector-roto.yaml) | `matchLabels` no coincide con las etiquetas de los Pods (`template.metadata.labels`). | **+10 XP** |
-| **02** | [`02-deployment-imagen-caida-rollback.yaml`](./2.reto-roto/02-deployment-imagen-caida-rollback.yaml) | Imagen inexistente que causa `ImagePullBackOff` y bloquea el servicio. | **+10 XP** |
-| **03** | [`03-deployment-estrategia-invalida.yaml`](./2.reto-roto/03-deployment-estrategia-invalida.yaml) | Typo en el valor de la estrategia y parámetros fuera del bloque `rollingUpdate`. | **+10 XP** |
-| **04** | [`04-deployment-yaml-identacion.yaml`](./2.reto-roto/04-deployment-yaml-identacion.yaml) | `apiVersion` obsoleto (`v1`) e indentación rota en el bloque `template.spec`. | **+10 XP** |
+| Reto | Archivo | Error que debes diagnosticar | Pista rápida | Guía | XP |
+| :-: | :--- | :--- | :--- | :-: | :-: |
+| **01** | [`01-deployment-selector-roto.yaml`](./2.reto-roto/01-deployment-selector-roto.yaml) | `matchLabels` no coincide con `template.metadata.labels`. | Alinea ambos bloques de etiquetas exactamente. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **02** | [`02-deployment-imagen-caida-rollback.yaml`](./2.reto-roto/02-deployment-imagen-caida-rollback.yaml) | Imagen inexistente que causa `ImagePullBackOff`. | Verifica el tag válido en `describe` o usa `rollout undo`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **03** | [`03-deployment-estrategia-invalida.yaml`](./2.reto-roto/03-deployment-estrategia-invalida.yaml) | Typo en la estrategia y parámetros fuera de `rollingUpdate`. | Revisa `strategy.type` (`RollingUpdate`) con `kubectl explain`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **04** | [`04-deployment-yaml-identacion.yaml`](./2.reto-roto/04-deployment-yaml-identacion.yaml) | `apiVersion` obsoleto (`v1`) e indentación rota. | Usa `apiVersion: apps/v1` y revisa `template.spec`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
 
 👉 Revisa la [Guía de Retos Rotos](./2.reto-roto/README.md) para conocer las instrucciones exactas de validación y cómo enviar tu PR para quedar registrado en [ASISTENTES.md](../ASISTENTES.md).
 
