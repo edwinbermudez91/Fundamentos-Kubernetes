@@ -16,7 +16,7 @@ En este módulo aprenderás qué es un contenedor, cómo escribir un `Dockerfile
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`0.Fundamentos-Docker.pdf`**](../recursos/diapositivas/0.Fundamentos-Docker.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`0.Fundamentos-Docker.pdf`**](../recursos/diapositivas/0.Fundamentos-Docker.pdf) · [📺 Sesión 1](https://www.youtube.com/watch?v=kcOfQfzBeLI) · [📺 Sesión 2](https://www.youtube.com/watch?v=fATTA7wIA7Q&t=3294s) |
 | **2** | **Prepara dónde practicar** (sin instalar nada o en tu equipo) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `docker info`)* |
 | **3** | **Entiende lo esencial** (VMs vs Contenedores, KubeCafé y comandos) | [🧠 Conceptos clave](#-conceptos-clave-en-2-minutos) |
 | **4** | **Haz la práctica guiada** (6 ejemplos paso a paso) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |

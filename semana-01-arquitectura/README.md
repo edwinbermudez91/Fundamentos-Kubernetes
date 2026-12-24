@@ -14,7 +14,7 @@
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`1.KubeCafe-De-Docker-a-Kubernetes.pdf`**](../recursos/diapositivas/1.KubeCafe-De-Docker-a-Kubernetes.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`1.KubeCafe-De-Docker-a-Kubernetes.pdf`**](../recursos/diapositivas/1.KubeCafe-De-Docker-a-Kubernetes.pdf) · [📺 Sesión 3](https://www.youtube.com/watch?v=wGE0L44AUaw) · [📺 Sesión 4](https://www.youtube.com/watch?v=k-BKF5hXW3s) |
 | **2** | **Prepara tu clúster** (local con Kind + Cilium + Headlamp o en línea) | [🛠️ `0.prepara-tu-laboratorio/`](./0.prepara-tu-laboratorio/README.md) · [🧪 Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) |
 | **3** | **Entiende la arquitectura** con KubeCafé y el simulador interactivo | [🧠 Resumen en 2 minutos](#-resumen-en-2-minutos-bienvenido-a--kubecafé) · [🎮 Simulador K8s](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) |
 | **4** | **Despliega los laboratorios de Pods** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |

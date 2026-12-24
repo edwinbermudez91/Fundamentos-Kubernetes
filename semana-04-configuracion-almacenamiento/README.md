@@ -14,7 +14,7 @@
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`4.KubeCafe-Configuracion-y-Almacenamiento.pdf`**](../recursos/diapositivas/4.KubeCafe-Configuracion-y-Almacenamiento.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`4.KubeCafe-Configuracion-y-Almacenamiento.pdf`**](../recursos/diapositivas/4.KubeCafe-Configuracion-y-Almacenamiento.pdf) · [📺 Sesión 9](https://www.youtube.com/watch?v=S1ufWJc2VR4) · [📺 Sesión 10](https://www.youtube.com/watch?v=9TgZ5Xd8EA0) |
 | **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `kubectl get storageclass`)* |
 | **3** | **Entiende ConfigMaps, Secrets, PV/PVC y StatefulSets** | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-especias-caja-fuerte-y-bodega) |
 | **4** | **Ejecuta los laboratorios de configuración y persistencia** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |

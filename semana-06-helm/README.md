@@ -14,7 +14,7 @@
 
 | Paso | Qué hacer | Acceso directo |
 | :---: | :--- | :--- |
-| **1** | **Revisa la presentación (PDF)** y los objetivos de la semana | 📊 [**`6.KubeCafe-Helm-Charts-y-Despliegues-Parametrizados.pdf`**](../recursos/diapositivas/6.KubeCafe-Helm-Charts-y-Despliegues-Parametrizados.pdf) · [🎯 Objetivos](#-objetivos-de-aprendizaje) |
+| **1** | **Mira la clase y la presentación (PDF)** | 📊 [**`6.KubeCafe-Helm-Charts-y-Despliegues-Parametrizados.pdf`**](../recursos/diapositivas/6.KubeCafe-Helm-Charts-y-Despliegues-Parametrizados.pdf) · [📺 Sesión 13](https://www.youtube.com/watch?v=1aWNE55lKvY) |
 | **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `helm version`)* |
 | **3** | **Revisa el mapa de temas** (Charts, Values, Templates, Releases) | [📂 Contenido de la Semana](#-contenido-de-la-semana) |
 | **4** | **Practica con `kubecafe-chart/`** y `helm upgrade/rollback` | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
