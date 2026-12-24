@@ -6,7 +6,7 @@
     <rect width="79" height="26" fill="#0F172A"/>
     <rect x="79" width="157" height="26" fill="#E11D48"/>
   </g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="9.5" font-weight="700">
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="9.5" font-weight="700">
     <text x="39.5" y="16.6">INSTAGRAM</text>
     <text x="157.5" y="16.6">@COLOMBIACLOUDNATIVE</text>
   </g>

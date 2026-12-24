@@ -7,7 +7,7 @@
     <rect x="106" width="156" height="32" fill="#D97706"/>
   </g>
   <g transform="translate(10, 8)"><path fill="#FFF" d="M11.8 1.8a1.5 1.5 0 0 1 2.1 2.1L5.8 12l-3.3.8.8-3.3 8.5-7.7Z"/></g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10.5" font-weight="700">
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="700">
     <text x="66.0" y="20">PERFIL</text>
     <text x="184.0" y="20">ACTUALIZAR DATOS</text>
   </g>

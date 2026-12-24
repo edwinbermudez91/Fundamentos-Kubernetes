@@ -6,7 +6,7 @@
     <rect width="81" height="22" fill="#0F172A"/>
     <rect x="81" width="73" height="22" fill="#DB2777"/>
   </g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="8.8" font-weight="700">
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="8.8" font-weight="700">
     <text x="40.5" y="14.1">HELM CHARTS</text>
     <text x="117.5" y="14.1">DISPONIBLE</text>
   </g>

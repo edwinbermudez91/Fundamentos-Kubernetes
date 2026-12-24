@@ -6,7 +6,7 @@
     <rect width="76" height="22" fill="#0F172A"/>
     <rect x="76" width="73" height="22" fill="#7C3AED"/>
   </g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="8.8" font-weight="700">
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="8.8" font-weight="700">
     <text x="38.0" y="14.1">CONFIG &amp; PV</text>
     <text x="112.5" y="14.1">DISPONIBLE</text>
   </g>

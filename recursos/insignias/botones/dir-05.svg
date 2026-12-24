@@ -6,7 +6,7 @@
     <rect width="110" height="22" fill="#0F172A"/>
     <rect x="110" width="73" height="22" fill="#0284C7"/>
   </g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="8.8" font-weight="700">
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="8.8" font-weight="700">
     <text x="55.0" y="14.1">SEGURIDAD &amp; RBAC</text>
     <text x="146.5" y="14.1">DISPONIBLE</text>
   </g>

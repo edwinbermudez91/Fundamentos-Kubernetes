@@ -6,7 +6,7 @@
     <rect width="68" height="28" fill="#0F172A"/>
     <rect x="68" width="85" height="28" fill="#DB2777"/>
   </g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="10.0" font-weight="700">
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="10.0" font-weight="700">
     <text x="34.0" y="17.9">RANKING</text>
     <text x="110.5" y="17.9">ASISTENTES</text>
   </g>

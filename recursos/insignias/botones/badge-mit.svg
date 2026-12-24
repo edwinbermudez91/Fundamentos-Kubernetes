@@ -6,7 +6,7 @@
     <rect width="67" height="26" fill="#0F172A"/>
     <rect x="67" width="36" height="26" fill="#D97706"/>
   </g>
-  <g fill="#FFFFFF" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="9.5" font-weight="700">
+  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="9.5" font-weight="700">
     <text x="33.5" y="16.6">LICENCIA</text>
     <text x="85.0" y="16.6">MIT</text>
   </g>
