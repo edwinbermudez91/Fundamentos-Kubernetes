@@ -19,7 +19,14 @@ En este módulo aprenderás qué es realmente un contenedor, cómo escribir un `
 
 **Conocimientos y herramientas previas** — Terminal y Docker en ejecución. Comprueba el motor con `docker info`.
 
-[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+### 🗺️ Tu ruta en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | Entiende contenedores vs VMs y el ecosistema Docker | [🧠 Resumen en 2 minutos](#-resumen-en-2-minutos-sin-enredos) |
+| **2** | Ejecuta los 6 laboratorios prácticos | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **3** | Resuelve los 5 retos rotos (`+50 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 01 ➡️](../semana-01-arquitectura/README.md) |
 
 ## 🎯 Objetivos de Aprendizaje
 

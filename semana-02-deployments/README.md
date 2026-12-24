@@ -18,7 +18,14 @@
 
 **Conocimientos y herramientas previas** — Pods, etiquetas y kubectl. Comprueba que hay un nodo Ready con `kubectl get nodes`.
 
-[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+### 🗺️ Tu ruta en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | Entiende ReplicaSets, Deployments y *Self-Healing* | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-el-supervisor-de-turno) |
+| **2** | Practica Rolling Updates y Rollbacks | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **3** | Resuelve los 4 retos rotos (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 03 ➡️](../semana-03-services-gateway/README.md) |
 
 ## 🎯 Objetivos de Aprendizaje
 

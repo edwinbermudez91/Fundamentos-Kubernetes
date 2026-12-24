@@ -17,7 +17,14 @@
 
 **Conocimientos y herramientas previas** — Pods, Services y namespaces. Para comprobar NetworkPolicy necesitas un complemento de red que la aplique.
 
-[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+### 🗺️ Tu ruta en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | Revisa el contenido de Sondas, Límites, RBAC y NetworkPolicy | [📂 Contenido de la Semana](#-contenido-de-la-semana) |
+| **2** | Ejecuta los laboratorios de salud y seguridad | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **3** | Resuelve los 4 retos rotos (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 06 ➡️](../semana-06-helm/README.md) |
 
 ## 🎯 Objetivos de Aprendizaje
 

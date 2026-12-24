@@ -17,7 +17,14 @@
 
 **Conocimientos y herramientas previas** — Deployments y selectores. Para probar HTTPRoute necesitas las CRD de Gateway API y un controlador compatible.
 
-[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+### 🗺️ Tu ruta en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | Entiende Services, CoreDNS y Gateway API | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-mesero-puerta-y-recepcionista) |
+| **2** | Ejecuta los laboratorios de redes y Canary | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **3** | Resuelve los 4 retos rotos (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 04 ➡️](../semana-04-configuracion-almacenamiento/README.md) |
 
 ## 🎯 Objetivos de Aprendizaje
 

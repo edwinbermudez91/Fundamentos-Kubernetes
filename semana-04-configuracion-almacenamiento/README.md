@@ -17,7 +17,14 @@
 
 **Conocimientos y herramientas previas** — Pods, variables de entorno y volúmenes. Revisa las clases disponibles con `kubectl get storageclass` antes de probar el aprovisionamiento dinámico.
 
-[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+### 🗺️ Tu ruta en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | Entiende ConfigMaps, Secrets, PV/PVC y StatefulSets | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-especias-caja-fuerte-y-bodega) |
+| **2** | Ejecuta los laboratorios de configuración y persistencia | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **3** | Resuelve los 5 retos rotos (`+50 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 05 ➡️](../semana-05-operacion-seguridad/README.md) |
 
 ## 🎯 Objetivos de Aprendizaje
 

@@ -17,7 +17,14 @@
 
 **Conocimientos y herramientas previas** — Deployments, Services y plantillas YAML. Comprueba `helm version` y el contexto de kubectl antes de instalar.
 
-[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+### 🗺️ Tu ruta en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | Revisa el contenido de Helm Charts y Releases | [📂 Contenido de la Semana](#-contenido-de-la-semana) |
+| **2** | Practica con `kubecafe-chart/` y `helm upgrade/rollback` | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **3** | Resuelve los 6 retos rotos (`+60 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **4** | Cierra las 7 semanas y pasa al integrador | [📋 Cierre](#cierre-de-la-semana) · [🎓 Proyecto Final ➡️](../proyecto-final/README.md) |
 
 ## 🎯 Objetivos de Aprendizaje
 

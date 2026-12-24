@@ -18,7 +18,15 @@
 
 **Conocimientos y herramientas previas** — Imágenes y puertos de Docker. Prepara Kind y kubectl o usa el laboratorio en línea.
 
-[Ejemplos](./1.ejemplos/README.md) · [Retos](./2.reto-roto/) · [Cierre de la semana](#cierre-de-la-semana)
+### 🗺️ Tu ruta en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **0** | Prepara tu clúster Kind + Cilium + Headlamp | [🛠️ `0.prepara-tu-laboratorio/`](./0.prepara-tu-laboratorio/README.md) |
+| **1** | Entiende la arquitectura con la analogía KubeCafé | [🧠 Resumen en 2 minutos](#-resumen-en-2-minutos-bienvenido-a--kubecafé) |
+| **2** | Despliega los laboratorios de Pods | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **3** | Resuelve los 4 retos rotos (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **4** | Cierra la semana y avanza | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 02 ➡️](../semana-02-deployments/README.md) |
 
 ## 🎯 Objetivos de Aprendizaje
 
