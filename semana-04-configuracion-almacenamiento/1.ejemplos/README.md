@@ -1,5 +1,7 @@
 # ![🧪 Ejemplos Prácticos de la Semana 04: ConfigMaps, Secrets y Almacenamiento](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-04-configm-588e2e39b9.svg)
 
+> 🧭 **Navegación:** ⬅️ [Semana 04](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
 ¡Bienvenido a los laboratorios de la **Semana 04**!  
 Esta guía está pensada paso a paso para que cualquier persona —incluso si es tu primera vez con Kubernetes— entienda **qué hace cada comando**, **qué debería responder la terminal** y **por qué ocurre**.
 
@@ -909,3 +911,11 @@ kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/03-secret-cr
 kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/02-configmap-volumen-archivo.yaml --ignore-not-found
 kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/01-configmap-variables-entorno.yaml --ignore-not-found
 ```
+
+---
+
+<div align="center">
+
+⬅️ [Semana 04](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
+</div>

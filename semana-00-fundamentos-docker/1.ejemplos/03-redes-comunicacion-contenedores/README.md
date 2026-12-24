@@ -1,5 +1,7 @@
 # ![🌐 Ejemplo 03: Redes en Docker y Comunicación entre Contenedores](../../../recursos/titulos/readme-ejemplo-03-redes-en-docker-y-comunicaci-n-37a8af95df.svg)
 
+> 🧭 **Navegación:** ⬅️ [Ejemplo 02](../02-app-python-api/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 04 ➡️](../04-almacenamiento-y-volumenes/README.md)
+
 En este laboratorio aprenderás cómo conectar dos o más contenedores entre sí usando **redes bridge personalizadas** y cómo funciona el **DNS interno de Docker**.
 
 ---
@@ -174,3 +176,11 @@ docker network rm red-cafetera
 | `--name greca-central` | **Service de Kubernetes (`ClusterIP`)** con un nombre DNS estable. |
 | DNS interno de Docker (`127.0.0.11`) | **CoreDNS (`kube-dns`)**: Resuelve nombres como `greca-central.default.svc.cluster.local`. |
 | Conectar contenedores por nombre | Los Pods consumen Services usando el nombre del Service directamente en su código. |
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplo 02](../02-app-python-api/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 04 ➡️](../04-almacenamiento-y-volumenes/README.md)
+
+</div>

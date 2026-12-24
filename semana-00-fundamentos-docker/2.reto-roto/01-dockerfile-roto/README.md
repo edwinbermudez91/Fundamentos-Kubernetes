@@ -1,5 +1,7 @@
 # ![🎯 Reto 1: El contenedor que se apaga solo al instante (PID 1)](../../../recursos/titulos/readme-reto-1-el-contenedor-que-se-apaga-solo-al-f78ae28021.svg)
 
+> 🧭 **Navegación:** ⬅️ [Retos](../README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Reto 02 ➡️](../02-variable-entorno-faltante/README.md)
+
 * **Dificultad:** 🟢 Principiante
 * **Archivos:** [`Dockerfile`](./Dockerfile) e [`index.html`](./index.html)
 
@@ -68,3 +70,11 @@ Para que Nginx mantenga vivo el contenedor, debe ejecutarse en **primer plano** 
    ```bash
    docker rm -f mi-prueba mi-prueba-ok
    ```
+
+---
+
+<div align="center">
+
+⬅️ [Retos](../README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Reto 02 ➡️](../02-variable-entorno-faltante/README.md)
+
+</div>

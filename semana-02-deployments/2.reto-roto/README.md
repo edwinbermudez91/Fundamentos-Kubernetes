@@ -1,5 +1,7 @@
 # ![💥 Retos Rotos de la Semana 02: Deployments y Réplicas](../../recursos/titulos/readme-retos-rotos-de-la-semana-02-deployments-y-7037a3751a.svg)
 
+> 🧭 **Navegación:** ⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 02](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 03 ➡️](../../semana-03-services-gateway/README.md)
+
 ¡Bienvenido al laboratorio de investigación de incidentes de la **Semana 02**! Aquí aprenderás a depurar los **4 fallos y trampas más comunes** que ocurren al declarar y actualizar Deployments en Kubernetes.
 
 Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir de rango en [`ASISTENTES.md`](../../ASISTENTES.md).
@@ -40,3 +42,10 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
 5. **Envía tu Pull Request:**
    Sigue los pasos del [Manual de la Comunidad](../../aportes-comunidad/README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
 
+---
+
+<div align="center">
+
+⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 02](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 03 ➡️](../../semana-03-services-gateway/README.md)
+
+</div>

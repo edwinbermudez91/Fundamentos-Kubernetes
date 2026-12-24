@@ -1,5 +1,7 @@
 # ![🤖 Ejemplo 06: IA Local en Docker con Ollama (Asistente DevOps sin GPU)](../../../recursos/titulos/readme-ejemplo-06-ia-local-en-docker-con-ollama-a-237eaacd33.svg)
 
+> 🧭 **Navegación:** ⬅️ [Ejemplo 05](../05-registro-imagenes-harbor/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Siguiente: Retos Rotos ➡️](../../2.reto-roto/README.md)
+
 En este laboratorio vas a correr un **modelo de lenguaje (LLM) dentro de un contenedor Docker**, usando solo la CPU, sin instalar Python, CUDA ni drivers de GPU. Luego crearás tu propio asistente **`devops-mini`** especializado en Linux, Docker y Kubernetes, y lo consultarás por terminal y por su **API REST**.
 
 Aquí juntas todo lo que viste en los ejemplos anteriores: imágenes oficiales, **volúmenes** (ejemplo 04), **puertos** (ejemplos 01 y 02), **límites de recursos** (`--memory`, `--cpus`), `docker exec` y **escaneo con Trivy**.
@@ -311,3 +313,11 @@ docker rmi ollama/ollama
 | `OOMKilled: true` | Estado `OOMKilled` en `kubectl describe pod`. |
 
 > ☸️ En las próximas semanas verás estos conceptos en YAML; por ahora, quédate con la idea de que **Kubernetes declara lo mismo que hoy escribiste con flags de `docker run`**.
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplo 05](../05-registro-imagenes-harbor/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Siguiente: Retos Rotos ➡️](../../2.reto-roto/README.md)
+
+</div>

@@ -1,5 +1,7 @@
 # ![💥 Retos Rotos de la Semana 03: Redes, Services y Gateway API](../../recursos/titulos/readme-retos-rotos-de-la-semana-03-redes-services-392fe934ee.svg)
 
+> 🧭 **Navegación:** ⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 03](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 04 ➡️](../../semana-04-configuracion-almacenamiento/README.md)
+
 ¡Bienvenido al laboratorio de investigación de incidentes de red de la **Semana 03**! Aquí aprenderás a diagnosticar y reparar los **4 fallos de conectividad más comunes** en Kubernetes.
 
 Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir de rango en [`ASISTENTES.md`](../../ASISTENTES.md).
@@ -39,3 +41,11 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
    - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
 5. **Envía tu Pull Request:**
    Sigue los pasos del [Manual de la Comunidad](../../aportes-comunidad/README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 03](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 04 ➡️](../../semana-04-configuracion-almacenamiento/README.md)
+
+</div>

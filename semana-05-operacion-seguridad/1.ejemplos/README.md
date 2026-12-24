@@ -1,5 +1,7 @@
 # ![🧪 Ejemplos Prácticos de la Semana 05: Operación, Límites y Seguridad](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-05-operaci-1deb97af58.svg)
 
+> 🧭 **Navegación:** ⬅️ [Semana 05](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
 ¡Bienvenido a los laboratorios de la **Semana 05**!  
 Esta guía está pensada paso a paso para principiantes, explicando **qué es cada campo de los manifiestos YAML**, **qué hace cada comando** y **qué respuesta debes esperar en tu terminal**.
 
@@ -518,3 +520,11 @@ kubectl delete -f semana-05-operacion-seguridad/1.ejemplos/03-namespace-resource
 kubectl delete -f semana-05-operacion-seguridad/1.ejemplos/02-recursos-limits-oomkilled.yaml --ignore-not-found
 kubectl delete -f semana-05-operacion-seguridad/1.ejemplos/01-probes-salud-startup-liveness-readiness.yaml --ignore-not-found
 ```
+
+---
+
+<div align="center">
+
+⬅️ [Semana 05](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
+</div>

@@ -1,5 +1,7 @@
 # ![⚓ Ejemplo 05: Registro y Publicación de Imágenes con Harbor (Tag, Push y Pull)](../../../recursos/titulos/readme-ejemplo-05-registro-y-publicaci-n-de-im-ge-f69d6757a9.svg)
 
+> 🧭 **Navegación:** ⬅️ [Ejemplo 04](../04-almacenamiento-y-volumenes/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 06 ➡️](../06-ia-local-ollama/README.md)
+
 En este laboratorio aprenderás cómo almacenar, versionar, escanear y distribuir de forma segura las imágenes que construiste en los laboratorios anteriores (`01`, `02`, `03` y `04`) utilizando **Harbor**, el registro de contenedores empresarial de código abierto graduado de la **CNCF**.
 
 Aprenderás el ciclo de vida completo de distribución en Docker: cómo autenticarte con `docker login`, cómo renombrar tus imágenes locales con `docker tag`, cómo publicarlas con `docker push`, cómo inspeccionar el escaneo de vulnerabilidades con **Trivy** en la web de Harbor y cómo descargarlas y ejecutarlas en otro entorno con `docker pull`.
@@ -296,3 +298,11 @@ En este laboratorio trabajamos **100% con Docker**. Pero podrías preguntarte:
 ---
 
 > 📖 **Guía Complementaria:** Si deseas conocer a fondo la arquitectura interna de Harbor o aprender cómo se instala en un clúster con Helm, consulta la [**Guía Empresarial de Harbor**](../../../recursos/guia-harbor-registry.md).
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplo 04](../04-almacenamiento-y-volumenes/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 06 ➡️](../06-ia-local-ollama/README.md)
+
+</div>

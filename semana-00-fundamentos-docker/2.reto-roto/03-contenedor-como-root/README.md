@@ -1,5 +1,7 @@
 # ![🎯 Reto 3: El contenedor vulnerable que corre como root](../../../recursos/titulos/readme-reto-3-el-contenedor-vulnerable-que-corre-b88c010bc1.svg)
 
+> 🧭 **Navegación:** ⬅️ [Reto 02](../02-variable-entorno-faltante/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Reto 04 ➡️](../04-dockerignore-y-archivos-secretos/README.md)
+
 * **Dificultad:** 🟡 Intermedio
 * **Archivo:** [`Dockerfile`](./Dockerfile)
 
@@ -70,3 +72,10 @@ Un compañero empaquetó una API en Python dentro de un contenedor, pero olvidó
    docker rm -f test-root test-root-ok
    ```
 
+---
+
+<div align="center">
+
+⬅️ [Reto 02](../02-variable-entorno-faltante/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Reto 04 ➡️](../04-dockerignore-y-archivos-secretos/README.md)
+
+</div>

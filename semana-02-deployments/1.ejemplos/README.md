@@ -1,5 +1,7 @@
 # ![🧪 Ejemplos Prácticos de la Semana 02: Deployments y Auto-Curación](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-02-deploym-878a5ad8ac.svg)
 
+> 🧭 **Navegación:** ⬅️ [Semana 02](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
 ¡Bienvenido a la carpeta de laboratorios de la **Semana 02**! Aquí aprenderás a operar Kubernetes como se hace en las empresas reales: con **Deployments**, réplicas garantizadas, cero tiempo de inactividad (*Zero Downtime*) y recuperación automática de fallos (*Self-Healing*).
 
 ---
@@ -245,3 +247,10 @@ Cuando termines de practicar, puedes eliminar los deployments creados:
 kubectl delete -f $PWD/semana-02-deployments/1.ejemplos/
 ```
 
+---
+
+<div align="center">
+
+⬅️ [Semana 02](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
+</div>

@@ -1,5 +1,7 @@
 # ![☕ Ejemplo 02: API REST en Python con Buenas Prácticas de Producción](../../../recursos/titulos/readme-ejemplo-02-api-rest-en-python-con-buenas-p-72258840f4.svg)
 
+> 🧭 **Navegación:** ⬅️ [Ejemplo 01](../01-servidor-web-html/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 03 ➡️](../03-redes-comunicacion-contenedores/README.md)
+
 En este laboratorio aprenderás a empaquetar un microservicio en Python aplicando las **mejores prácticas de seguridad para producción y Kubernetes**: ejecución con usuario sin privilegios (*non-root*), parametrización con variables de entorno (`ENV`), limpieza de contexto con `.dockerignore` y gestión de procesos PID 1.
 
 Además, la aplicación incluye una **interfaz web interactiva animada** con la taza de tinto paisa humeando en tiempo real y respuesta dual en JSON para llamadas con `curl`.
@@ -178,3 +180,11 @@ docker rm -f test-docker test-docker-env
 | `docker run -e MENSAJE="..."` | Inyección de variables con **`ConfigMap`** o **`Secret`** en el Pod. |
 | `USER appuser` (UID 10001) | **`securityContext: runAsNonRoot: true`** y `runAsUser: 10001`. |
 | Endpoint `/health` | **`livenessProbe`** y **`readinessProbe`** en la especificación del Pod. |
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplo 01](../01-servidor-web-html/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 03 ➡️](../03-redes-comunicacion-contenedores/README.md)
+
+</div>

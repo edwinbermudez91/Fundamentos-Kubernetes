@@ -1,5 +1,7 @@
 # ![💥 Retos Rotos de la Semana 04: Configuración y Almacenamiento Persistente](../../recursos/titulos/readme-retos-rotos-de-la-semana-04-configuraci-n-aac398766f.svg)
 
+> 🧭 **Navegación:** ⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 04](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 05 ➡️](../../semana-05-operacion-seguridad/README.md)
+
 ¡Bienvenido al laboratorio de diagnóstico de configuración y almacenamiento de la **Semana 04**! Aquí repararás los **5 fallos más comunes** con `ConfigMaps`, `Secrets`, `Volumes` y `PV/PVC`.
 
 Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir de rango en [`ASISTENTES.md`](../../ASISTENTES.md).
@@ -38,3 +40,11 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir d
    - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
 5. **Envía tu Pull Request:**
    Sigue los pasos del [Manual de la Comunidad](../../aportes-comunidad/README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 04](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 05 ➡️](../../semana-05-operacion-seguridad/README.md)
+
+</div>

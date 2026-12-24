@@ -1,5 +1,7 @@
 # ![🧪 Ejemplos Prácticos de la Semana 06: Helm en Acción](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-06-helm-en-770042a4c3.svg)
 
+> 🧭 **Navegación:** ⬅️ [Semana 06](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
 ¡Bienvenido a los laboratorios de la **Semana 06**!  
 Aquí aprenderás a empaquetar, parametrizar, validar, desplegar, actualizar, revertir y probar aplicaciones en Kubernetes usando **Helm** paso a paso.
 
@@ -327,3 +329,11 @@ rm -rf /tmp/mi-primer-chart
 helm list
 ```
 > ✅ **Respuesta esperada:** `helm list` queda vacío (solo encabezados sin releases activos).
+
+---
+
+<div align="center">
+
+⬅️ [Semana 06](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
+</div>

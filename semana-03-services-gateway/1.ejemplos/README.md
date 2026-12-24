@@ -1,5 +1,7 @@
 # ![🧪 Ejemplos Prácticos de la Semana 03: Services, CoreDNS y Gateway API](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-03-service-22af51cbae.svg)
 
+> 🧭 **Navegación:** ⬅️ [Semana 03](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
 ¡Bienvenido a los laboratorios de redes de la **Semana 03**! Aquí conectarás tus Deployments de forma interna y externa sin depender nunca de las IPs cambiantes de los Pods.
 
 ---
@@ -701,3 +703,11 @@ kubectl delete -f semana-03-services-gateway/1.ejemplos/02-service-nodeport-exte
 kubectl delete -f semana-03-services-gateway/1.ejemplos/01-service-clusterip-interno.yaml --ignore-not-found
 docker rm -f firefox
 ```
+
+---
+
+<div align="center">
+
+⬅️ [Semana 03](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
+</div>

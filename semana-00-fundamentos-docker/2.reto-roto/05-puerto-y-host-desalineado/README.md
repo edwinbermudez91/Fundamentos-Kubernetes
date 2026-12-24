@@ -1,5 +1,7 @@
 # ![🎯 Reto 5: El puerto fantasma y la trampa del localhost (127.0.0.1 vs 0.0.0.0)](../../../recursos/titulos/readme-reto-5-el-puerto-fantasma-y-la-trampa-del-4889b1815c.svg)
 
+> 🧭 **Navegación:** ⬅️ [Reto 04](../04-dockerignore-y-archivos-secretos/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Siguiente: Semana 01 ➡️](../../../semana-01-arquitectura/README.md)
+
 * **Dificultad:** 🟢 Principiante / 🟡 Intermedio
 * **Archivos:** [`Dockerfile`](./Dockerfile) y [`app.py`](./app.py)
 
@@ -43,3 +45,11 @@ curl: (7) Failed to connect to localhost port 8080: Connection refused
    ```bash
    docker stop reto-puerto-test && docker rm reto-puerto-test
    ```
+
+---
+
+<div align="center">
+
+⬅️ [Reto 04](../04-dockerignore-y-archivos-secretos/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Siguiente: Semana 01 ➡️](../../../semana-01-arquitectura/README.md)
+
+</div>

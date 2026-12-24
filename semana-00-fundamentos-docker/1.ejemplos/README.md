@@ -1,5 +1,7 @@
 # ![📂 Laboratorios y Ejemplos Prácticos de Docker (Semana 0)](../../recursos/titulos/readme-laboratorios-y-ejemplos-pr-cticos-de-docke-084661161d.svg)
 
+> 🧭 **Navegación:** ⬅️ [Semana 00](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
 En esta carpeta encontrarás los **6 laboratorios prácticos oficiales** de la Semana 0, organizados de forma incremental. Cada laboratorio está diseñado para resolver un problema real de empaquetado, redes, persistencia, seguridad o distribución antes de dar el salto a Kubernetes.
 
 ---
@@ -74,3 +76,11 @@ Para mantener estos laboratorios prácticos y concisos, la teoría profunda, ins
 > [!TIP]
 > 👉 **¿Cuándo entra Kubernetes?**  
 > En la **Semana 1** aprenderás a instalar tu clúster local con **Kind** y a orquestar estas mismas imágenes usando Pods, Services y Deployments en YAML.
+
+---
+
+<div align="center">
+
+⬅️ [Semana 00](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
+</div>

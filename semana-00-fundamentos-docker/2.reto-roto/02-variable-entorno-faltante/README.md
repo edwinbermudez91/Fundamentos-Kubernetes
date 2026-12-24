@@ -1,5 +1,7 @@
 # ![🎯 Reto 2: El contenedor que crashea por falta de variable de entorno (ENV)](../../../recursos/titulos/readme-reto-2-el-contenedor-que-crashea-por-falta-9c594b133a.svg)
 
+> 🧭 **Navegación:** ⬅️ [Reto 01](../01-dockerfile-roto/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Reto 03 ➡️](../03-contenedor-como-root/README.md)
+
 * **Dificultad:** 🟢 Principiante
 * **Archivos:** [`Dockerfile`](./Dockerfile) y [`app.py`](./app.py)
 
@@ -81,3 +83,11 @@ Al terminar, limpia el contenedor:
 ```bash
 docker rm -f mi-api-02
 ```
+
+---
+
+<div align="center">
+
+⬅️ [Reto 01](../01-dockerfile-roto/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Reto 03 ➡️](../03-contenedor-como-root/README.md)
+
+</div>

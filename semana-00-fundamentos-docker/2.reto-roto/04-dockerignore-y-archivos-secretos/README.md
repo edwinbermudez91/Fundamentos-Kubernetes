@@ -1,5 +1,7 @@
 # ![🎯 Reto 4: La fuga de secretos y contexto pesado por falta de .dockerignore](../../../recursos/titulos/readme-reto-4-la-fuga-de-secretos-y-contexto-pesa-dae12c903a.svg)
 
+> 🧭 **Navegación:** ⬅️ [Reto 03](../03-contenedor-como-root/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Reto 05 ➡️](../05-puerto-y-host-desalineado/README.md)
+
 * **Dificultad:** 🟢 Principiante / 🟡 Intermedio
 * **Archivos:** [`Dockerfile`](./Dockerfile) y [`.env`](./.env)
 
@@ -44,3 +46,11 @@ Al publicar la imagen a un registro público de contenedores, ¡cualquiera con a
    ```
    Y al probar `docker run --rm reto-leak:v1.0 cat .env`, Docker debe responder:
    `cat: can't open '.env': No such file or directory` ✅
+
+---
+
+<div align="center">
+
+⬅️ [Reto 03](../03-contenedor-como-root/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Reto 05 ➡️](../05-puerto-y-host-desalineado/README.md)
+
+</div>

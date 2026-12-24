@@ -1,5 +1,7 @@
 # ![💾 Ejemplo 04: Almacenamiento y Volúmenes en Docker](../../../recursos/titulos/readme-ejemplo-04-almacenamiento-y-vol-menes-en-d-d9e6cf34ab.svg)
 
+> 🧭 **Navegación:** ⬅️ [Ejemplo 03](../03-redes-comunicacion-contenedores/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 05 ➡️](../05-registro-imagenes-harbor/README.md)
+
 En este laboratorio aprenderás la diferencia crítica entre el **almacenamiento efímero** de un contenedor y el **almacenamiento persistente** con **Named Volumes** y **Bind Mounts**.
 
 ---
@@ -195,3 +197,11 @@ rm -rf ./mis-datos-locales
 | **Bind Mount (`-v $(pwd):/cont`)** | **`hostPath`** | Monta una carpeta del nodo físico en el Pod (usado en DaemonSets y Kind). |
 | **Named Volume (`docker volume`)** | **`PersistentVolume (PV)` + `PVC`** | Almacenamiento desacoplado del ciclo de vida del Pod (disco en la nube: AWS EBS, Azure Disk, NFS, etc.). |
 | Docker Volume Driver | **`StorageClass` + CSI** | Aprovisiona discos automáticamente cuando un Pod lo solicita. |
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplo 03](../03-redes-comunicacion-contenedores/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 05 ➡️](../05-registro-imagenes-harbor/README.md)
+
+</div>
