@@ -154,7 +154,7 @@ git stash pop
 </details>
 
 <details>
-<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>❌ Error: "Not possible to fast-forward, aborting" al hacer `git merge --ff-only`</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>❌ Error: "Not possible to fast-forward, aborting" al hacer <code>git merge --ff-only</code></b></summary>
 <br>
 
 Esto pasa si hiciste commits directamente sobre tu rama `main` en lugar de crear una rama separada (`TU-USUARIO/semana-XX`).

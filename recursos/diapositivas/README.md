@@ -1,5 +1,7 @@
 # ![📊 Diapositivas y Presentaciones — De Cero a Capitán en Kubernetes](../titulos/readme-diapositivas-y-presentaciones-de-cero-a-ca-be67df6850.svg)
 
+> 🧭 **Navegación:** ⬅️ [Recursos](../README.md) · 🏠 [Inicio](../../README.md)
+
 En este directorio se almacenan las presentaciones visuales del workshop **Fundamentos de Kubernetes (Cloud Native Medellín)**, listas para ver en línea desde GitHub o descargar en formato PDF.
 
 ---
@@ -20,3 +22,11 @@ En este directorio se almacenan las presentaciones visuales del workshop **Funda
 
 > 💡 **¿Cómo descargar un PDF desde GitHub?**  
 > Haz clic sobre el nombre del archivo en la tabla de arriba y luego presiona el botón **Download raw file** (icono de descarga `⬇` arriba a la derecha del visor de GitHub).
+
+---
+
+<div align="center">
+
+⬅️ [Recursos](../README.md) · 🏠 [Inicio](../../README.md)
+
+</div>
