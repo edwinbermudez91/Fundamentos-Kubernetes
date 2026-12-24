@@ -72,7 +72,30 @@ def participante(usuario, actualizar=False):
     return json.loads(datos)
 
 
+def validar_fondo_certificado(plantilla):
+    """Limita el fondo que ReportLab pasa a Pillow al PNG esperado por el emisor."""
+    ruta = Path(plantilla or PLANTILLA)
+    with ruta.open("rb") as archivo:
+        cabecera = archivo.read(33)
+    firma_png = b"\x89PNG\r\n\x1a\n"
+    ihdr = cabecera[12:29]
+    dimensiones = struct.unpack(">II", cabecera[16:24]) if len(cabecera) == 33 else (0, 0)
+    crc_ihdr = zlib.crc32(ihdr) & 0xFFFFFFFF if len(cabecera) == 33 else -1
+    profundidad, tipo_color = cabecera[24:26] if len(cabecera) == 33 else (0, 0)
+    profundidades_validas = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8),
+                            4: (8, 16), 6: (8, 16)}
+    if (len(cabecera) != 33 or cabecera[:8] != firma_png
+            or cabecera[8:12] != b"\x00\x00\x00\r" or cabecera[12:16] != b"IHDR"
+            or not all(dimensiones) or profundidad not in profundidades_validas.get(tipo_color, ())
+            or cabecera[26:28] != b"\x00\x00"
+            or cabecera[28] not in (0, 1)
+            or int.from_bytes(cabecera[29:33], "big") != crc_ihdr):
+        raise ValueError("El fondo del certificado debe ser un PNG válido; no se aceptan TIFF u otros formatos.")
+    return ruta
+
+
 def pdf(ruta, ficha, enlace, plantilla=None, muestra=False):
+    fondo = validar_fondo_certificado(plantilla)
     c = Canvas(str(ruta), pagesize=(842, 631.5))
     c.setTitle("KubeCafé · " + ficha["id"])
     c.scale(842/1448, 842/1448)
@@ -85,7 +108,7 @@ def pdf(ruta, ficha, enlace, plantilla=None, muestra=False):
         c.setFont(fuente, tam)
         c.drawCentredString(x, y, texto)
 
-    c.drawImage(str(plantilla or PLANTILLA), 0, 0, width=1448, height=1086)
+    c.drawImage(str(fondo), 0, 0, width=1448, height=1086)
     nombre = ficha["nombre"].strip()
     nombre.encode("cp1252")  # Helvetica usa WinAnsi.
     linea(nombre, 522, 78, ancho=900)
@@ -485,7 +508,7 @@ if __name__ == "__main__":
     accion.add_argument("--automatico", action="store_true")
     accion.add_argument("--emitir", metavar="USUARIO")
     accion.add_argument("--revocar", metavar="ID")
-    parser.add_argument("--plantilla", type=Path, help="Fondo 4:3 sin nombre, fecha, QR ni ID")
+    parser.add_argument("--plantilla", type=Path, help="Fondo PNG 4:3 sin nombre, fecha, QR ni ID")
     args = parser.parse_args()
     if args.revocar:
         revocar(args.revocar)
