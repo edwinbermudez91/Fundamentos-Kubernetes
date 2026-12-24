@@ -1,4 +1,4 @@
-# Reto 4: la fuga de secretos por falta de `.dockerignore`
+# ![Reto 4: la fuga de secretos por falta de .dockerignore](../../../../../recursos/titulos/readme-reto-4-la-fuga-de-secretos-por-falta-de-do-2a20370b0d.svg)
 
 Mi solución del reto, semana 00 (@eandreaja).
 

@@ -1,4 +1,4 @@
-# Reto 01: ConfigMap con clave inexistente
+# ![Reto 01: ConfigMap con clave inexistente](../../../../../recursos/titulos/readme-reto-01-configmap-con-clave-inexistente-0c70810f70.svg)
 
 ## Síntoma
 

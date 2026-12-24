@@ -1,4 +1,4 @@
-# 🎯 Reto 2: El contenedor que crashea por falta de variable de entorno (`ENV`)
+# ![🎯 Reto 2: El contenedor que crashea por falta de variable de entorno (ENV)](../../../recursos/titulos/readme-reto-2-el-contenedor-que-crashea-por-falta-9c594b133a.svg)
 
 * **Dificultad:** 🟢 Principiante
 * **Archivos:** [`Dockerfile`](./Dockerfile) y [`app.py`](./app.py)

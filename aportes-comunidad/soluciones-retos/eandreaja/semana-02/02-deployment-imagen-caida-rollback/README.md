@@ -1,4 +1,4 @@
-# Reto 2: el despliegue fallido y el bloqueo de réplicas
+# ![Reto 2: el despliegue fallido y el bloqueo de réplicas](../../../../../recursos/titulos/readme-reto-2-el-despliegue-fallido-y-el-bloqueo-d78ada4a2d.svg)
 
 Mi solución del reto, semana 02 (@eandreaja).
 

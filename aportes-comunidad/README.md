@@ -1,4 +1,4 @@
-# 🤝 Aportes de la Comunidad — Cloud Native Medellín
+# ![🤝 Aportes de la Comunidad — Cloud Native Medellín](../recursos/titulos/readme-aportes-de-la-comunidad-cloud-native-medel-c0a3304999.svg)
 
 Este espacio está reservado para el trabajo, soluciones y contribuciones de todos los asistentes del workshop **De Cero a Capitán en Kubernetes**.
 

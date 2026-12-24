@@ -1,4 +1,4 @@
-# 📊 Diapositivas y Presentaciones — De Cero a Capitán en Kubernetes
+# ![📊 Diapositivas y Presentaciones — De Cero a Capitán en Kubernetes](../titulos/readme-diapositivas-y-presentaciones-de-cero-a-ca-be67df6850.svg)
 
 En este directorio se almacenan las presentaciones visuales del workshop **Fundamentos de Kubernetes (Cloud Native Medellín)**, listas para ver en línea desde GitHub o descargar en formato PDF.
 

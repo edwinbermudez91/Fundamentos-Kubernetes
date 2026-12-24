@@ -1,4 +1,4 @@
-# Reto 06: upgrade, history y rollback con Helm
+# ![Reto 06: upgrade, history y rollback con Helm](../../../../../recursos/titulos/readme-reto-06-upgrade-history-y-rollback-con-hel-501937ba38.svg)
 
 La misión original del reto está en `semana-06-helm/2.reto-roto/06-helm-cli-upgrade-rollback/README.md`. Aquí cuento cómo lo resolví.
 

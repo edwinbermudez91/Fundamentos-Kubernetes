@@ -1,4 +1,4 @@
-# Reto 1: el Pod que no encuentra su ropa (puerto e imagen)
+# ![Reto 1: el Pod que no encuentra su ropa (puerto e imagen)](../../../../../recursos/titulos/readme-reto-1-el-pod-que-no-encuentra-su-ropa-pue-085668c73d.svg)
 
 Mi solución del reto, semana 01 (@eandreaja).
 

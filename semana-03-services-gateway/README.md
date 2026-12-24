@@ -1,4 +1,4 @@
-# 🌐 Semana 03: Redes en Kubernetes — Services, CoreDNS y Gateway API
+# ![🌐 Semana 03: Redes en Kubernetes — Services, CoreDNS y Gateway API](../recursos/titulos/readme-semana-03-redes-en-kubernetes-services-cor-a8a66cd6b9.svg)
 
 > ⬅️ [Anterior: Semana 02](../semana-02-deployments/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 04](../semana-04-configuracion-almacenamiento/README.md) ➡️
 

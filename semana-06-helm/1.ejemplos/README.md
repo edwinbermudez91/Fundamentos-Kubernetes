@@ -1,4 +1,4 @@
-# 🧪 Ejemplos Prácticos de la Semana 06: Helm en Acción
+# ![🧪 Ejemplos Prácticos de la Semana 06: Helm en Acción](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-06-helm-en-770042a4c3.svg)
 
 ¡Bienvenido a los laboratorios de la **Semana 06**!  
 Aquí aprenderás a empaquetar, parametrizar, validar, desplegar, actualizar, revertir y probar aplicaciones en Kubernetes usando **Helm** paso a paso.

@@ -1,4 +1,4 @@
-# 💥 Retos Rotos de la Semana 05: Operación, Límites y Seguridad (+40 XP)
+# ![💥 Retos Rotos de la Semana 05: Operación, Límites y Seguridad (+40 XP)](../../../../../recursos/titulos/readme-retos-rotos-de-la-semana-05-operaci-n-l-mi-127cc4cb82.svg)
 
 Aquí tienes **4 incidentes reales** puestos a propósito en Kubernetes.  
 Copia los 4 archivos a `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-05/`, diagnostica cada fallo y envía tu Pull Request (recuerda validar antes con `./scripts/verificar-reto.sh <tu-usuario> semana-05`).

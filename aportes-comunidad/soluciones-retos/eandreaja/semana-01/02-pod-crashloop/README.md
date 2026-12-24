@@ -1,4 +1,4 @@
-# Reto 2: el Pod que nace y muere (CrashLoopBackOff)
+# ![Reto 2: el Pod que nace y muere (CrashLoopBackOff)](../../../../../recursos/titulos/readme-reto-2-el-pod-que-nace-y-muere-crashloopba-a26e0f9f62.svg)
 
 Mi solución del reto, semana 01 (@eandreaja).
 

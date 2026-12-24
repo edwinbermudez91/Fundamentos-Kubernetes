@@ -1,4 +1,4 @@
-# Reto 02: Pod con OOMKilled por límite de memoria bajo
+# ![Reto 02: Pod con OOMKilled por límite de memoria bajo](../../../../../recursos/titulos/readme-reto-02-pod-con-oomkilled-por-l-mite-de-me-ac7792f97b.svg)
 
 ## Qué pasaba
 

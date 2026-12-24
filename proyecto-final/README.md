@@ -1,4 +1,4 @@
-# 🎓 Proyecto Final: KubeCafé Express — *Abre tu sucursal y consigue la insignia Arquitecto K8s* 🥇
+# ![🎓 Proyecto Final: KubeCafé Express — Abre tu sucursal y consigue la insignia Arquitecto K8s 🥇](../recursos/titulos/readme-proyecto-final-kubecaf-express-abre-tu-suc-25206b723b.svg)
 
 > ⬅️ [Anterior: Semana 06](../semana-06-helm/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md)
 

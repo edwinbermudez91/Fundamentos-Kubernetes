@@ -1,4 +1,4 @@
-# ☕ Semana 02: Despliegues sin Caídas y Autorreparación
+# ![☕ Semana 02: Despliegues sin Caídas y Autorreparación](../recursos/titulos/readme-semana-02-despliegues-sin-ca-das-y-autorre-3cc8694f12.svg)
 
 > ⬅️ [Anterior: Semana 01](../semana-01-arquitectura/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 03](../semana-03-services-gateway/README.md) ➡️
 

@@ -1,4 +1,4 @@
-# 🎓 Proyecto Final KubeCafé Express — @criguex
+# ![🎓 Proyecto Final KubeCafé Express — @criguex](../../../../recursos/titulos/readme-proyecto-final-kubecaf-express-criguex-620d793693.svg)
 
 - **Participante:** Cristian Guerra (`@criguex`)
 - **Sucursal:** `KubeCafé by criguex`

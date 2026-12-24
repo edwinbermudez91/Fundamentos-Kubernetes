@@ -1,4 +1,4 @@
-# 🧪 Ejemplos Prácticos de la Semana 02: Deployments y Auto-Curación
+# ![🧪 Ejemplos Prácticos de la Semana 02: Deployments y Auto-Curación](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-02-deploym-878a5ad8ac.svg)
 
 ¡Bienvenido a la carpeta de laboratorios de la **Semana 02**! Aquí aprenderás a operar Kubernetes como se hace en las empresas reales: con **Deployments**, réplicas garantizadas, cero tiempo de inactividad (*Zero Downtime*) y recuperación automática de fallos (*Self-Healing*).
 

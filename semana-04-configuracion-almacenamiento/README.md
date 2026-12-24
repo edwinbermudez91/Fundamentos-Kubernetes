@@ -1,4 +1,4 @@
-# 💾 Semana 04: Configuración y Datos Persistentes (`ConfigMaps`, `Secrets`, `Volumes` y `PV/PVC`)
+# ![💾 Semana 04: Configuración y Datos Persistentes (ConfigMaps, Secrets, Volumes y PV/PVC)](../recursos/titulos/readme-semana-04-configuraci-n-y-datos-persistent-79ebfaedeb.svg)
 
 > ⬅️ [Anterior: Semana 03](../semana-03-services-gateway/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 05](../semana-05-operacion-seguridad/README.md) ➡️
 

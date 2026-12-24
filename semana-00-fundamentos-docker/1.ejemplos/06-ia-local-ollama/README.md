@@ -1,4 +1,4 @@
-# 🤖 Ejemplo 06: IA Local en Docker con Ollama (Asistente DevOps sin GPU)
+# ![🤖 Ejemplo 06: IA Local en Docker con Ollama (Asistente DevOps sin GPU)](../../../recursos/titulos/readme-ejemplo-06-ia-local-en-docker-con-ollama-a-237eaacd33.svg)
 
 En este laboratorio vas a correr un **modelo de lenguaje (LLM) dentro de un contenedor Docker**, usando solo la CPU, sin instalar Python, CUDA ni drivers de GPU. Luego crearás tu propio asistente **`devops-mini`** especializado en Linux, Docker y Kubernetes, y lo consultarás por terminal y por su **API REST**.
 

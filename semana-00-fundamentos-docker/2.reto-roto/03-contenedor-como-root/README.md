@@ -1,4 +1,4 @@
-# 🎯 Reto 3: El contenedor vulnerable que corre como root
+# ![🎯 Reto 3: El contenedor vulnerable que corre como root](../../../recursos/titulos/readme-reto-3-el-contenedor-vulnerable-que-corre-b88c010bc1.svg)
 
 * **Dificultad:** 🟡 Intermedio
 * **Archivo:** [`Dockerfile`](./Dockerfile)

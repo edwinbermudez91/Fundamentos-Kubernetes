@@ -1,4 +1,4 @@
-# 🌱 Semana 1: El motor por dentro y tu primer Pod
+# ![🌱 Semana 1: El motor por dentro y tu primer Pod](../recursos/titulos/readme-semana-1-el-motor-por-dentro-y-tu-primer-p-ec542b058b.svg)
 
 > ⬅️ [Anterior: Semana 00](../semana-00-fundamentos-docker/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 02](../semana-02-deployments/README.md) ➡️
 

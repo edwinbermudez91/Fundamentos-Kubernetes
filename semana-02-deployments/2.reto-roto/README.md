@@ -1,4 +1,4 @@
-# 💥 Retos Rotos de la Semana 02: Deployments y Réplicas
+# ![💥 Retos Rotos de la Semana 02: Deployments y Réplicas](../../recursos/titulos/readme-retos-rotos-de-la-semana-02-deployments-y-7037a3751a.svg)
 
 ¡Bienvenido al laboratorio de investigación de incidentes de la **Semana 02**! Aquí aprenderás a depurar los **4 fallos y trampas más comunes** que ocurren al declarar y actualizar Deployments en Kubernetes.
 

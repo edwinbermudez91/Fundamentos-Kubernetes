@@ -1,4 +1,4 @@
-# 🛠️ Prepara tu Laboratorio de Kubernetes — Semana 01
+# ![🛠️ Prepara tu Laboratorio de Kubernetes — Semana 01](../../recursos/titulos/readme-prepara-tu-laboratorio-de-kubernetes-seman-012f0e1503.svg)
 
 ¡Bienvenido a la guía de alistamiento de tu entorno local! Aquí dejarás listas las herramientas esenciales de todo ingeniero Cloud Native: **`kubectl`**, **`kind`**, **`kubectx` / `kubens`**, **`k9s`**, **`stern`** y **`Headlamp`**.
 

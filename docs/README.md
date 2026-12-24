@@ -1,4 +1,4 @@
-# 🧭 Desarrollo de KubeCafé
+# ![🧭 Desarrollo de KubeCafé](../recursos/titulos/readme-desarrollo-de-kubecaf-946b10e46f.svg)
 
 > 🏠 [Inicio](../README.md) · 🤝 [Guía para estudiantes](../CONTRIBUTING.md) · 🛡️ [Reportar una vulnerabilidad](../SECURITY.md)
 

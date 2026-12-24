@@ -1,4 +1,4 @@
-# ⚓ Ejemplo 05: Registro y Publicación de Imágenes con Harbor (Tag, Push y Pull)
+# ![⚓ Ejemplo 05: Registro y Publicación de Imágenes con Harbor (Tag, Push y Pull)](../../../recursos/titulos/readme-ejemplo-05-registro-y-publicaci-n-de-im-ge-f69d6757a9.svg)
 
 En este laboratorio aprenderás cómo almacenar, versionar, escanear y distribuir de forma segura las imágenes que construiste en los laboratorios anteriores (`01`, `02`, `03` y `04`) utilizando **Harbor**, el registro de contenedores empresarial de código abierto graduado de la **CNCF**.
 

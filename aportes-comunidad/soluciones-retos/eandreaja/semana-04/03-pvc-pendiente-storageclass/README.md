@@ -1,4 +1,4 @@
-# Reto 03: PersistentVolumeClaim atascado en Pending
+# ![Reto 03: PersistentVolumeClaim atascado en Pending](../../../../../recursos/titulos/readme-reto-03-persistentvolumeclaim-atascado-en-77f4c1bb32.svg)
 
 ## Síntoma
 

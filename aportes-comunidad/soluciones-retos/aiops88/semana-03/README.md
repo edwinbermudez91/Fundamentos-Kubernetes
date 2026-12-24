@@ -1,4 +1,4 @@
-# Semana 03 — Redes en K8s: Services y Gateway API
+# ![Semana 03 — Redes en K8s: Services y Gateway API](../../../../recursos/titulos/readme-semana-03-redes-en-k8s-services-y-gateway-c907f0f247.svg)
 
 ## Modelo
 

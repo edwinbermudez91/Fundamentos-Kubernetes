@@ -1,4 +1,4 @@
-# Reto 01: liveness probe con ruta rota
+# ![Reto 01: liveness probe con ruta rota](../../../../../recursos/titulos/readme-reto-01-liveness-probe-con-ruta-rota-418ce8ada5.svg)
 
 ## Qué pasaba
 

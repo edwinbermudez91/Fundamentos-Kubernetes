@@ -1,4 +1,4 @@
-# Reto 3: el Pod demasiado exigente (Pending)
+# ![Reto 3: el Pod demasiado exigente (Pending)](../../../../../recursos/titulos/readme-reto-3-el-pod-demasiado-exigente-pending-fa116ba0ff.svg)
 
 Mi solución del reto, semana 01 (@eandreaja).
 

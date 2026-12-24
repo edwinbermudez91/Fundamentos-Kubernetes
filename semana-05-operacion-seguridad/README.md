@@ -1,4 +1,4 @@
-# 🛡️ Semana 05: Salud, Límites, Seguridad y RBAC (`Probes`, `Quotas`, `SecurityContext`, `NetworkPolicy`, `RBAC`)
+# ![🛡️ Semana 05: Salud, Límites, Seguridad y RBAC (Probes, Quotas, SecurityContext, NetworkPolicy, RBAC)](../recursos/titulos/readme-semana-05-salud-l-mites-seguridad-y-rbac-p-ce5db48a95.svg)
 
 > ⬅️ [Anterior: Semana 04](../semana-04-configuracion-almacenamiento/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 06](../semana-06-helm/README.md) ➡️
 

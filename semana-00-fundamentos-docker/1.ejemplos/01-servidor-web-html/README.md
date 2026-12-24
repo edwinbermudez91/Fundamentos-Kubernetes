@@ -1,4 +1,4 @@
-# 🌐 Ejemplo 01: Servidor Web Estático con Nginx
+# ![🌐 Ejemplo 01: Servidor Web Estático con Nginx](../../../recursos/titulos/readme-ejemplo-01-servidor-web-est-tico-con-nginx-8c4bca599f.svg)
 
 En este primer laboratorio aprenderás las directivas más fundamentales de Docker: `FROM`, `COPY`, `EXPOSE` y `CMD`, empaquetando una página web HTML servida por **Nginx** sobre **Alpine Linux**.
 

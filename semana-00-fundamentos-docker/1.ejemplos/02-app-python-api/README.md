@@ -1,4 +1,4 @@
-# ☕ Ejemplo 02: API REST en Python con Buenas Prácticas de Producción
+# ![☕ Ejemplo 02: API REST en Python con Buenas Prácticas de Producción](../../../recursos/titulos/readme-ejemplo-02-api-rest-en-python-con-buenas-p-72258840f4.svg)
 
 En este laboratorio aprenderás a empaquetar un microservicio en Python aplicando las **mejores prácticas de seguridad para producción y Kubernetes**: ejecución con usuario sin privilegios (*non-root*), parametrización con variables de entorno (`ENV`), limpieza de contexto con `.dockerignore` y gestión de procesos PID 1.
 

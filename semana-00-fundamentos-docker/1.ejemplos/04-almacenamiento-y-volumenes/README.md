@@ -1,4 +1,4 @@
-# 💾 Ejemplo 04: Almacenamiento y Volúmenes en Docker
+# ![💾 Ejemplo 04: Almacenamiento y Volúmenes en Docker](../../../recursos/titulos/readme-ejemplo-04-almacenamiento-y-vol-menes-en-d-d9e6cf34ab.svg)
 
 En este laboratorio aprenderás la diferencia crítica entre el **almacenamiento efímero** de un contenedor y el **almacenamiento persistente** con **Named Volumes** y **Bind Mounts**.
 

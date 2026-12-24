@@ -1,4 +1,4 @@
-# Reto 4: el HTTPRoute que apunta a una puerta fantasma
+# ![Reto 4: el HTTPRoute que apunta a una puerta fantasma](../../../../../recursos/titulos/readme-reto-4-el-httproute-que-apunta-a-una-puert-08efefd4f0.svg)
 
 Mi solución del reto, semana 03 (@eandreaja).
 

@@ -1,4 +1,4 @@
-# Semana 05 — Operación, Salud y Seguridad
+# ![Semana 05 — Operación, Salud y Seguridad](../../../../recursos/titulos/readme-semana-05-operaci-n-salud-y-seguridad-ab0a274034.svg)
 
 ## Modelo
 

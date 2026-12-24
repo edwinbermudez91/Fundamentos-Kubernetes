@@ -1,4 +1,4 @@
-# 🏆 Soluciones de Retos y Portafolios de la Comunidad
+# ![🏆 Soluciones de Retos y Portafolios de la Comunidad](../../recursos/titulos/readme-soluciones-de-retos-y-portafolios-de-la-co-3316e13f91.svg)
 
 <div align="center">
 

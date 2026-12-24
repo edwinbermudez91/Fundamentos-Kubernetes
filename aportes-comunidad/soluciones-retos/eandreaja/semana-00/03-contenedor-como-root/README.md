@@ -1,4 +1,4 @@
-# Reto 3: el contenedor que corre como root
+# ![Reto 3: el contenedor que corre como root](../../../../../recursos/titulos/readme-reto-3-el-contenedor-que-corre-como-root-369070e9ad.svg)
 
 Mi solución del reto, semana 00 (@eandreaja).
 

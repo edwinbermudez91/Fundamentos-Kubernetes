@@ -1,4 +1,4 @@
-# Semana 01 — Arquitectura de Kubernetes y Pods
+# ![Semana 01 — Arquitectura de Kubernetes y Pods](../../../../recursos/titulos/readme-semana-01-arquitectura-de-kubernetes-y-pod-f9f7ef0f6a.svg)
 
 ## Modelo de diagnóstico
 

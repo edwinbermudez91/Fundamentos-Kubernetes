@@ -1,4 +1,4 @@
-# Reto 01: Chart.yaml con metadatos rotos
+# ![Reto 01: Chart.yaml con metadatos rotos](../../../../../recursos/titulos/readme-reto-01-chart-yaml-con-metadatos-rotos-61c3e02f6f.svg)
 
 ## Qué pasaba
 

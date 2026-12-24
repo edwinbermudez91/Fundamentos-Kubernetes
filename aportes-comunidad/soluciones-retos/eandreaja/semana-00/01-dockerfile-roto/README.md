@@ -1,4 +1,4 @@
-# Reto 1: el contenedor que se apaga solo al instante (PID 1)
+# ![Reto 1: el contenedor que se apaga solo al instante (PID 1)](../../../../../recursos/titulos/readme-reto-1-el-contenedor-que-se-apaga-solo-al-8bb84e4207.svg)
 
 Mi solución del reto, semana 00 (@eandreaja).
 

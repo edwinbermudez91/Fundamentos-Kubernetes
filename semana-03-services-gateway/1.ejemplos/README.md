@@ -1,4 +1,4 @@
-# 🧪 Ejemplos Prácticos de la Semana 03: Services, CoreDNS y Gateway API
+# ![🧪 Ejemplos Prácticos de la Semana 03: Services, CoreDNS y Gateway API](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-03-service-22af51cbae.svg)
 
 ¡Bienvenido a los laboratorios de redes de la **Semana 03**! Aquí conectarás tus Deployments de forma interna y externa sin depender nunca de las IPs cambiantes de los Pods.
 

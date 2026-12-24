@@ -1,4 +1,4 @@
-# 🐳 Semana 0: Fundamentos de Docker — De Código a Contenedor para Kubernetes
+# ![🐳 Semana 0: Fundamentos de Docker — De Código a Contenedor para Kubernetes](../recursos/titulos/readme-semana-0-fundamentos-de-docker-de-c-digo-a-1fed713e66.svg)
 
 > 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 01](../semana-01-arquitectura/README.md) ➡️
 

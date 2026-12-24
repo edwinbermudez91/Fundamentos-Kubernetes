@@ -1,4 +1,4 @@
-# 🎓 Certificados Verificables — Fundamentos de Docker y Kubernetes
+# ![🎓 Certificados Verificables — Fundamentos de Docker y Kubernetes](../recursos/titulos/readme-certificados-verificables-fundamentos-de-d-969f83aff2.svg)
 
 ¿Completaste el recorrido de **De Cero a Capitán en Kubernetes** con **Cloud Native Medellín**? Aquí te explicamos paso a paso cómo obtener, descargar, compartir y verificar tu **Certificado de Participación oficial en PDF** (con identificador único y código QR).
 

@@ -1,4 +1,4 @@
-# 💥 Retos Rotos de la Semana 03: Redes, Services y Gateway API
+# ![💥 Retos Rotos de la Semana 03: Redes, Services y Gateway API](../../recursos/titulos/readme-retos-rotos-de-la-semana-03-redes-services-392fe934ee.svg)
 
 ¡Bienvenido al laboratorio de investigación de incidentes de red de la **Semana 03**! Aquí aprenderás a diagnosticar y reparar los **4 fallos de conectividad más comunes** en Kubernetes.
 

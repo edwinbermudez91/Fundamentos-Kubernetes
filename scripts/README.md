@@ -1,4 +1,4 @@
-# ⚙️ Scripts de Automatización y Validación
+# ![⚙️ Scripts de Automatización y Validación](../recursos/titulos/readme-scripts-de-automatizaci-n-y-validaci-n-95f225c4e7.svg)
 
 > 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · 🏆 [Asistentes](../ASISTENTES.md)
 

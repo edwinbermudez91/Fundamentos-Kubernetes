@@ -1,4 +1,4 @@
-# 🧰 Recursos, Guías Técnicas y Simulador — KubeCafé
+# ![🧰 Recursos, Guías Técnicas y Simulador — KubeCafé](titulos/readme-recursos-gu-as-t-cnicas-y-simulador-kubeca-4ca94baa62.svg)
 
 > 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · 🏆 [Asistentes](../ASISTENTES.md)
 

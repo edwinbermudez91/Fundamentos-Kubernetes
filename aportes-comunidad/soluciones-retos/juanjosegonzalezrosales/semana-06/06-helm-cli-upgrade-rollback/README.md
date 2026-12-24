@@ -1,4 +1,4 @@
-# ⌨️ Reto 06 (Interactivo por Comandos CLI): Upgrade, History y Rollback en Helm
+# ![⌨️ Reto 06 (Interactivo por Comandos CLI): Upgrade, History y Rollback en Helm](../../../../../recursos/titulos/readme-reto-06-interactivo-por-comandos-cli-upgra-6d00922e6d.svg)
 
 ## 🎯 Misión
 1. Instala la versión inicial estable (`v1`) del Chart:

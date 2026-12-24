@@ -1,4 +1,4 @@
-# 🎯 Reto 5: El puerto fantasma y la trampa del localhost (`127.0.0.1` vs `0.0.0.0`)
+# ![🎯 Reto 5: El puerto fantasma y la trampa del localhost (127.0.0.1 vs 0.0.0.0)](../../../recursos/titulos/readme-reto-5-el-puerto-fantasma-y-la-trampa-del-4889b1815c.svg)
 
 * **Dificultad:** 🟢 Principiante / 🟡 Intermedio
 * **Archivos:** [`Dockerfile`](./Dockerfile) y [`app.py`](./app.py)

@@ -1,4 +1,4 @@
-# Semana 02 — Deployments, Réplicas y Autorreparación
+# ![Semana 02 — Deployments, Réplicas y Autorreparación](../../../../recursos/titulos/readme-semana-02-deployments-r-plicas-y-autorrepa-3c53745ad4.svg)
 
 ## Modelo
 

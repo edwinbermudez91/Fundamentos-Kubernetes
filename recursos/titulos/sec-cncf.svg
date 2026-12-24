@@ -1,17 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="58" viewBox="0 0 840 58" role="img" aria-label="Tu Ruta CNCF (KCNA · CKAD · CKA · CKNE · CKS)">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="104" viewBox="0 0 840 104" role="img" aria-label="Tu Ruta CNCF (KCNA · CKAD · CKA · CKNE · CKS)">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0F172A"/>
-      <stop offset="100%" stop-color="#1E293B"/>
-    </linearGradient>
-    <linearGradient id="line" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#A855F7"/>
-      <stop offset="100%" stop-color="#A855F7" stop-opacity="0"/>
+    <linearGradient id="bg">
+      <stop stop-color="#101c33"/>
+      <stop offset="1" stop-color="#091222"/>
     </linearGradient>
   </defs>
-  <rect width="840" height="58" rx="8" fill="url(#bg)"/>
-  <rect x="0" y="0" width="7" height="58" rx="3.5" fill="#A855F7"/>
-  <rect x="7" y="55" width="820" height="2" fill="url(#line)"/>
-  <text x="24" y="21" fill="#D8B4FE" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="600" letter-spacing="1.2">SIGUIENTE NIVEL</text>
-  <text x="24" y="43" fill="#F1F5F9" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="20" font-weight="600" letter-spacing="0.2">Tu Ruta CNCF (KCNA · CKAD · CKA · CKNE · CKS)</text>
+  <rect width="840" height="104" rx="15" fill="url(#bg)"/>
+  <g fill="#C4B5FD">
+    <rect x="22" y="22" width="60" height="60" rx="15"/>
+    <path d="M12 2l9 5v10l-9 5-9-5V7z M8 12h8 M12 8v8" transform="translate(35 35) scale(1.3)" fill="none" stroke="#0b192e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="103" y="21" width="2" height="62" opacity=".4"/>
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="700">
+      <text x="128" y="34" font-size="14" letter-spacing="1.6">SIGUIENTE NIVEL</text>
+      <text x="127" y="76" fill="#fff" font-size="29">Tu Ruta CNCF (KCNA · CKAD · CKA · CKNE · CKS)</text>
+    </g>
+  </g>
 </svg>

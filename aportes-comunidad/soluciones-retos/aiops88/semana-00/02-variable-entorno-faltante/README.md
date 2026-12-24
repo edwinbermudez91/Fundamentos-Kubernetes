@@ -1,4 +1,4 @@
-# Reto 02 · Variable de entorno faltante — Solución de aiops88 - Airy Nieves
+# ![Reto 02 · Variable de entorno faltante — Solución de aiops88 - Airy Nieves](../../../../../recursos/titulos/readme-reto-02-variable-de-entorno-faltante-soluc-195a1be9f4.svg)
 
 ## Síntoma
 ¿Qué pasaba al correr el contenedor? ¿Qué código de salida daba?

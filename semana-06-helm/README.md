@@ -1,4 +1,4 @@
-# ⚓ Semana 06: Empaquetado y Despliegues con Helm (`Charts`, `Values`, `Templates` y `Releases`)
+# ![⚓ Semana 06: Empaquetado y Despliegues con Helm (Charts, Values, Templates y Releases)](../recursos/titulos/readme-semana-06-empaquetado-y-despliegues-con-he-be282f7ac5.svg)
 
 > ⬅️ [Anterior: Semana 05](../semana-05-operacion-seguridad/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Proyecto Final](../proyecto-final/README.md) ➡️
 

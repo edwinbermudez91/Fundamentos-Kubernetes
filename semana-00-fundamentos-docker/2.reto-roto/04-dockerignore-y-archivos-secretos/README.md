@@ -1,4 +1,4 @@
-# 🎯 Reto 4: La fuga de secretos y contexto pesado por falta de `.dockerignore`
+# ![🎯 Reto 4: La fuga de secretos y contexto pesado por falta de .dockerignore](../../../recursos/titulos/readme-reto-4-la-fuga-de-secretos-y-contexto-pesa-dae12c903a.svg)
 
 * **Dificultad:** 🟢 Principiante / 🟡 Intermedio
 * **Archivos:** [`Dockerfile`](./Dockerfile) y [`.env`](./.env)

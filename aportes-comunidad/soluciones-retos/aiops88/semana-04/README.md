@@ -1,4 +1,4 @@
-# Semana 04 — Configuración y Almacenamiento
+# ![Semana 04 — Configuración y Almacenamiento](../../../../recursos/titulos/readme-semana-04-configuraci-n-y-almacenamiento-88ba9a3f32.svg)
 
 ## Modelo
 

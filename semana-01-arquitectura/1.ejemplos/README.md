@@ -1,4 +1,4 @@
-# 📂 Ejemplos Prácticos de Pods: Modo Imperativo vs. Declarativo (Semana 1)
+# ![📂 Ejemplos Prácticos de Pods: Modo Imperativo vs. Declarativo (Semana 1)](../../recursos/titulos/readme-ejemplos-pr-cticos-de-pods-modo-imperativo-ed8b1c8992.svg)
 
 En esta carpeta aprenderás las dos formas de trabajar con Kubernetes (**Modo Imperativo / Interactivo** y **Modo Declarativo**), los trucos de productividad en terminal (`--help`, `explain`, `--recursive`, `--dry-run`, exportación a archivos) y una colección progresiva de manifiestos YAML para dominar los **Pods**.
 

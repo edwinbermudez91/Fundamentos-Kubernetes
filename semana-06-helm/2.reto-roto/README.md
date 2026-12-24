@@ -1,4 +1,4 @@
-# 💥 Retos Rotos de la Semana 06: Helm (`+60 XP`)
+# ![💥 Retos Rotos de la Semana 06: Helm (+60 XP)](../../recursos/titulos/readme-retos-rotos-de-la-semana-06-helm-60-xp-53a93d7e60.svg)
 
 Aquí tienes **6 retos prácticos de Helm** (4 de reparación de Charts/templates y 2 retos interactivos con `helm test` y comandos CLI de `upgrade`/`rollback`).
 

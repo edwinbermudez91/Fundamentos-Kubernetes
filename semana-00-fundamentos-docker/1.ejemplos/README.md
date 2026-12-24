@@ -1,4 +1,4 @@
-# 📂 Laboratorios y Ejemplos Prácticos de Docker (Semana 0)
+# ![📂 Laboratorios y Ejemplos Prácticos de Docker (Semana 0)](../../recursos/titulos/readme-laboratorios-y-ejemplos-pr-cticos-de-docke-084661161d.svg)
 
 En esta carpeta encontrarás los **6 laboratorios prácticos oficiales** de la Semana 0, organizados de forma incremental. Cada laboratorio está diseñado para resolver un problema real de empaquetado, redes, persistencia, seguridad o distribución antes de dar el salto a Kubernetes.
 

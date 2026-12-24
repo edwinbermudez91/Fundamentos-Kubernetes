@@ -1,4 +1,4 @@
-# Reto 3: el NodePort que no entra en el rango
+# ![Reto 3: el NodePort que no entra en el rango](../../../../../recursos/titulos/readme-reto-3-el-nodeport-que-no-entra-en-el-rang-8700fb584f.svg)
 
 Mi solución del reto, semana 03 (@eandreaja).
 

@@ -1,4 +1,4 @@
-# 🌐 Ejemplo 03: Redes en Docker y Comunicación entre Contenedores
+# ![🌐 Ejemplo 03: Redes en Docker y Comunicación entre Contenedores](../../../recursos/titulos/readme-ejemplo-03-redes-en-docker-y-comunicaci-n-37a8af95df.svg)
 
 En este laboratorio aprenderás cómo conectar dos o más contenedores entre sí usando **redes bridge personalizadas** y cómo funciona el **DNS interno de Docker**.
 

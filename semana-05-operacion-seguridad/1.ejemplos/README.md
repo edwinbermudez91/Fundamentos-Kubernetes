@@ -1,4 +1,4 @@
-# 🧪 Ejemplos Prácticos de la Semana 05: Operación, Límites y Seguridad
+# ![🧪 Ejemplos Prácticos de la Semana 05: Operación, Límites y Seguridad](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-05-operaci-1deb97af58.svg)
 
 ¡Bienvenido a los laboratorios de la **Semana 05**!  
 Esta guía está pensada paso a paso para principiantes, explicando **qué es cada campo de los manifiestos YAML**, **qué hace cada comando** y **qué respuesta debes esperar en tu terminal**.

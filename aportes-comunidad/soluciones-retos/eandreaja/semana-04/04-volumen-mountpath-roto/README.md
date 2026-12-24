@@ -1,4 +1,4 @@
-# Reto 04: volumeMounts no coincide con volumes
+# ![Reto 04: volumeMounts no coincide con volumes](../../../../../recursos/titulos/readme-reto-04-volumemounts-no-coincide-con-volum-262b977bdd.svg)
 
 ## Síntoma
 

@@ -1,4 +1,4 @@
-# 💥 Retos Rotos de la Semana 04: Configuración y Almacenamiento Persistente
+# ![💥 Retos Rotos de la Semana 04: Configuración y Almacenamiento Persistente](../../recursos/titulos/readme-retos-rotos-de-la-semana-04-configuraci-n-aac398766f.svg)
 
 ¡Bienvenido al laboratorio de diagnóstico de configuración y almacenamiento de la **Semana 04**! Aquí repararás los **5 fallos más comunes** con `ConfigMaps`, `Secrets`, `Volumes` y `PV/PVC`.
 
