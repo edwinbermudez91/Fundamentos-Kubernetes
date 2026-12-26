@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # 🚀 KubeCafé Lab Manager v1.4 — Asistente por semanas, diagnóstico y componentes Cloud Native
+# Por Edwin Bermúdez · EHBC Tecnología (@edwinbermudez91) · Cloud Native Medellín
+# https://github.com/edwinbermudez91/Fundamentos-Kubernetes
 # Compatible 100% con comandos y perfiles de v1.2 (menu, create, recreate, status, doctor, verify, headlamp, delete, install, repair).
 set -Eeuo pipefail
 
@@ -49,11 +51,14 @@ print_banner() {
   local line
   line="$(repeat_char '─' "$w")"
   local t1="☕ KubeCafé Lab Manager  v$SCRIPT_VERSION"
-  local t2="Cloud Native Medellín · $sub"
+  local t2="EHBC Tecnología · @edwinbermudez91"
+  local t3="Cloud Native Medellín · $sub"
   if (( ${#t2} > w - 4 )); then t2="${t2:0:$((w - 7))}..."; fi
+  if (( ${#t3} > w - 4 )); then t3="${t3:0:$((w - 7))}..."; fi
   printf '\n  %s╭%s╮%s\n' "$accent" "$line" "$reset"
   printf '  %s│%s  %s%s%s%*s%s│%s\n' "$accent" "$reset" "$bold" "$t1" "$reset" "$(( w - 3 - ${#t1} > 0 ? w - 3 - ${#t1} : 0 ))" '' "$accent" "$reset"
-  printf '  %s│%s  %s%s%s%*s%s│%s\n' "$accent" "$reset" "$muted" "$t2" "$reset" "$(( w - 2 - ${#t2} > 0 ? w - 2 - ${#t2} : 0 ))" '' "$accent" "$reset"
+  printf '  %s│%s  %s%s%s%*s%s│%s\n' "$accent" "$reset" "$accent" "$t2" "$reset" "$(( w - 2 - ${#t2} > 0 ? w - 2 - ${#t2} : 0 ))" '' "$accent" "$reset"
+  printf '  %s│%s  %s%s%s%*s%s│%s\n' "$accent" "$reset" "$muted" "$t3" "$reset" "$(( w - 2 - ${#t3} > 0 ? w - 2 - ${#t3} : 0 ))" '' "$accent" "$reset"
   printf '  %s╰%s╯%s\n' "$accent" "$line" "$reset"
 }
 
