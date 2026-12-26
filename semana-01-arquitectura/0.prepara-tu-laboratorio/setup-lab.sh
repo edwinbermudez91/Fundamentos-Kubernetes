@@ -858,7 +858,7 @@ menu() {
         cilium)         kubectl --kubeconfig "$tmp_kc" -n kube-system get daemonset cilium >/dev/null 2>&1 ;;
         calico)         kubectl --kubeconfig "$tmp_kc" -n kube-system get daemonset calico-node >/dev/null 2>&1 ;;
         loadbalancer)   kubectl --kubeconfig "$tmp_kc" get ciliumloadbalancerippool kubecafe-docker-pool >/dev/null 2>&1 ;;
-        prometheus)     kubectl --kubeconfig "$tmp_kc" -n "$PROMETHEUS_NS" get pods -l app.kubernetes.io/name=prometheus --no-headers 2>/dev/null | grep -q . ;;
+        prometheus)     kubectl --kubeconfig "$tmp_kc" -n "$PROMETHEUS_NS" get pods -l app.kubernetes.io/name=prometheus --no-headers 2>/dev/null | grep . >/dev/null ;;
         grafana)        kubectl --kubeconfig "$tmp_kc" -n "$PROMETHEUS_NS" get deployment "${PROMETHEUS_RELEASE}-grafana" >/dev/null 2>&1 ;;
         argocd)         kubectl --kubeconfig "$tmp_kc" -n "$ARGOCD_NS" get deployment argocd-server >/dev/null 2>&1 ;;
         harbor)         kubectl --kubeconfig "$tmp_kc" -n "$HARBOR_NS" get deployment harbor-core >/dev/null 2>&1 ;;
@@ -1167,7 +1167,7 @@ healthy() {
       { [[ "$INSTALL_LB" == N ]] || [[ -n "$(kubectl -n kube-system get svc headlamp -o jsonpath='{.status.loadBalancer.ingress[0].ip}')" ]]; } ;;
     prometheus)
       kubectl get ns "$PROMETHEUS_NS" >/dev/null 2>&1 &&
-      kubectl -n "$PROMETHEUS_NS" get pods -l app.kubernetes.io/name=prometheus --no-headers 2>/dev/null | grep -q "Running" ;;
+      kubectl -n "$PROMETHEUS_NS" get pods -l app.kubernetes.io/name=prometheus --no-headers 2>/dev/null | grep "Running" >/dev/null ;;
     grafana)
       kubectl get ns "$PROMETHEUS_NS" >/dev/null 2>&1 &&
       ready "deployment/${PROMETHEUS_RELEASE}-grafana" "$PROMETHEUS_NS" ;;
@@ -1484,7 +1484,7 @@ prepare_week() {
       field "Objetivo" "StorageClass, PVC y StatefulSet"
       [[ "$EXISTS" == S ]] || fail "Crea primero tu clúster."
       connect; load_plan
-      kubectl get sc -o name | grep -q . || fail "No hay StorageClass configurado."
+      kubectl get sc -o name | grep . >/dev/null || fail "No hay StorageClass configurado."
       echo "  ${good}✓${reset}  StorageClass disponible ($(kubectl get sc -o jsonpath='{.items[0].metadata.name}'))"
       if healthy nodes; then
         echo "  ${good}✓${reset}  Nodos Ready para montar volúmenes"
@@ -1539,6 +1539,49 @@ prepare_week() {
 }
 
 # Verifica funcionalmente una semana con recursos temporales autolimpiables.
+default_storage_class() {
+  kubectl get sc -o jsonpath='{range .items[*]}{.metadata.annotations.storageclass\.kubernetes\.io/is-default-class}{"\n"}{end}' |
+    grep -Fx true >/dev/null
+}
+
+# WaitForFirstConsumer necesita un Pod para aprovisionar el volumen.
+verify_storage() (
+  local pvc="kc-pvc-$RANDOM-$$" probe="kc-storage-$RANDOM-$$"
+  kubectl create -f - <<EOF || return 1
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: $pvc
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 100Mi
+EOF
+  trap 'kubectl delete pvc "$pvc" --ignore-not-found --wait=false' EXIT
+  kubectl create -f - <<EOF || return 1
+apiVersion: v1
+kind: Pod
+metadata:
+  name: $probe
+spec:
+  restartPolicy: Never
+  containers:
+    - name: writer
+      image: busybox:1.37
+      command: ["sh", "-ec", "echo ok > /data/test && grep -Fx ok /data/test"]
+      volumeMounts:
+        - {name: data, mountPath: /data}
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: $pvc
+EOF
+  trap 'kubectl delete pod/"$probe" pvc/"$pvc" --ignore-not-found --wait=false' EXIT
+  kubectl wait --for=jsonpath='{.status.phase}'=Bound "pvc/$pvc" --timeout=90s &&
+    kubectl wait --for=jsonpath='{.status.phase}'=Succeeded "pod/$probe" --timeout=90s
+)
+
 verify_week() {
   local w="$1" ok=0 total=0
   section "🧪 Verificación funcional · Semana $w"
@@ -1578,8 +1621,7 @@ verify_week() {
       chk "Headlamp OK" healthy headlamp
       local probe="kc-dns-$RANDOM-$$"
       if kubectl run "$probe" --image=busybox:1.37 --restart=Never --command -- nslookup kubernetes.default.svc.cluster.local >/dev/null 2>&1; then
-        kubectl wait --for=jsonpath='{.status.phase}'=Succeeded "pod/$probe" --timeout=90s >/dev/null 2>&1 || true
-        chk "Resolución DNS desde Pod" kubectl logs "$probe"
+        chk "Resolución DNS desde Pod" kubectl wait --for=jsonpath='{.status.phase}'=Succeeded "pod/$probe" --timeout=90s
         kubectl delete pod "$probe" --ignore-not-found --wait=false >/dev/null 2>&1 || true
       else
         chk "Resolución DNS desde Pod" false
@@ -1603,21 +1645,12 @@ verify_week() {
       fi
       ;;
     04)
-      chk "StorageClass por defecto" kubectl get sc -o jsonpath='{.items[*].metadata.annotations.storageclass\.kubernetes\.io/is-default-class}'
-      local pvc="kc-pvc-$RANDOM-$$"
-      kubectl apply -f - >/dev/null 2>&1 <<EOF || true
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: $pvc
-spec:
-  accessModes: ["ReadWriteOnce"]
-  resources:
-    requests:
-      storage: 100Mi
-EOF
-      chk "PVC temporal creado" kubectl get pvc "$pvc"
-      kubectl delete pvc "$pvc" --ignore-not-found --wait=false >/dev/null 2>&1 || true
+      if default_storage_class; then
+        chk "StorageClass por defecto" true
+        chk "PVC enlazado y escritura desde Pod" verify_storage
+      else
+        chk "StorageClass por defecto" false
+      fi
       ;;
     05)
       if [[ "$CNI" == calico ]]; then
@@ -1918,7 +1951,7 @@ clean_week() {
     return 0
   fi
   local pods pvcs
-  pods="$(kubectl -n default get pods --no-headers -o custom-columns=:metadata.name 2>/dev/null | grep -E '^(kc-dns-|kubecafe-check-)' || true)"
+  pods="$(kubectl -n default get pods --no-headers -o custom-columns=:metadata.name 2>/dev/null | grep -E '^(kc-dns-|kc-storage-|kubecafe-check-)' || true)"
   if [[ -n "$pods" ]]; then
     while IFS= read -r p; do
       if [[ -n "$p" ]]; then kubectl -n default delete pod "$p" --ignore-not-found --wait=false >/dev/null 2>&1 || true; fi
@@ -1930,7 +1963,7 @@ clean_week() {
       if [[ -n "$p" ]]; then kubectl -n default delete pvc "$p" --ignore-not-found --wait=false >/dev/null 2>&1 || true; fi
     done <<< "$pvcs"
   fi
-  echo "  ${good}✓${reset}  Recursos temporales (kc-dns-*, kubecafe-check-*, kc-pvc-*) limpiados en 'default'."
+  echo "  ${good}✓${reset}  Recursos temporales (kc-dns-*, kc-storage-*, kubecafe-check-*, kc-pvc-*) limpiados en 'default'."
 }
 
 for cmd in docker kind kubectl helm; do
@@ -2053,12 +2086,6 @@ if [[ "$ACTION" == guide ]]; then
   exit 0
 fi
 
-if [[ "$ACTION" == clean ]]; then
-  if [[ "$WEEK" != "00" && "$WEEK" != "06" ]]; then connect; fi
-  clean_week "$WEEK"
-  exit 0
-fi
-
 if [[ "$ACTION" == delete ]]; then confirm_delete "$CLUSTER_NAME"; fi
 umask 077
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/kubecafe.XXXXXXXX")"
@@ -2077,11 +2104,6 @@ fi
 
 if [[ "$ACTION" == prepare ]]; then
   prepare_week "$WEEK"
-  exit 0
-fi
-
-if [[ "$ACTION" == guide ]]; then
-  open_guide "$WEEK"
   exit 0
 fi
 
