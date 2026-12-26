@@ -102,6 +102,24 @@ esac
         for command in ("doctor", "diagnostico"):
             self.assertRegex(self.cli(command, "--name", "demo", "--dry-run"), r"Acción\s+doctor")
 
+    def test_cni_calico_y_versiones(self):
+        plan = self.cli("create", "--cni", "calico", "--calico-version", "v3.32.4", "--dry-run")
+        self.assertIn("Calico CNI (sin LB Cilium)", plan)
+        self.assertIn("LoadBalancer (omitido)", plan)
+        self.assertIn("v3.32.4", plan)
+        self.cli("create", "--cni", "calico", "--lb", "--dry-run", ok=False)
+        plan_k8s = self.cli("create", "--k8s-version", "v1.35.8", "--cilium-version", "1.20.4", "--dry-run")
+        self.assertIn("v1.35.8", plan_k8s)
+        self.assertIn("1.20.4", plan_k8s)
+        self.cli("create", "--k8s-version", "bad!ver", "--dry-run", ok=False)
+
+    def test_comandos_v15(self):
+        self.assertIn("complete -F _kubecafe_setup_lab", self.cli("completion", "bash"))
+        self.assertIn("#compdef setup-lab.sh", self.cli("completion", "zsh"))
+        self.assertIn("sin eliminar el clúster", self.cli("uninstall", "--name", "demo", "--component", "trivy", "--dry-run"))
+        self.assertIn("temporales de la semana 00", self.cli("clean", "--week", "00", "--dry-run"))
+        self.assertIn("consolas instaladas", self.cli("access", "--name", "demo", "--dry-run"))
+
 
 if __name__ == "__main__":
     unittest.main()

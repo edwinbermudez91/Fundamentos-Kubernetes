@@ -63,11 +63,11 @@ cd Fundamentos-Kubernetes
 bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 ```
 
-### ☕ Administrar el laboratorio con `setup-lab.sh` v1.4
+### ☕ Administrar el laboratorio con `setup-lab.sh` v1.5
 
 Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](https://github.com/charmbracelet/gum), podrás navegar con **flechas `↑↓ + Enter`**; si no, usa el menú numerado nativo en Bash). Usa `NO_COLOR=1 ./setup-lab.sh` para desactivar colores.
 
-#### 1. ¿Qué hace cada opción del menú (`0–12`)?
+#### 1. ¿Qué hace cada opción del menú (`0–14`)?
 
 | Opción | Sección | Qué realiza | ¿Modifica el clúster? | Equivalente CLI |
 | :-: | :--- | :--- | :-: | :--- |
@@ -77,12 +77,14 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 | **`[ 4]`** | Clúster y operación | Ejecuta `doctor` y lanza un Pod temporal `busybox` para probar resolución DNS (`kubernetes.default.svc.cluster.local`). Se limpia solo al terminar. | Temporal | `./setup-lab.sh verify --name NOMBRE` |
 | **`[ 5]`** | Clúster y operación | Despliega un componente base o extra v1.4 en un clúster existente (si ya funciona, no lo toca). | Sí (instala) | `./setup-lab.sh install --component COMP` |
 | **`[ 6]`** | Clúster y operación | Reinstala o corrige un componente dañado o faltante (`cilium`, `loadbalancer`, `metrics-server`, `headlamp` o extras v1.4). | Sí (repara) | `./setup-lab.sh repair --component COMP` |
-| **`[ 7]`** | Clúster y operación | Muestra la URL/IP de **Headlamp**, el comando de `port-forward` y cómo generar un token temporal de solo lectura. | No (solo lectura) | `./setup-lab.sh headlamp --name NOMBRE` |
-| **`[ 8]`** | Clúster y operación | Exporta un informe de diagnóstico saneado (**sin nombres de clúster, IPs, rutas ni tokens**) listo para pedir ayuda (`chmod 600`). | No (solo lectura) | `./setup-lab.sh export-diagnostics` |
+| **`[ 7]`** | Clúster y operación | Muestra URLs, túneles `port-forward` y comandos de acceso/password para **Headlamp**, **Grafana (`:30300`)**, **Argo CD** y **Harbor (`:30002`)** según estén instalados. | No (solo lectura) | `./setup-lab.sh access --name NOMBRE` |
+| **`[ 8]`** | Clúster y operación | Exporta un informe de diagnóstico saneado (**sin nombres de clúster, IPs, rutas ni tokens**), incluyendo CNI activo y versiones (`chmod 600`). | No (solo lectura) | `./setup-lab.sh export-diagnostics` |
 | **`[ 9]`** | Aprendizaje por semanas | Instala únicamente los componentes necesarios para la semana seleccionada (`00`–`06` o `final`). | Sí (prepara) | `./setup-lab.sh prepare --week 03` |
 | **`[10]`** | Aprendizaje por semanas | Valida los requisitos de la semana elegida usando recursos temporales que se eliminan al finalizar. | Temporal | `./setup-lab.sh verify --week 03` |
-| **`[11]`** | Zona de riesgo | Descarga primero las dependencias, pide escribir **`ELIMINAR nombre`**, borra el clúster elegido y lo vuelve a crear con el nuevo perfil. | **Sí (borra datos)** | `./setup-lab.sh recreate --name NOMBRE` |
-| **`[12]`** | Zona de riesgo | Lista los clústeres Kind detectados, pide escribir **`ELIMINAR nombre`** y elimina el clúster seleccionado. | **Sí (borra datos)** | `./setup-lab.sh delete --name NOMBRE` |
+| **`[11]`** | Mantenimiento y riesgo | Descarga primero las dependencias, pide escribir **`ELIMINAR nombre`**, borra el clúster elegido y lo vuelve a crear con el nuevo perfil. | **Sí (borra datos)** | `./setup-lab.sh recreate --name NOMBRE` |
+| **`[12]`** | Mantenimiento y riesgo | Lista los clústeres Kind detectados, pide escribir **`ELIMINAR nombre`** y elimina el clúster seleccionado. | **Sí (borra datos)** | `./setup-lab.sh delete --name NOMBRE` |
+| **`[13]`** | Mantenimiento y riesgo | Desinstala un componente (`headlamp`, `metrics-server`, `prometheus`, `grafana`, `argocd`, `harbor` o `trivy`) para liberar RAM sin borrar el clúster. | Sí (quita componente) | `./setup-lab.sh uninstall --component COMP` |
+| **`[14]`** | Aprendizaje por semanas | Limpia recursos temporales de prueba de una semana (`kc-dns-*`, `kubecafe-check-*`, `kc-pvc-*` y redes/volúmenes `kc-*` de Docker). | Sí (solo temporales) | `./setup-lab.sh clean --week 00` |
 | **`[ 0]`** | — | Sale del asistente sin realizar cambios. | No | — |
 
 > [!TIP]
@@ -173,11 +175,13 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 > | **Trivy Operator (chart)** | `--trivy-version` | `0.39.0` | `0.38.1` | `0.37.0` |
 
 > [!NOTE]
-> **Variables de entorno opcionales:**
+> **Variables de entorno y autocompletado:**
 > - `GRAFANA_PASSWORD` — contraseña admin de Grafana al instalar `prometheus`/`grafana`.
 > - `HARBOR_PASSWORD` — contraseña admin de Harbor al instalar `harbor`.
 > - `NO_COLOR=1` — desactiva colores ANSI y el modo Gum.
+> - `KUBECAFE_NO_UPDATE_CHECK=1` — omite la comprobación silenciosa de nueva versión al abrir el menú.
 > - `--output RUTA` — indica dónde guardar el informe de `export-diagnostics`.
+> - Autocompletado en terminal: `eval "$(./setup-lab.sh completion zsh)"` *(o `bash`)*.
 
 > **Conservación de prácticas:** repetir `create` valida tu perfil sin borrar recursos. El ConfigMap `kube-system/kubecafe-lab` guarda lo esperado. Los registros locales se guardan en `${XDG_STATE_HOME:-$HOME/.local/state}/kubecafe`; para compartir ayuda usa siempre **`./setup-lab.sh export-diagnostics`**.
 
