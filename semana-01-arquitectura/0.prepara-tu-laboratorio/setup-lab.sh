@@ -1303,6 +1303,49 @@ if [[ "$DO_HEADLAMP" == "S" ]]; then
     --namespace kube-system \
     --set service.type="$HL_SVC_TYPE"
 
+  # Permisos de solo lectura adicionales para que Headlamp muestre Gateway API, CRDs y recursos de Cilium.
+  kubectl apply -f - <<'EOF'
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubecafe-headlamp-readonly-extras
+rules:
+  - apiGroups: ["gateway.networking.k8s.io"]
+    resources:
+      - gatewayclasses
+      - gateways
+      - httproutes
+      - grpcroutes
+      - referencegrants
+      - backendtlspolicies
+      - backendtrafficpolicies
+      - tlsroutes
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apiextensions.k8s.io"]
+    resources: ["customresourcedefinitions"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["cilium.io"]
+    resources:
+      - ciliumloadbalancerippools
+      - ciliuml2announcementpolicies
+      - ciliumnetworkpolicies
+      - ciliumclusterwidenetworkpolicies
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: kubecafe-headlamp-readonly-extras
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: kubecafe-headlamp-readonly-extras
+subjects:
+  - kind: ServiceAccount
+    name: headlamp
+    namespace: kube-system
+EOF
+
   if [[ "$HL_SVC_TYPE" == LoadBalancer && -n "$(kubectl -n kube-system get svc headlamp -o jsonpath='{.spec.ports[0].nodePort}')" ]]; then
     kubectl patch svc headlamp -n kube-system --type=json \
       -p='[{"op":"replace","path":"/spec/allocateLoadBalancerNodePorts","value":false},{"op":"remove","path":"/spec/ports/0/nodePort"}]'
