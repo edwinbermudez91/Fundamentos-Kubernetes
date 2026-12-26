@@ -72,7 +72,7 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 | Opción | Sección | Qué realiza | ¿Modifica el clúster? | Equivalente CLI |
 | :-: | :--- | :--- | :-: | :--- |
 | **`[ 1]`** | Clúster y operación | Crea un clúster Kind con el perfil que elijas (`basico`, `completo` o `personalizado`). Pide el nombre (por defecto `kubecafe`). | Sí (crea) | `./setup-lab.sh create --profile completo` |
-| **`[ 2]`** | Clúster y operación | Muestra los nodos (`-o wide`) y los `Deployment`, `DaemonSet` y `Service` de `kube-system`. | No (solo lectura) | `./setup-lab.sh status --name NOMBRE` |
+| **`[ 2]`** | Clúster y operación | Muestra la tabla alineada de nodos (`Estado`, `Rol`, `Versión`), el CNI activo y el estado de todos los componentes del curso. | No (solo lectura) | `./setup-lab.sh status --name NOMBRE` |
 | **`[ 3]`** | Clúster y operación | Revisa herramientas locales, API, nodos, CoreDNS, Cilium, LoadBalancer, `metrics-server`, Headlamp y los extras v1.4, y sugiere reparaciones. | No (solo lectura) | `./setup-lab.sh doctor --name NOMBRE` |
 | **`[ 4]`** | Clúster y operación | Ejecuta `doctor` y lanza un Pod temporal `busybox` para probar resolución DNS (`kubernetes.default.svc.cluster.local`). Se limpia solo al terminar. | Temporal | `./setup-lab.sh verify --name NOMBRE` |
 | **`[ 5]`** | Clúster y operación | Despliega un componente base o extra v1.4 en un clúster existente (si ya funciona, no lo toca). | Sí (instala) | `./setup-lab.sh install --component COMP` |

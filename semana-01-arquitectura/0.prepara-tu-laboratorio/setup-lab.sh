@@ -1280,8 +1280,8 @@ export_diagnostics() {
 
 # Prepara solo los componentes necesarios para una semana específica.
 prepare_week() {
-  local w="$1"
-  local self="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+  local w="$1" self
+  self="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
   section "📚 Preparación Semana $w"
   case "$w" in
     00)
@@ -2082,7 +2082,8 @@ fetch() {
   if [[ -n "$cached" ]]; then cp "$dest" "$cached"; fi
 }
 helm_pull_cached() {
-  local chart="$1" repo="$2" ver="$3" dest_dir="$4" tgz="$dest_dir/$chart-$ver.tgz" cached=""
+  local chart="$1" repo="$2" ver="$3" dest_dir="$4"
+  local tgz="$dest_dir/$chart-$ver.tgz" cached=""
   if [[ -n "$CACHE_DIR" ]]; then
     mkdir -p "$CACHE_DIR"
     cached="$CACHE_DIR/$chart-$ver.tgz"
