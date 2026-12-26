@@ -183,7 +183,7 @@ El flujo semanal te permite alistar, comprobar y limpiar **solo lo que necesitas
 | **`01` · Arquitectura** | Comprueba nodos, CoreDNS e instala **Headlamp** si falta | Nodos Ready, CoreDNS, Headlamp y DNS desde Pod temporal | Pods `kc-dns-*` y `kubecafe-check-*` |
 | **`02` · Deployments** | Comprueba nodos e instala **`metrics-server`** si falta | Nodos Ready, `metrics-server` (`kubectl top`) y CoreDNS | Pods temporales en `default` |
 | **`03` · Networking** | **Cilium**: verifica CNI, Gateway API y LB. **Calico**: informa que LB/GatewayClass requieren Cilium | **Cilium**: CNI, CRDs Gateway API, IPPool y CoreDNS. **Calico**: CNI y CoreDNS | Pods temporales en `default` |
-| **`04` · Storage** | Verifica que exista una **`StorageClass`** y nodos Ready | `StorageClass` por defecto y PVC temporal | PVCs `kc-pvc-*` |
+| **`04` · Storage** | Verifica que exista una **`StorageClass`** y nodos Ready | `StorageClass` por defecto, PVC en estado `Bound` y lectura y escritura desde un Pod temporal | Pods `kc-storage-*` y PVCs `kc-pvc-*` |
 | **`05` · Seguridad** | Verifica CNI compatible (**Cilium o Calico**) y `metrics-server` | CNI (`NetworkPolicy`), `metrics-server` y RBAC (`auth can-i`) | Pods temporales en `default` |
 | **`06` · Helm** | Verifica **Helm CLI** *(no requiere Kind)* | Helm CLI, `helm lint` y `helm template` sobre `kubecafe-chart` | Sin recursos temporales locales |
 | **`final`** | Instala **Prometheus/Grafana, Argo CD, Harbor y Trivy** si faltan | Salud de los 5 componentes adicionales del Proyecto Final | Pods/PVCs temporales en `default` |

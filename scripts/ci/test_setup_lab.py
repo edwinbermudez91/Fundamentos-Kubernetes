@@ -22,6 +22,21 @@ echo "${0##*/} $*" >> "$HOME/calls"
 case "${0##*/} $1" in
   "docker info") echo "4 8200000000" ;;
   "kind get") echo "using docker due to KIND_EXPERIMENTAL_PROVIDER" >&2; echo "demo" ;;
+  "kubectl --request-timeout=10s"|"kubectl run"|"kubectl logs"|"kubectl delete") exit 0 ;;
+  "kubectl -n")
+    case "$*" in
+      *kubecafe-lab*) echo '0|N|N|N|S|||kindnet' ;;
+      *deployment/*) echo '1 1' ;;
+      *headlamp*) exit 0 ;;
+      *) exit 42 ;;
+    esac ;;
+  "kubectl get")
+    case "$2" in
+      nodes) printf 'True ' ;;
+      sc) echo false ;;
+      *) exit 42 ;;
+    esac ;;
+  "kubectl wait") exit 1 ;;
   "kind delete") exit 0 ;;
   "kind version"|"helm version"|"kubectl version") echo "test" ;;
   *) exit 42 ;;
@@ -35,6 +50,21 @@ esac
                                 text=True, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0 if ok else 1, result.stdout + result.stderr)
         return result.stdout + result.stderr
+
+    def test_dns_fallido_aunque_haya_logs(self):
+        out = self.cli("verify", "--name", "demo", "--week", "01", ok=False)
+        self.assertIn("✗  Resolución DNS desde Pod", out)
+        self.assertIn("kubectl delete pod kc-dns-", (self.root / "calls").read_text())
+
+    def test_sin_storageclass_por_defecto(self):
+        out = self.cli("verify", "--name", "demo", "--week", "04", ok=False)
+        self.assertIn("✗  StorageClass por defecto", out)
+        self.assertNotIn("kubectl create", (self.root / "calls").read_text())
+
+    def test_limpieza_con_kubeconfig_temporal(self):
+        out = self.cli("clean", "--name", "demo", "--week", "04")
+        self.assertIn("Recursos temporales", out)
+        self.assertIn("kind get kubeconfig --name demo", (self.root / "calls").read_text())
 
     def test_perfiles(self):
         for perfil, nodos, omitidos in [
