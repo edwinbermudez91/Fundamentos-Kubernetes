@@ -63,11 +63,11 @@ cd Fundamentos-Kubernetes
 bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 ```
 
-### ☕ Administrar el laboratorio con `setup-lab.sh` v1.5
+### ☕ Administrar el laboratorio con `setup-lab.sh` v1.6
 
 Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](https://github.com/charmbracelet/gum), podrás navegar con **flechas `↑↓ + Enter`**; si no, usa el menú numerado nativo en Bash). Usa `NO_COLOR=1 ./setup-lab.sh` para desactivar colores.
 
-#### 1. ¿Qué hace cada opción del menú (`0–14`)?
+#### 1. ¿Qué hace cada opción del menú (`0–15`)?
 
 | Opción | Sección | Qué realiza | ¿Modifica el clúster? | Equivalente CLI |
 | :-: | :--- | :--- | :-: | :--- |
@@ -81,10 +81,11 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 | **`[ 8]`** | Clúster y operación | Exporta un informe de diagnóstico saneado (**sin nombres de clúster, IPs, rutas ni tokens**), incluyendo CNI activo y versiones (`chmod 600`). | No (solo lectura) | `./setup-lab.sh export-diagnostics` |
 | **`[ 9]`** | Aprendizaje por semanas | Instala únicamente los componentes necesarios para la semana seleccionada (`00`–`06` o `final`). | Sí (prepara) | `./setup-lab.sh prepare --week 03` |
 | **`[10]`** | Aprendizaje por semanas | Valida los requisitos de la semana elegida usando recursos temporales que se eliminan al finalizar. | Temporal | `./setup-lab.sh verify --week 03` |
-| **`[11]`** | Mantenimiento y riesgo | Descarga primero las dependencias, pide escribir **`ELIMINAR nombre`**, borra el clúster elegido y lo vuelve a crear con el nuevo perfil. | **Sí (borra datos)** | `./setup-lab.sh recreate --name NOMBRE` |
-| **`[12]`** | Mantenimiento y riesgo | Lista los clústeres Kind detectados, pide escribir **`ELIMINAR nombre`** y elimina el clúster seleccionado. | **Sí (borra datos)** | `./setup-lab.sh delete --name NOMBRE` |
+| **`[11]`** | Aprendizaje por semanas | Limpia recursos temporales de prueba de una semana (`kc-dns-*`, `kubecafe-check-*`, `kc-pvc-*` y redes/volúmenes `kc-*` de Docker). | Sí (solo temporales) | `./setup-lab.sh clean --week 00` |
+| **`[12]`** | Aprendizaje por semanas | Muestra la ruta local, el enlace a GitHub y el reto roto de la semana elegida (`00`–`06` o `final`). | No (solo lectura) | `./setup-lab.sh guide --week 03` |
 | **`[13]`** | Mantenimiento y riesgo | Desinstala un componente (`headlamp`, `metrics-server`, `prometheus`, `grafana`, `argocd`, `harbor` o `trivy`) para liberar RAM sin borrar el clúster. | Sí (quita componente) | `./setup-lab.sh uninstall --component COMP` |
-| **`[14]`** | Aprendizaje por semanas | Limpia recursos temporales de prueba de una semana (`kc-dns-*`, `kubecafe-check-*`, `kc-pvc-*` y redes/volúmenes `kc-*` de Docker). | Sí (solo temporales) | `./setup-lab.sh clean --week 00` |
+| **`[14]`** | Mantenimiento y riesgo | Descarga primero las dependencias, pide escribir **`ELIMINAR nombre`**, borra el clúster elegido y lo vuelve a crear con el nuevo perfil. | **Sí (borra datos)** | `./setup-lab.sh recreate --name NOMBRE` |
+| **`[15]`** | Mantenimiento y riesgo | Lista los clústeres Kind detectados, pide escribir **`ELIMINAR nombre`** y elimina el clúster seleccionado. | **Sí (borra datos)** | `./setup-lab.sh delete --name NOMBRE` |
 | **`[ 0]`** | — | Sale del asistente sin realizar cambios. | No | — |
 
 > [!TIP]
@@ -99,23 +100,32 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 | **`completo`** *(default)* | `2` | Cilium, Gateway API, LoadBalancer, `metrics-server` y Headlamp | Quieres todo el curso (**semanas 00–06**) |
 | **`personalizado`** | Elegibles | Eliges cada componente con preguntas o banderas (`--workers 1`, `--no-lb`, `--no-cilium`, `--no-metrics`, `--no-headlamp`, `--lb-start`/`--lb-stop`) | Quieres ajustar CPU, RAM o rango IPv4 a medida |
 
-#### 3. Preparación y verificación por semanas (`prepare` / `verify`)
+#### 3. ¿Cómo funciona el asistente por semanas? (`[9]`–`[12]`)
+
+El flujo semanal te permite alistar, comprobar y limpiar **solo lo que necesitas para cada clase** sin reinstalar todo el laboratorio:
+
+1. **`[ 9]` Preparar (`prepare --week W`):** revisa los requisitos de la semana. Si ya están instalados y sanos (por ejemplo, si creaste el clúster con perfil `completo`), muestra `✓` en cada uno sin reinstalarlos; si falta alguno (p. ej. `headlamp`, `metrics-server`, `loadbalancer` o los extras de `final`), **lo instala automáticamente**.
+2. **`[10]` Verificar (`verify --week W`):** ejecuta pruebas reales de esa semana (red/volumen temporal en Docker, resolución DNS desde un Pod, PVC temporal, `helm lint`, etc.) y **limpia los recursos temporales** al terminar.
+3. **`[12]` Guía / reto (`guide --week W`):** muestra el tema, la ruta local, el enlace a GitHub y el reto roto de esa semana (con opción de abrirlo en el navegador).
+4. **`[11]` Limpiar (`clean --week W`):** borra únicamente los recursos temporales de prueba (`kc-dns-*`, `kubecafe-check-*`, `kc-pvc-*` y redes/volúmenes `kc-*` de Docker) **sin tocar tu clúster ni tus prácticas**.
 
 ```bash
-./setup-lab.sh prepare --week 03
-./setup-lab.sh verify --week 03
+bash setup-lab.sh prepare --week 03
+bash setup-lab.sh verify  --week 03
+bash setup-lab.sh guide   --week 03
+bash setup-lab.sh clean   --week 03
 ```
 
-| Semana | Qué prepara (`prepare`) | Qué valida (`verify`) |
-| :-: | :--- | :--- |
-| **`00` · Docker** | Verifica Docker Engine (sin exigir clúster Kind) | BuildKit, red bridge temporal y persistencia en volumen (con limpieza automática) |
-| **`01` · Arquitectura** | Instala/verifica Headlamp (si aplica) | Nodos Ready, CoreDNS, Headlamp y resolución DNS desde un Pod temporal |
-| **`02` · Deployments** | Instala/verifica `metrics-server` | Nodos Ready, `metrics-server` (`kubectl top`) y CoreDNS |
-| **`03` · Networking** | Instala/verifica Cilium + Gateway API + LoadBalancer | Cilium CNI, CRDs de Gateway API, `CiliumLoadBalancerIPPool` y CoreDNS |
-| **`04` · Storage** | Verifica soporte de almacenamiento dinámico | `StorageClass` por defecto y creación/borrado de un PVC temporal |
-| **`05` · Seguridad** | Verifica Cilium y `metrics-server` | Cilium (`NetworkPolicy`), `metrics-server` y RBAC (`auth can-i`) |
-| **`06` · Helm** | Verifica Helm CLI (sin exigir clúster Kind) | Helm CLI, `helm lint` y `helm template` sobre `kubecafe-chart` |
-| **`final`** | Instala **Prometheus, Grafana, Argo CD, Harbor y Trivy Operator** | Salud de los 5 componentes adicionales del Proyecto Final |
+| Semana | `[9]` Qué prepara (`prepare`) | `[10]` Qué valida (`verify`) | `[11]` Qué limpia (`clean`) |
+| :-: | :--- | :--- | :--- |
+| **`00` · Docker** | Verifica Docker Engine y BuildKit *(no requiere Kind)* | Red bridge, volumen temporal y persistencia de datos | Redes/volúmenes Docker `kc-net-*` y `kc-vol-*` |
+| **`01` · Arquitectura** | Comprueba nodos, CoreDNS e instala **Headlamp** si falta | Nodos Ready, CoreDNS, Headlamp y resolución DNS desde Pod temporal | Pods temporales `kc-dns-*` y `kubecafe-check-*` |
+| **`02` · Deployments** | Comprueba nodos e instala **`metrics-server`** si falta | Nodos Ready, `metrics-server` (`kubectl top`) y CoreDNS | Pods temporales en `default` |
+| **`03` · Networking** | Con **Cilium**: verifica/repara Cilium + Gateway API y configura **LoadBalancer**. Con **Calico**: informa que LB/GatewayClass requieren Cilium | **Cilium**: CNI, CRDs Gateway API, IPPool y CoreDNS. **Calico**: CNI Calico y CoreDNS | Pods temporales en `default` |
+| **`04` · Storage** | Verifica que exista una **`StorageClass`** y nodos Ready | `StorageClass` por defecto y creación/borrado de un PVC temporal | PVCs temporales `kc-pvc-*` |
+| **`05` · Seguridad** | Verifica CNI compatible con `NetworkPolicy` (**Cilium o Calico**) e instala `metrics-server` si falta | CNI (`NetworkPolicy`), `metrics-server` y RBAC (`auth can-i`) | Pods temporales en `default` |
+| **`06` · Helm** | Verifica **Helm CLI** *(no requiere Kind)* | Helm CLI, `helm lint` y `helm template` sobre `kubecafe-chart` | Sin recursos temporales locales |
+| **`final`** | Instala **Prometheus/Grafana, Argo CD, Harbor y Trivy Operator** si faltan | Salud de los 5 componentes adicionales del Proyecto Final | Pods/PVCs temporales en `default` |
 
 #### 4. Detalle de componentes instalables y reparables (`install` / `repair`)
 
@@ -145,7 +155,7 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 | **`calico`** | `kube-system` | Alternativa de red **Calico CNI** (`calico-node` + `calico-kube-controllers`) con soporte nativo de **`NetworkPolicy`**. **No habilita** LoadBalancer (Cilium L2) ni CRDs de Gateway API. | v3.33.1 (`podSubnet: 192.168.0.0/16`). Activable con `--cni calico`. Headlamp queda como `NodePort`. |
 | **`loadbalancer`** | `kube-system` | Calcula un rango IPv4 libre en la red Docker `kind` y crea `CiliumLoadBalancerIPPool` (`kubecafe-docker-pool`) y `CiliumL2AnnouncementPolicy` (`kubecafe-l2-policy`). | Requiere **Cilium**. Puedes fijar el rango con `--lb-start` y `--lb-stop`. |
 | **`metrics-server`** | `kube-system` | Instala **Metrics Server** con `--kubelet-insecure-tls` (necesario en Kind) para habilitar `kubectl top nodes` / `pods` y HPA. | v0.9.2 · 1 réplica para ahorrar memoria. |
-| **`headlamp`** | `kube-system` | Despliega la consola visual **Headlamp** (`LoadBalancer` si hay Cilium LB, si no `NodePort`) con acceso de solo lectura (`ClusterRole/view`). | v0.46.0 · Incluye el rol adicional de solo lectura **`kubecafe-headlamp-readonly-extras`** para ver **Gateway API**, **CRDs** y recursos de **Cilium** sin permisos de escritura. |
+| **`headlamp`** | `kube-system` | Despliega la consola visual **Headlamp** (`LoadBalancer` si hay Cilium LB, si no `NodePort`) con acceso **`cluster-admin`** para el laboratorio local. | v0.46.0 · Solo para laboratorio local en Kind; no uses `cluster-admin` en clústeres compartidos o de producción. |
 
 **Componentes adicionales v1.4 (Proyecto Final y repositorios complementarios):**
 
@@ -181,6 +191,8 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 > - `NO_COLOR=1` — desactiva colores ANSI y el modo Gum.
 > - `KUBECAFE_NO_UPDATE_CHECK=1` — omite la comprobación silenciosa de nueva versión al abrir el menú.
 > - `--output RUTA` — indica dónde guardar el informe de `export-diagnostics`.
+> - `--cache-dir DIR` *(o `KUBECAFE_CACHE_DIR`)* — guarda/reutiliza manifiestos y charts descargados (modo offline/talleres).
+> - **Preferencias persistentes** en `~/.config/kubecafe/config` (formato `clave=valor`: `cluster=kubecafe`, `profile=completo`, `cni=cilium`, `cache_dir=/ruta/cache`).
 > - Autocompletado en terminal: `eval "$(./setup-lab.sh completion zsh)"` *(o `bash`)*.
 
 > **Conservación de prácticas:** repetir `create` valida tu perfil sin borrar recursos. El ConfigMap `kube-system/kubecafe-lab` guarda lo esperado. Los registros locales se guardan en `${XDG_STATE_HOME:-$HOME/.local/state}/kubecafe`; para compartir ayuda usa siempre **`./setup-lab.sh export-diagnostics`**.

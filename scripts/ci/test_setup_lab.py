@@ -68,7 +68,7 @@ esac
     def test_borrado_requiere_confirmacion_exacta(self):
         self.assertIn("Simulación", self.cli("delete", "--name", "demo", "--dry-run"))
         self.assertIn("cancelada", self.cli("delete", "--name", "demo", stdin="ELIMINAR otro\n"))
-        self.assertIn("cancelada", self.cli(stdin="12\n1\nno\n"))
+        self.assertIn("cancelada", self.cli(stdin="15\n1\nno\n"))
         self.assertNotIn("kind delete", (self.root / "calls").read_text())
 
     def test_menu_responsivo(self):
@@ -76,7 +76,7 @@ esac
             menu = self.cli(stdin="0\n", cols=cols)
             self.assertNotIn("KIND_EXPERIMENTAL_PROVIDER", menu)
             self.assertNotIn("\x1b", menu)
-            self.assertIn("[12]", menu)
+            self.assertIn("[15]", menu)
             self.assertIn("Eliminar clúster", menu)
             self.assertIn("Diagnóstico (doctor)", menu)
             linea = next(fila for fila in menu.splitlines() if "[ 1]" in fila)
@@ -87,7 +87,7 @@ esac
         master, slave = pty.openpty()
         self.addCleanup(os.close, slave)
         self.addCleanup(os.close, master)
-        os.write(master, b"12\n1\nELIMINAR\nELIMINAR otro\nELIMINAR demo\n")
+        os.write(master, b"15\n1\nELIMINAR\nELIMINAR otro\nELIMINAR demo\n")
         env = {"HOME": str(self.root), "PATH": f"{self.root}:{os.environ['PATH']}"}
         result = subprocess.run(["bash", str(SCRIPT)], stdin=slave, env=env,
                                 text=True, capture_output=True, timeout=10)
@@ -119,6 +119,7 @@ esac
         self.assertIn("#compdef setup-lab.sh", self.cli("completion", "zsh"))
         self.assertIn("sin eliminar el clúster", self.cli("uninstall", "--name", "demo", "--component", "trivy", "--dry-run"))
         self.assertIn("temporales de la semana 00", self.cli("clean", "--week", "00", "--dry-run"))
+        self.assertIn("guía, el reto y los enlaces", self.cli("guide", "--week", "03", "--dry-run"))
         self.assertIn("consolas instaladas", self.cli("access", "--name", "demo", "--dry-run"))
 
 
