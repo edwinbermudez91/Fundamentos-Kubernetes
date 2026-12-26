@@ -267,6 +267,9 @@ def valid_image(stem):
             sys.exit(2)
         try:
             with Image.open(image, formats=[fmt]) as im:
+                # Las capturas no necesitan modos enteros de 16 o 32 bits.
+                if im.mode.startswith("I"):
+                    continue
                 im.verify()
             with Image.open(image, formats=[fmt]) as im:
                 if min(im.size) < 180 or max(im.size) < 320:

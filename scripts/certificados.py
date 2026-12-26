@@ -17,6 +17,8 @@ from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
 
+from PIL import Image
+from reportlab.lib.utils import ImageReader
 from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
@@ -73,25 +75,20 @@ def participante(usuario, actualizar=False):
 
 
 def validar_fondo_certificado(plantilla):
-    """Limita el fondo que ReportLab pasa a Pillow al PNG esperado por el emisor."""
+    """Entrega a ReportLab solo píxeles RGB, sin reabrir la ruta validada."""
     ruta = Path(plantilla or PLANTILLA)
-    with ruta.open("rb") as archivo:
-        cabecera = archivo.read(33)
-    firma_png = b"\x89PNG\r\n\x1a\n"
-    ihdr = cabecera[12:29]
-    dimensiones = struct.unpack(">II", cabecera[16:24]) if len(cabecera) == 33 else (0, 0)
-    crc_ihdr = zlib.crc32(ihdr) & 0xFFFFFFFF if len(cabecera) == 33 else -1
-    profundidad, tipo_color = cabecera[24:26] if len(cabecera) == 33 else (0, 0)
-    profundidades_validas = {0: (1, 2, 4, 8, 16), 2: (8, 16), 3: (1, 2, 4, 8),
-                            4: (8, 16), 6: (8, 16)}
-    if (len(cabecera) != 33 or cabecera[:8] != firma_png
-            or cabecera[8:12] != b"\x00\x00\x00\r" or cabecera[12:16] != b"IHDR"
-            or not all(dimensiones) or profundidad not in profundidades_validas.get(tipo_color, ())
-            or cabecera[26:28] != b"\x00\x00"
-            or cabecera[28] not in (0, 1)
-            or int.from_bytes(cabecera[29:33], "big") != crc_ihdr):
-        raise ValueError("El fondo del certificado debe ser un PNG válido; no se aceptan TIFF u otros formatos.")
-    return ruta
+    try:
+        with ruta.open("rb") as archivo:
+            with Image.open(archivo, formats=["PNG"]) as imagen:
+                # Excluir modos enteros antes de cualquier transformación (GHSA-rr9w-vmjp-9cg9).
+                if imagen.mode.startswith("I"):
+                    raise ValueError("El fondo debe ser un PNG sin muestras enteras de 16 o 32 bits.")
+                imagen.verify()
+            archivo.seek(0)
+            with Image.open(archivo, formats=["PNG"]) as imagen:
+                return ImageReader(imagen.convert("RGB"))
+    except (OSError, SyntaxError, Image.DecompressionBombError) as error:
+        raise ValueError("El fondo del certificado debe ser un PNG válido.") from error
 
 
 def pdf(ruta, ficha, enlace, plantilla=None, muestra=False):
@@ -108,7 +105,7 @@ def pdf(ruta, ficha, enlace, plantilla=None, muestra=False):
         c.setFont(fuente, tam)
         c.drawCentredString(x, y, texto)
 
-    c.drawImage(str(fondo), 0, 0, width=1448, height=1086)
+    c.drawImage(fondo, 0, 0, width=1448, height=1086)
     nombre = ficha["nombre"].strip()
     nombre.encode("cp1252")  # Helvetica usa WinAnsi.
     linea(nombre, 522, 78, ancho=900)
