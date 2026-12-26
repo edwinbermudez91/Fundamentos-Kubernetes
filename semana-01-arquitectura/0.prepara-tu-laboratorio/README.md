@@ -46,7 +46,7 @@ Asegúrate de contar con estas herramientas (si te falta alguna, instálala prim
 
 El asistente usa Kubernetes 1.36.4 con la imagen de Kind fijada por digest, Cilium 1.20.5, Gateway API v1.6.3, metrics-server v0.9.2 y Headlamp 0.46.0. Consulta el [perfil actual](../../COMPATIBILIDAD.md) para elegir las herramientas locales.
 
-Antes de recrear, descarga los archivos necesarios y conserva el nombre del clúster. Para borrar o recrear escribe `ELIMINAR nombre` cuando lo pida. Cualquier otra respuesta cancela el borrado. La recreación elimina las cargas y datos del clúster anterior.
+Antes de recrear, descarga los archivos necesarios y conserva el nombre del clúster. Para borrar o recrear escribe `ELIMINAR nombre` cuando lo pida. Por ejemplo, para un clúster llamado `kubecafe`, escribe exactamente `ELIMINAR kubecafe`. Si falta el nombre o la frase no coincide, la terminal te permite reintentar. Pulsa **Enter** sin escribir nada para cancelar. Con entrada redirigida, una confirmación incorrecta cancela la operación. La recreación elimina las cargas y datos del clúster anterior.
 
 ### ▶️ Cómo ejecutar el script
 
@@ -65,7 +65,7 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 
 ### Administrar el laboratorio con la v1.2
 
-Desde la raíz del repositorio entra en `semana-01-arquitectura/0.prepara-tu-laboratorio`. Si descargaste el archivo suelto, sustituye `./setup-lab.sh` por `bash /tmp/setup-lab.sh`. Sin argumentos se abre el menú. El nombre predeterminado es `kubecafe`.
+Desde la raíz del repositorio entra en `semana-01-arquitectura/0.prepara-tu-laboratorio`. Si descargaste el archivo suelto, sustituye `./setup-lab.sh` por `bash /tmp/setup-lab.sh`. Sin argumentos se abre el menú. Las opciones 7 y 8 se muestran separadas porque eliminan datos. En terminales estrechas el menú se presenta en una columna. Usa `NO_COLOR=1 ./setup-lab.sh` para desactivar el color. El nombre predeterminado es `kubecafe`.
 
 | Perfil | Workers | Componentes |
 | --- | ---: | --- |
