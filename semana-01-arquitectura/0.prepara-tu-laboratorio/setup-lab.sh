@@ -76,14 +76,14 @@ pick_item() {
   if [[ "$HAS_GUM" == S ]]; then
     gum choose --header "  $title" --cursor "❯ " --cursor.foreground "#06B6D4" "${items[@]}"
   else
-    section "$title" "$purple"
+    section "$title" "$purple" >&2
     local i=1
     for item in "${items[@]}"; do
-      option "$i" "$item" "$purple"
+      option "$i" "$item" "$purple" >&2
       i=$((i+1))
     done
     local sel
-    printf '\n'
+    printf '\n' >&2
     read -r -p "  ${bold}Elige una opción [1] ›${reset} " sel
     sel="${sel:-1}"
     [[ "$sel" =~ ^[0-9]+$ ]] && (( sel >= 1 && sel <= ${#items[@]} )) || fail "Opción inválida."
@@ -364,19 +364,6 @@ menu() {
     *) fail "Opción inválida." ;;
   esac
 
-  if [[ "$ACTION" != export-diagnostics ]]; then
-    read -r -p "  ${bold}Nombre del clúster [$CLUSTER_NAME] ›${reset} " name
-    CLUSTER_NAME=${name:-$CLUSTER_NAME}
-  fi
-
-  if [[ "$ACTION" == install || "$ACTION" == repair ]]; then
-    local c_pick
-    c_pick="$(pick_item "Selecciona un componente" \
-      "metrics-server" "headlamp" "cilium" "loadbalancer" \
-      "prometheus" "grafana" "argocd" "harbor" "trivy")"
-    COMPONENT="$c_pick"
-  fi
-
   if [[ "$ACTION" == prepare || ( "$ACTION" == verify && "${choice:-}" == "10" ) ]]; then
     local w_pick
     w_pick="$(pick_item "Selecciona una semana" \
@@ -389,6 +376,39 @@ menu() {
       "06 · Helm Charts y Helm Test" \
       "final · Prometheus, Grafana, Argo CD, Harbor y Trivy")"
     WEEK="$(normalize_week "${w_pick%% *}")"
+  fi
+
+  if [[ "$ACTION" == export-diagnostics ]]; then
+    :
+  elif [[ "$ACTION" == create ]]; then
+    read -r -p "  ${bold}Nombre del clúster [$CLUSTER_NAME] ›${reset} " name
+    CLUSTER_NAME=${name:-$CLUSTER_NAME}
+  elif [[ ( "$ACTION" == verify || "$ACTION" == prepare ) && ( "$WEEK" == "00" || "$WEEK" == "06" ) ]]; then
+    :
+  else
+    local clusters=() c
+    if [[ -n "$EXISTING_CLUSTERS" ]]; then
+      while IFS= read -r c; do
+        [[ -n "$c" ]] && clusters+=("$c")
+      done <<< "$EXISTING_CLUSTERS"
+    fi
+    if (( ${#clusters[@]} == 0 )); then
+      fail "No hay clústeres Kind detectados. Elige [1] Crear laboratorio para crear uno."
+    fi
+    local cluster_title="Selecciona un clúster"
+    case "$ACTION" in
+      delete) cluster_title="Selecciona el clúster a eliminar" ;;
+      recreate) cluster_title="Selecciona el clúster a recrear" ;;
+    esac
+    CLUSTER_NAME="$(pick_item "$cluster_title" "${clusters[@]}")"
+  fi
+
+  if [[ "$ACTION" == install || "$ACTION" == repair ]]; then
+    local c_pick
+    c_pick="$(pick_item "Selecciona un componente" \
+      "metrics-server" "headlamp" "cilium" "loadbalancer" \
+      "prometheus" "grafana" "argocd" "harbor" "trivy")"
+    COMPONENT="$c_pick"
   fi
 
   if [[ "$ACTION" == create || "$ACTION" == recreate ]]; then
