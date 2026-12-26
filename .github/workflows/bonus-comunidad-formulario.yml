@@ -4,9 +4,7 @@ on:
   issues:
     types: [opened, labeled]
 
-permissions:
-  contents: write
-  issues: write
+permissions: {}
 
 concurrency:
   group: bonus-comunidad-${{ github.event.issue.number }}
@@ -14,8 +12,14 @@ concurrency:
 
 jobs:
   procesar-bonus:
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
     name: Validar URLs y Actualizar comunidad-bonus.json
-    if: contains(github.event.issue.labels.*.name, 'bonus-comunidad')
+    if: >-
+      github.repository == 'edwinbermudez91/Fundamentos-Kubernetes' &&
+      contains(github.event.issue.labels.*.name, 'bonus-comunidad')
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout del repositorio
@@ -23,6 +27,15 @@ jobs:
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Preparar validación de YAML, capturas y Helm
+        run: |
+          python -m pip install --require-hashes --only-binary=':all:' -r scripts/ci/python/requirements.txt
+          helm version --short
 
       - name: 🛠️ Validar enlaces, actualizar comunidad-bonus.json y sincronizar ranking
         id: bonus
@@ -34,8 +47,7 @@ jobs:
             const {
               cleanGithubUser,
               discoverOfficialChallenges,
-              evaluateUserProgress,
-              sanitizeUrlForMarkdown
+              evaluateUserProgress
             } = require('./scripts/generar-asistentes.js');
 
             const issue = context.payload.issue;
@@ -66,10 +78,11 @@ jobs:
             const rawPeer = extractField('Peer Review');
             const rawPr = extractField('Pull Request de Mejora');
 
-            const videoUrl = sanitizeUrlForMarkdown(rawVideo, ['youtube.com', 'youtu.be', 'linkedin.com', 'loom.com', 'vimeo.com']);
-            const socialUrl = sanitizeUrlForMarkdown(rawSocial, ['linkedin.com', 'x.com', 'twitter.com', 'instagram.com']);
-            const peerUrl = sanitizeUrlForMarkdown(rawPeer, ['github.com']);
-            const prUrl = sanitizeUrlForMarkdown(rawPr, ['github.com']);
+            const { normalizar, actualizar } = require('./scripts/bonus-comunidad');
+            const videoUrl = normalizar('video_demo_url', rawVideo);
+            const socialUrl = normalizar('social_post_url', rawSocial);
+            const peerUrl = normalizar('peer_review_url', rawPeer);
+            const prUrl = normalizar('contribucion_pr_url', rawPr);
 
             if (!videoUrl && !socialUrl && !peerUrl && !prUrl) {
               await github.rest.issues.createComment({
@@ -113,8 +126,10 @@ jobs:
 
             fs.writeFileSync(bonusPath, JSON.stringify(bonusData, null, 2) + '\n', 'utf8');
 
+            await actualizar(github, solBaseDir, user);
             const official = discoverOfficialChallenges();
             const evalRes = evaluateUserProgress(user, official);
+            core.setOutput('estado', evalRes.communityBonus.map(b => `- ${b.nombre} · ${b.estado} (+${b.xp} XP)`).join('\n'));
             core.setOutput('user', user);
             core.setOutput('xp', String(evalRes.points || 10));
             core.setOutput('rango', evalRes.rango || '⛵ Marinero');
@@ -122,17 +137,27 @@ jobs:
       - name: 🔄 Regenerar ASISTENTES.md, README.md y Portafolios
         run: node scripts/generar-asistentes.js
 
+      - name: Obtener token temporal de publicación
+        id: bot_app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
       - name: 💾 Guardar cambios en el repositorio
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add aportes-comunidad/soluciones-retos/ ASISTENTES.md README.md
+          git add .github/bonus-verificados.json aportes-comunidad/soluciones-retos/ ASISTENTES.md README.md recursos/insignias/
           if ! git diff --staged --quiet; then
             git commit -m "chore(bonus): actualizar comunidad-bonus.json y XP de @${GH_USER} [skip ci]"
+            : "${GH_TOKEN:?Falta el token temporal de la GitHub App}"
+            gh auth setup-git
             git pull --rebase origin "${DEFAULT_BRANCH}"
             git push origin "HEAD:${DEFAULT_BRANCH}"
           fi
         env:
+          GH_TOKEN: ${{ steps.bot_app.outputs.token }}
           GH_USER: ${{ steps.bonus.outputs.user }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
 
@@ -140,6 +165,7 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
         env:
           GH_USER: ${{ steps.bonus.outputs.user }}
+          ESTADO: ${{ steps.bonus.outputs.estado }}
           XP: ${{ steps.bonus.outputs.xp }}
           RANGO: ${{ steps.bonus.outputs.rango }}
         with:
@@ -151,7 +177,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.payload.issue.number,
-              body: `🏆 **¡Bonus de comunidad registrado para @${user}!**\n\n- **Rango actual:** ${rango}\n- **Puntaje actualizado:** 💎 **${xp} XP**\n\n👉 [Ver Tabla de Posiciones en ASISTENTES.md](https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/ASISTENTES.md)`
+              body: `🏆 **¡Bonus de comunidad registrado para @${user}!**\n\n- **Rango actual:** ${rango}\n- **Puntaje actualizado:** 💎 **${xp} XP**\n\n${process.env.ESTADO}\n\nLos videos y publicaciones requieren revisión del equipo.\n\n👉 [Ver Tabla de Posiciones en ASISTENTES.md](https://github.com/${context.repo.owner}/${context.repo.repo}/blob/main/ASISTENTES.md)`
             });
             await github.rest.issues.update({
               owner: context.repo.owner,

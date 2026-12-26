@@ -17,7 +17,19 @@ fi
 
 TARGET_DIR="${OUT_DIR_OVERRIDE:-$REPO_ROOT/aportes-comunidad/soluciones-retos/$USER_GH/proyecto-final}"
 
-python3 - "$REPO_ROOT" "$USER_GH" "$TARGET_DIR" "$OUT_DIR_OVERRIDE" <<'PYEOF'
+PYTHON_BIN=""
+for py in python3 python; do
+  if command -v "$py" >/dev/null 2>&1 && "$py" -c "import sys" >/dev/null 2>&1; then
+    PYTHON_BIN="$py"
+    break
+  fi
+done
+if [[ -z "$PYTHON_BIN" ]]; then
+  echo "❌ Se requiere Python 3 (python3 o python) para generar los archivos."
+  exit 1
+fi
+
+"$PYTHON_BIN" - "$REPO_ROOT" "$USER_GH" "$TARGET_DIR" "$OUT_DIR_OVERRIDE" <<'PYEOF'
 import json
 import pathlib
 import sys
@@ -85,6 +97,17 @@ participant:
 
 barista:
   replicaCount: 1
+  # Descomenta si usas Harbor Registry (Misión 3 en iximiuz Labs / multi-nodo):
+  # image:
+  #   repository: "harbor.local:30002/kubecafe/kubecafe-barista"
+
+# Descomenta caja y mostrador si usas Harbor Registry (Misión 3):
+# caja:
+#   image:
+#     repository: "harbor.local:30002/kubecafe/kubecafe-caja"
+# mostrador:
+#   image:
+#     repository: "harbor.local:30002/kubecafe/kubecafe-mostrador"
 
 networkPolicy:
   enabled: true
@@ -92,6 +115,13 @@ networkPolicy:
 pdb:
   enabled: true
   minAvailable: 1
+
+# Bonus Producción (+100 XP) — Observabilidad con Prometheus + Grafana:
+# ⚠️ Descomenta SOLO después de instalar kube-prometheus-stack (requiere el CRD ServiceMonitor)
+# monitoring:
+#   serviceMonitor:
+#     enabled: true
+#     interval: "15s"
 """
 (target_dir / "mi-sucursal.yaml").write_text(mi_sucursal, encoding="utf-8")
 

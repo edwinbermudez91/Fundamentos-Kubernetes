@@ -1,4 +1,4 @@
-# Reto 3: la estrategia de rollout mal escrita
+# ![Reto 3: la estrategia de rollout mal escrita](../../../../../recursos/titulos/readme-reto-3-la-estrategia-de-rollout-mal-escrit-0960b6503e.svg)
 
 Mi solución del reto, semana 02 (@eandreaja).
 

@@ -1,4 +1,6 @@
-# 🧪 Ejemplos Prácticos de la Semana 04: ConfigMaps, Secrets y Almacenamiento
+# ![🧪 Ejemplos Prácticos de la Semana 04: ConfigMaps, Secrets y Almacenamiento](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-04-configm-588e2e39b9.svg)
+
+> 🧭 **Navegación:** ⬅️ [Semana 04](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
 
 ¡Bienvenido a los laboratorios de la **Semana 04**!  
 Esta guía está pensada paso a paso para que cualquier persona —incluso si es tu primera vez con Kubernetes— entienda **qué hace cada comando**, **qué debería responder la terminal** y **por qué ocurre**.
@@ -20,6 +22,8 @@ git pull origin main
 
 ---
 
+<a id="indice"></a>
+
 ## 📑 Índice de Ejemplos
 
 | Manifiesto | Concepto Clave | Equivalente en ☕ KubeCafé |
@@ -34,6 +38,8 @@ git pull origin main
 | [`08-statefulset-mysql-headless-app.yaml`](./08-statefulset-mysql-headless-app.yaml) | `StatefulSet` (MySQL) + `Headless Service` + Backend + Frontend | Bóveda de base de datos con nombre fijo (`mysql-0`), disco propio y app completa. |
 
 ---
+
+<a id="lab-01"></a>
 
 ## 🧂 Laboratorio 1: `ConfigMap` como Variables de Entorno
 
@@ -91,7 +97,12 @@ kubectl exec -it barista-config-env -- sh
 > MODO_DEBUG=false
 > ```
 
+> ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 2](#lab-02)
+
+
 ---
+
+<a id="lab-02"></a>
 
 ## 📄 Laboratorio 2: `ConfigMap` para Web HTML, Config de Nginx y `NodePort`
 
@@ -111,6 +122,10 @@ flowchart TD
     style L2_CONF fill:#7c3aed,color:#fff
     style L2_POD fill:#16a34a,color:#fff
     style L2_SVC fill:#2563eb,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
 ```
 
 ### Paso 1: Despliega Nginx con ambos `ConfigMaps` y el `Service NodePort`
@@ -209,7 +224,12 @@ curl -i http://$NODE_IP:30084/healthz
 ```
 > 💡 **Respuesta esperada:** Verás que nació un Pod nuevo, en `describe` aparece `Name: kubecafe-nginx-conf-v2`, y `/healthz` ahora responde **`OK - Nginx v2 desde nuevo ConfigMap`** (y `/` trae el header `X-KubeCafe-Config: ConfigMap-Nginx-v2`).
 
+> ⬅️ [Laboratorio 1](#lab-01) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 3](#lab-03)
+
+
 ---
+
+<a id="lab-03"></a>
 
 ## 🔐 Laboratorio 3: App 3 Capas con `Secret` (Frontend ➔ Backend ➔ PostgreSQL)
 
@@ -232,6 +252,12 @@ flowchart TD
     style L3_FE fill:#2563eb,color:#fff
     style L3_BE fill:#16a34a,color:#fff
     style L3_DB fill:#7c3aed,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#EF4444,stroke-width:2.5px
+    linkStyle 2 stroke:#10B981,stroke-width:2.5px
+    linkStyle 3 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 4 stroke:#F97316,stroke-width:2.5px
 ```
 
 ### Paso 1: Despliega la app de 3 capas con el `Secret`
@@ -344,7 +370,12 @@ curl -s http://$NODE_IP:30085/api/status
 > {"status": "ok", "auth": "API_KEY del Secret validada", "db": "db-postgres-svc:5432 CONECTADA", "db_user": "barista_admin", "db_name": "kubecafe"}
 > ```
 
+> ⬅️ [Laboratorio 2](#lab-02) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 4](#lab-04)
+
+
 ---
+
+<a id="lab-04"></a>
 
 ## ⏳ Laboratorio 4: `emptyDir` (Efímero) vs `hostPath` (Nodo)
 
@@ -364,6 +395,9 @@ flowchart TD
     style L4_POD fill:#16a34a,color:#fff
     style L4_ED fill:#d97706,color:#fff
     style L4_HP fill:#0284c7,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
 ```
 
 ### Paso 1: Crea el Pod, mira en qué nodo quedó y revisa sus volúmenes (`describe` + `exec`)
@@ -432,7 +466,12 @@ kubectl exec pod-almacenamiento-local -- sh -c "cat /tmp-bandeja/pedidos.log && 
 > - **`/nodo-estante/historial.log` (`hostPath`):** conserva **2 líneas** (la del Pod anterior + la del Pod nuevo) porque el archivo quedó guardado en `/tmp/kubecafe-nodo-estante` del nodo `$NODO`.
 > - 📌 **Por qué en producción no usamos `hostPath`:** si el Pod llega a caer en otro nodo distinto, no verá esa carpeta. Por eso en los Labs 5–8 usamos **`PV` / `PVC`**.
 
+> ⬅️ [Laboratorio 3](#lab-03) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 5](#lab-05)
+
+
 ---
+
+<a id="lab-05"></a>
 
 ## 🧱 Laboratorio 5: `PV` y `PVC` Paso a Paso — De `Available` a `Bound` y Persistencia entre Pods Distintos
 
@@ -632,7 +671,12 @@ curl -s http://$NODE_IP:$NODE_PORT
 > ```
 > ¡Un Pod diferente (`nginx`) acaba de leer exactamente lo que guardó el Pod anterior (`busybox`) antes de ser eliminado!
 
+> ⬅️ [Laboratorio 4](#lab-04) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 6](#lab-06)
+
+
 ---
+
+<a id="lab-06"></a>
 
 ## 📦 Laboratorio 6: `PersistentVolume` (`PV`) y `PersistentVolumeClaim` (`PVC`) en un Manifiesto
 
@@ -649,6 +693,9 @@ flowchart TD
     style L6_POD fill:#16a34a,color:#fff
     style L6_PVC fill:#7c3aed,color:#fff
     style L6_PV fill:#2563eb,color:#fff
+
+    linkStyle 0 stroke:#EF4444,stroke-width:2.5px
+    linkStyle 1 stroke:#38BDF8,stroke-width:2.5px
 ```
 
 ### Paso 1: Crea el `PV`, el `PVC` y el Pod que los usa
@@ -676,7 +723,12 @@ kubectl exec inventario-bodega-pod -- ls -la /datos
 > 📌 **Observa:** Cuando `STATUS` dice **`Bound`**, significa que Kubernetes encontró una bodega (`PV`) compatible y la conectó exitosamente a tu solicitud (`PVC`).  
 > ℹ️ **Diferencia clave con el Lab 7:** aquí (`Lab 5` y `Lab 6`) usamos `storageClassName: manual-lab5` / `manual` que **no existen como recurso `StorageClass`** en `kubectl get sc`. Sirven solo como etiqueta para emparejar tu `PVC` con el `PV` que creaste a mano.
 
+> ⬅️ [Laboratorio 5](#lab-05) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 7](#lab-07)
+
+
 ---
+
+<a id="lab-07"></a>
 
 ## 🔄 Laboratorio 7: `StorageClass` Dinámico y Prueba de Persistencia ante Caídas
 
@@ -708,6 +760,11 @@ flowchart TD
     style L7_P2 fill:#16a34a,color:#fff
     style L7_PVC fill:#7c3aed,color:#fff
     style L7_SC fill:#475569,color:#fff
+
+    linkStyle 0 stroke:#EF4444,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 3 stroke:#10B981,stroke-width:2.5px
 ```
 
 ### Paso 1: Verifica (o instala) el `StorageClass` de tu clúster y despliega la app
@@ -753,7 +810,12 @@ kubectl logs deployment/caja-persistente
 > ```
 > ¡Acabas de comprobar que tu información sobrevivió a la destrucción del Pod gracias al `PVC`!
 
+> ⬅️ [Laboratorio 6](#lab-06) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 8](#lab-08)
+
+
 ---
+
+<a id="lab-08"></a>
 
 ## 🗄️ Laboratorio 8: `StatefulSet` (MySQL) + `Headless Service` + Backend + Frontend
 
@@ -891,7 +953,12 @@ kubectl exec deployment/kubecafe-mysql-backend -- nslookup mysql-headless.defaul
 
 *(Recuerda volver a `1` réplica o limpiar al terminar: `kubectl scale statefulset/mysql --replicas=1`)*
 
+> ⬅️ [Laboratorio 7](#lab-07) · ⬆️ [Índice](#indice) · ➡️ [Limpieza y cierre](#limpieza)
+
+
 ---
+
+<a id="limpieza"></a>
 
 ## 🧹 Limpieza de los Ejemplos
 
@@ -909,3 +976,11 @@ kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/03-secret-cr
 kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/02-configmap-volumen-archivo.yaml --ignore-not-found
 kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/01-configmap-variables-entorno.yaml --ignore-not-found
 ```
+
+---
+
+<div align="center">
+
+⬅️ [Semana 04](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
+</div>

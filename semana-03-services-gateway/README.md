@@ -1,10 +1,34 @@
-# 🌐 Semana 03: Redes en Kubernetes — Services, CoreDNS y Gateway API
+# ![🌐 Semana 03: Redes en Kubernetes — Services, CoreDNS y Gateway API](../recursos/titulos/readme-semana-03-redes-en-kubernetes-services-cor-a8a66cd6b9.svg)
+
+> ⬅️ [Anterior: Semana 02](../semana-02-deployments/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 04](../semana-04-configuracion-almacenamiento/README.md) ➡️
 
 > *"En KubeCafé, los baristas (Pods) rotan de turno y cambian de puesto todo el tiempo. Para que un cliente o la caja no tengan que perseguirlos por todo el local, existen el **Mesero (`Service`)**, la **Puerta Principal (`Gateway`)** y la **Recepcionista (`HTTPRoute`)**."*
->
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial y Labs:** [**K8s Services**](https://kubernetes.io/es/docs/concepts/services-networking/service/) • [**EndpointSlices**](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/) • [**DNS para Services y Pods**](https://kubernetes.io/es/docs/concepts/services-networking/dns-pod-service/) • [**CoreDNS**](https://coredns.io/manual/toc/) • [**Kubernetes Gateway API**](https://gateway-api.sigs.k8s.io/) • [**Cilium Gateway API**](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) • [**Ejercicios Cilium (Isovalent Labs)**](https://labs.isovalent.com/#/overview) • [**Gateway API Inference Extension**](https://gateway-api-inference-extension.sigs.k8s.io/) • [**Blog K8s Inference Extension**](https://kubernetes.io/blog/2025/06/05/introducing-gateway-api-inference-extension/)
+
+---
+
+## 🧭 Antes de empezar
+
+**Nivel** Intermedio · **Duración estimada** 90–120 min de práctica guiada + tiempo de retos · **Requisito** Deployments y selectores (CRD de Gateway API + controlador compatible para `HTTPRoute`).
+
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | **Mira la clase y la presentación (PDF)** | <img src="../recursos/insignias/botones/icon-pdf.svg" height="14" align="absmiddle" alt="PDF" /> [**`3.KubeCafe-Services-y-Gateway-API.pdf`**](../recursos/diapositivas/3.KubeCafe-Services-y-Gateway-API.pdf) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 7](https://www.youtube.com/watch?v=9YwzQ3tPyeg) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 8](https://www.youtube.com/watch?v=9M5sjqylqMw) |
+| **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica tu clúster)* |
+| **3** | **Entiende Services, CoreDNS y Gateway API** | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-mesero-puerta-y-recepcionista) |
+| **4** | **Ejecuta los laboratorios de redes y Canary** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 4 retos rotos** (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Cierra la semana y avanza** | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 04 ➡️](../semana-04-configuracion-almacenamiento/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial:** [K8s Services](https://kubernetes.io/es/docs/concepts/services-networking/service/) · [EndpointSlices](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/) · [DNS para Services y Pods](https://kubernetes.io/es/docs/concepts/services-networking/dns-pod-service/) · [CoreDNS](https://coredns.io/manual/toc/) · [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) · [Cilium Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/gateway-api/gateway-api/) · [Gateway API Inference Extension](https://gateway-api-inference-extension.sigs.k8s.io/) · [Blog K8s Inference Extension](https://kubernetes.io/blog/2025/06/05/introducing-gateway-api-inference-extension/)
+- **Labs y simulacros:** [Ejercicios Cilium (Isovalent Labs)](https://labs.isovalent.com/#/overview) · [🎯 Mock Exams CKNE (Isovalent)](https://labs.isovalent.com/#/ckne)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+
+</details>
 
 ---
 
@@ -48,6 +72,14 @@ flowchart LR
     style P3 fill:#16a34a,color:#fff
     style P4 fill:#16a34a,color:#fff
     style TEST fill:#d97706,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
+    linkStyle 5 stroke:#22D3EE,stroke-width:2.5px
+    linkStyle 6 stroke:#EC4899,stroke-width:2.5px
 ```
 
 - **ClusterIP (`cocina-svc`):** El mesero interno que solo atiende pedidos entre las áreas de KubeCafé. Nadie desde la calle puede hablarle directo.
@@ -58,47 +90,69 @@ flowchart LR
 
 ---
 
-## 📂 Estructura de la Semana
+## 🧪 Ejemplos Prácticos (`1.ejemplos/`)
 
-```text
-semana-03-services-gateway/
-├── README.md                                        # Esta guía principal
-├── 1.ejemplos/                                      # 10 laboratorios guiados + Bonus de redes e IA
-│   ├── README.md                                    # Paso a paso interactivo + modo imperativo
-│   ├── 01-service-clusterip-interno.yaml            # Deployment + Service ClusterIP
-│   ├── 02-service-nodeport-externo.yaml             # Deployment + Service NodePort (:30080)
-│   ├── 03-dns-interno-coredns.yaml                  # Namespace kubecafe-salon + Pod curl tester
-│   ├── 04-gateway-api-httproute.yaml                # Gateway (Cilium) + HTTPRoute (/cocina y /menu)
-│   ├── 04b-httproute-por-dominio.yaml               # HTTPRoute por hostname (cocina.kubecafe.local)
-│   ├── 04c-httproute-por-header.yaml                # HTTPRoute por header HTTP (X-Env: beta)
-│   ├── 04d-httproute-canary-peso.yaml               # HTTPRoute canary por peso (80% / 20% en /peso)
-│   ├── 05-frontend-nodeport-backend-clusterip.yaml  # Integrador Frontend NodePort -> Backend ClusterIP (3 réplicas)
-│   ├── 06-canary-solo-service.yaml                  # Canary Deployment con solo Service (75% / 25%)
-│   ├── 07-gateway-canary-deployment.yaml            # Canary con Gateway API (80% / 20%) + Monitor /canary-ui
-│   ├── 08-gateway-ia-ollama-modelos.yaml            # AI Gateway: Frontend -> 2 modelos Ollama + /ia/auto
-│   ├── 09a-crds-inference-extension.yaml            # CRDs: InferencePool e InferenceModel (Gateway API Inference Extension)
-│   ├── 09-bonus-gateway-inference-extension.yaml    # Bonus: Gateway API Inference Extension en CPU
-│   ├── 09b-frontend-inference-chat.yaml             # Frontend Web (/chat) conectado al Gateway API (/v1/chat/completions)
-│   ├── 10a-cilium-ippool-l2.yaml                    # CiliumLoadBalancerIPPool + CiliumL2AnnouncementPolicy
-│   └── 10b-service-loadbalancer-app.yaml            # Deployment + Service LoadBalancer (sin NodePort)
-└── 2.reto-roto/                                     # 4 Retos con errores de red (+40 XP)
-    ├── README.md                                    # Guía de diagnóstico y entrega
-    ├── 01-service-selector-roto.yaml                # Error: selector mismatch (Endpoints: <none>)
-    ├── 02-service-targetport-incorrecto.yaml        # Error: targetPort equivocado (Connection refused)
-    ├── 03-nodeport-fuera-de-rango.yaml              # Error: nodePort fuera de 30000-32767
-    └── 04-httproute-parentref-roto.yaml             # Error: parentRefs y backendRefs rotos
-```
+Ejecuta los laboratorios en orden. Guía detallada y comandos completos en [`1.ejemplos/README.md`](./1.ejemplos/README.md):
+
+| # | Archivo YAML | Qué aprenderás | Guía paso a paso |
+| :-: | :--- | :--- | :--- |
+| **01** | [`01-service-clusterip-interno.yaml`](./1.ejemplos/01-service-clusterip-interno.yaml) | Service `ClusterIP`, `Endpoints` y `EndpointSlices` | [Ver paso a paso](./1.ejemplos/README.md#lab-01) |
+| **02** | [`02-service-nodeport-externo.yaml`](./1.ejemplos/02-service-nodeport-externo.yaml) | Exposición directa con `NodePort` (`:30080`) | [Ver paso a paso](./1.ejemplos/README.md#lab-02) |
+| **03** | [`03-dns-interno-coredns.yaml`](./1.ejemplos/03-dns-interno-coredns.yaml) | Descubrimiento DNS con `CoreDNS` (*cross-namespace*) | [Lab 3](./1.ejemplos/README.md#lab-03) · [Imperativo](./1.ejemplos/README.md#lab-04) |
+| **04** | [`04-gateway-api-httproute.yaml`](./1.ejemplos/04-gateway-api-httproute.yaml) · [`04b`](./1.ejemplos/04b-httproute-por-dominio.yaml) · [`04c`](./1.ejemplos/04c-httproute-por-header.yaml) · [`04d`](./1.ejemplos/04d-httproute-canary-peso.yaml) | `Gateway` (Cilium) + `HTTPRoute` (path, dominio, header, peso) | [Ver paso a paso](./1.ejemplos/README.md#lab-08) |
+| **05** | [`05-frontend-nodeport-backend-clusterip.yaml`](./1.ejemplos/05-frontend-nodeport-backend-clusterip.yaml) | Integrador Frontend `NodePort` → Backend `ClusterIP` | [Ver paso a paso](./1.ejemplos/README.md#lab-05) |
+| **06** | [`06-canary-solo-service.yaml`](./1.ejemplos/06-canary-solo-service.yaml) | Canary Deployment con solo Service (`75% / 25%`) | [Ver paso a paso](./1.ejemplos/README.md#lab-06) |
+| **07** | [`07-gateway-canary-deployment.yaml`](./1.ejemplos/07-gateway-canary-deployment.yaml) | Canary con Gateway API (`80% / 20%`) + `/canary-ui` | [Ver paso a paso](./1.ejemplos/README.md#lab-09) |
+| **08** | [`08-gateway-ia-ollama-modelos.yaml`](./1.ejemplos/08-gateway-ia-ollama-modelos.yaml) | AI Gateway: Frontend → 2 modelos Ollama + `/ia/auto` | [Ver paso a paso](./1.ejemplos/README.md#lab-10) |
+| **09** | [`09a`](./1.ejemplos/09a-crds-inference-extension.yaml) · [`09-bonus`](./1.ejemplos/09-bonus-gateway-inference-extension.yaml) · [`09b`](./1.ejemplos/09b-frontend-inference-chat.yaml) | Bonus: Gateway API Inference Extension + `/chat` | [Ver paso a paso](./1.ejemplos/README.md#lab-11) |
+| **10** | [`10a-cilium-ippool-l2.yaml`](./1.ejemplos/10a-cilium-ippool-l2.yaml) · [`10b-service-loadbalancer-app.yaml`](./1.ejemplos/10b-service-loadbalancer-app.yaml) | Cilium LB IPAM + L2 Announcements (`LoadBalancer`) | [Ver paso a paso](./1.ejemplos/README.md#lab-07) |
 
 ---
 
-## 🚀 Inicio Rápido
+## 💥 Retos Rotos de la Semana 03 (`2.reto-roto/` · `+40 XP`)
 
-1. **Explora los 10 laboratorios guiados (+ Bonus):**
-   Entra a [`1.ejemplos/README.md`](./1.ejemplos/README.md) para desplegar `ClusterIP`, `NodePort`, probar `CoreDNS` (FQDNs), modo imperativo, Frontend ➔ Backend, `Canary`, `Gateway API`, `AI Gateway` y `LoadBalancer` con Cilium L2.
-2. **Resuelve los 4 retos rotos (+40 XP):**
-   Entra a [`2.reto-roto/README.md`](./2.reto-roto/README.md), reproduce los fallos en tu clúster, repáralos en tu carpeta de `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-03/` y envía tu Pull Request.
-3. **Documenta tu bitácora (+10 XP):**
-   Usa el [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-03`.
+En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucciones completas y **4 incidentes de red** (+10 XP por reto):
+
+| # | Archivo del Reto | Error a resolver | Pista rápida | Guía | XP |
+| :-: | :--- | :--- | :--- | :-: | :-: |
+| **01** | [`01-service-selector-roto.yaml`](./2.reto-roto/01-service-selector-roto.yaml) | `selector` mismatch (`Endpoints: <none>`) | Compara `spec.selector` con `labels` del Pod. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **02** | [`02-service-targetport-incorrecto.yaml`](./2.reto-roto/02-service-targetport-incorrecto.yaml) | `targetPort` equivocado (`Connection refused`) | Alinea `targetPort` con `containerPort`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **03** | [`03-nodeport-fuera-de-rango.yaml`](./2.reto-roto/03-nodeport-fuera-de-rango.yaml) | `nodePort` fuera de `30000-32767` | Usa un puerto válido dentro del rango `30000-32767`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **04** | [`04-httproute-parentref-roto.yaml`](./2.reto-roto/04-httproute-parentref-roto.yaml) | `parentRefs` y `backendRefs` rotos | Verifica el nombre del `Gateway` y del `Service` destino. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+
+> 🚀 **Entrega:** copia los 4 archivos corregidos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-03/` y envía tu Pull Request.  
+> 📝 **Bitácora opcional (+10 XP):** [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-03`.
+
+## Cierre de la semana
+
+### Resultado esperado
+
+En el ejemplo 01, `kubectl get endpointslices -l kubernetes.io/service-name=cocina-svc` muestra direcciones de los Pods de cocina.
+
+### Autoevaluación
+
+Si los Pods están listos y el Service no tiene destinos, ¿qué compararías primero?
+
+<details>
+<summary>Compara tu respuesta</summary>
+
+Compara el selector del Service con las etiquetas de los Pods en el mismo namespace. Si hay destinos pero la conexión falla, revisa también el targetPort.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **4 retos** (+40 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+
+Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-03/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-03
+```
+
+### Limpieza del laboratorio
+
+Confirma el contexto con `kubectl config current-context`. Retira primero las HTTPRoute del ejercicio y después sus Services y Deployments. Conserva el controlador y las CRD compartidas.
 
 ---
 

@@ -1,17 +1,50 @@
-# 🐳 Semana 0: Fundamentos de Docker — De Código a Contenedor para Kubernetes
+# ![🐳 Semana 0: Fundamentos de Docker — De Código a Contenedor para Kubernetes](../recursos/titulos/readme-semana-0-fundamentos-de-docker-de-c-digo-a-1fed713e66.svg)
+
+> 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 01](../semana-01-arquitectura/README.md) ➡️
 
 ¡Bienvenido al punto de partida! Antes de que Kubernetes pueda orquestar, balancear y autorreparar aplicaciones, necesitamos lo más elemental: **el contenedor**.
 
-En este módulo aprenderás qué es realmente un contenedor, cómo escribir un `Dockerfile`, cómo construir y correr imágenes con Docker, y el truco fundamental para conectar tus imágenes locales directamente con tu clúster de **Kind**.
-
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 📊 **Presentación de la Semana 00 (PDF):** [**Descargar `0.Fundamentos-Docker.pdf`**](../recursos/diapositivas/0.Fundamentos-Docker.pdf)  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial de Docker:** [**Docker Docs**](https://docs.docker.com/) • [**Referencia de Dockerfile**](https://docs.docker.com/reference/dockerfile/) • [**Referencia de CLI de Docker**](https://docs.docker.com/reference/cli/docker/) • [**Guía de Volúmenes**](https://docs.docker.com/engine/storage/volumes/) • [**Guía de Redes**](https://docs.docker.com/engine/network/) • [**Mejores Prácticas de Dockerfile**](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
+En este módulo aprenderás qué es un contenedor, cómo escribir un `Dockerfile`, cómo construir y correr imágenes con Docker y cómo se conecta todo con Kubernetes.
 
 ---
 
-## 🧠 Resumen en 2 minutos (Sin enredos)
+## 🧭 Antes de empezar
+
+**Nivel** Inicial · **Duración estimada** 60–90 min de práctica guiada + tiempo de retos · **Requisito** Terminal y Docker (`docker info`) o el playground en línea.
+
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | **Mira la clase y la presentación (PDF)** | <img src="../recursos/insignias/botones/icon-pdf.svg" height="14" align="absmiddle" alt="PDF" /> [**`0.Fundamentos-Docker.pdf`**](../recursos/diapositivas/0.Fundamentos-Docker.pdf) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 1](https://www.youtube.com/watch?v=kcOfQfzBeLI) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 2](https://www.youtube.com/watch?v=fATTA7wIA7Q&t=3294s) |
+| **2** | **Prepara dónde practicar** (sin instalar nada o en tu equipo) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `docker info`)* |
+| **3** | **Entiende lo esencial** (VMs vs Contenedores, KubeCafé y comandos) | [🧠 Conceptos clave](#-conceptos-clave-en-2-minutos) |
+| **4** | **Haz la práctica guiada** (6 ejemplos paso a paso) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 5 retos rotos** (`+50 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Conecta con Kubernetes**, cierra la semana y avanza | [🌉 Puente a K8s](#-el-puente-de-docker-a-kubernetes) · [📋 Cierre](#cierre-de-la-semana) · [Semana 01 ➡️](../semana-01-arquitectura/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial de Docker:** [Docker Docs](https://docs.docker.com/) · [Referencia de Dockerfile](https://docs.docker.com/reference/dockerfile/) · [Referencia de CLI](https://docs.docker.com/reference/cli/docker/) · [Guía de Volúmenes](https://docs.docker.com/engine/storage/volumes/) · [Guía de Redes](https://docs.docker.com/engine/network/) · [Mejores Prácticas de Dockerfile](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+- **Práctica extra en navegador:** [KodeKloud Studio — Docker Labs](https://kodekloud.com/studio/labs/docker)
+
+</details>
+
+---
+
+## 🎯 Objetivos de Aprendizaje
+
+Al terminar esta semana podrás:
+
+1. Construir una imagen con un `Dockerfile` y ejecutar un contenedor.
+2. Publicar el puerto de la aplicación y comprobar la respuesta HTTP.
+3. Detectar errores de configuración y reducir los privilegios del proceso.
+
+---
+
+## 🧠 Conceptos clave en 2 minutos
 
 Seguro has escuchado el dilema más viejo de la informática:
 > *— "¡Pero en mi máquina sí funciona!"*  
@@ -19,7 +52,7 @@ Seguro has escuchado el dilema más viejo de la informática:
 
 Eso es exactamente lo que hace un contenedor: empaqueta tu código junto con sus dependencias, librerías, variables y configuraciones en una unidad estándar, inmutable y ligera.
 
-### ¿Máquinas Virtuales (VMs) vs. Contenedores?
+### 1. ¿Máquinas Virtuales (VMs) vs. Contenedores?
 
 ```mermaid
 graph TB
@@ -36,6 +69,15 @@ graph TB
         DE --> KERNEL["Kernel Compartido del Sistema Operativo (Linux)"]
         KERNEL --> HOST2["Infraestructura"]
     end
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
+    linkStyle 5 stroke:#22D3EE,stroke-width:2.5px
+    linkStyle 6 stroke:#EC4899,stroke-width:2.5px
+    linkStyle 7 stroke:#38BDF8,stroke-width:2.5px
 ```
 
 * **Máquina Virtual:** Incluye un sistema operativo entero dentro de otro. Tarda minutos en encender y consume gigabytes de RAM.
@@ -43,31 +85,7 @@ graph TB
   * **Namespaces:** Le dan al contenedor la ilusión de tener su propia red, sus propios procesos (PID 1) y su propio sistema de archivos.
   * **Cgroups (Control Groups):** Le ponen un techo de consumo de CPU y memoria RAM para que no tumbe el computador anfitrión.
 
----
-
-### ☕ La Analogía de KubeCafé (El hilo conductor de la Semana 00 a la 06)
-
-Para entender Docker y cómo se conecta con Kubernetes, imagina que estamos montando una cafetería de especialidad de alta escala (**KubeCafé**):
-
-| Concepto en Semana 00 | En KubeCafé | ¿Qué significa en la práctica? |
-| :--- | :--- | :--- |
-| **Código Fuente (`app.py`)** | 🌱 **Grano verde / crudo** | Tu receta original y lógica de negocio sin procesar. |
-| **`Dockerfile`** | 📜 **Receta del tostador** | Pasos exactos escritos en texto para tostar, moler y empacar. |
-| **Imagen Docker (`Image`)** | 📦 **Bolsa de café sellada** | Paquete inmutable sellado al vacío: sabe exactamente igual en Medellín, Bogotá o Tokio. |
-| **Registry (`Harbor / Hub`)** | 🏪 **Bodega Mayorista** | Almacén central donde guardas y distribuyes tus bolsas selladas (`docker push` / `pull`). |
-| **Contenedor (`Container`)** | ☕ **Taza de café servida** | La bebida caliente ya preparada y ejecutándose en memoria RAM y CPU. |
-| **Kubernetes (Semanas 01–06)** | 🏢 **Operación completa de KubeCafé** | Pone las tazas en **🍽️ Bandejas (`Pods`)** sobre **🪵 Mesas de barismo (`Nodes`)** atendidas por **👨‍🍳 Baristas (`kubelet`)**, **🤵 Meseros (`Services`)** y una **🏢 Oficina de Gerencia (`Control Plane`)**. |
-
-> 💡 **¿Qué significan estos términos de cafetería?**
-> * **📜 Tostador:** Es quien toma el grano de café crudo, lo cocina con calor (*tostar*) y lo tritura (*moler*) para que quede listo (`docker build`).
-> * **📦 Inmutable (Sellado al vacío):** Significa que una vez cerrada la bolsa en fábrica, **no se modifica por dentro**; si cambias la receta, empacas una bolsa nueva con otra etiqueta (`v2`).
-> * **👨‍🍳 Barista y 🪵 Mesa de barismo:** El *barista* es la persona experta que prepara el café detrás de la barra (`kubelet`), y la *mesa de barismo* es su estación o mesón de trabajo equipado con **cafeteras / máquinas de café** (**CPU**) y agua (**RAM**), es decir, el servidor (`Worker Node`).
-
-👉 *¿Quieres ver cómo se conecta toda la cafetería hasta la Semana 06? Explora la guía interactiva: [**☕ Kubernetes explicado con la Analogía del Café (KubeCafé)**](../recursos/de-un-tinto-a-kubernetes.md).*
-
----
-
-## 🧩 Anatomía del Ecosistema Docker (Del Grano a la Taza)
+### 2. Anatomía del Ecosistema Docker (Del Grano a la Taza)
 
 ```mermaid
 flowchart LR
@@ -82,6 +100,12 @@ flowchart LR
     style IMG fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
     style CONT fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#000
     style K8S fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
 ```
 
 1. **`Dockerfile`:** Archivo de texto plano con instrucciones para construir la imagen.
@@ -89,9 +113,23 @@ flowchart LR
 3. **Contenedor (`Container`):** Una instancia viva de una imagen. Agrega una capa temporal de lectura y escritura encima de la imagen.
 4. **Registro (`Registry`):** Catálogo remoto (como Docker Hub o GitHub Packages) donde almacenas y descargas imágenes con `docker pull` y `docker push`.
 
----
+### 3. ☕ La Analogía de KubeCafé (El hilo conductor de la Semana 00 a la 06)
 
-## 🛠️ Comandos Esenciales de Docker (Día a Día)
+Para entender Docker y cómo se conecta con Kubernetes, imagina que estamos montando una cafetería de especialidad de alta escala (**KubeCafé**):
+
+| Concepto en Semana 00 | En KubeCafé | ¿Qué significa en la práctica? |
+| :--- | :--- | :--- |
+| **Código Fuente (`app.py`)** | 🌱 **Grano verde / crudo** | Tu receta original y lógica de negocio sin procesar. |
+| **`Dockerfile`** | 📜 **Receta del tostador** | Pasos exactos escritos en texto para tostar, moler y empacar. |
+| **Imagen Docker (`Image`)** | 📦 **Bolsa de café sellada** | Paquete inmutable sellado al vacío: sabe exactamente igual en Medellín, Bogotá o Tokio. |
+| **Registry (`Harbor / Hub`)** | 🏪 **Bodega Mayorista** | Almacén central donde guardas y distribuyes tus bolsas selladas (`docker push` / `pull`). |
+| **Contenedor (`Container`)** | ☕ **Taza de café servida** | La bebida caliente ya preparada y ejecutándose en memoria RAM y CPU. |
+| **Kubernetes (Semanas 01–06)** | 🏢 **Operación completa de KubeCafé** | Pone las tazas en **🍽️ Bandejas (`Pods`)** sobre **🪵 Mesas de barismo (`Nodes`)** atendidas por **👨‍🍳 Baristas (`kubelet`)**, **🤵 Meseros (`Services`)** y una **🏢 Oficina de Gerencia (`Control Plane`)**. |
+
+👉 *¿Quieres ver cómo se conecta toda la cafetería hasta la Semana 06? Explora la guía: [**☕ Kubernetes explicado con la Analogía del Café (KubeCafé)**](../recursos/de-un-tinto-a-kubernetes.md).*
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🛠️ Comandos esenciales de Docker (chuleta rápida)</b></summary>
 
 | ¿Qué quiero hacer? | Comando | Explicación sencilla |
 | :--- | :--- | :--- |
@@ -106,11 +144,10 @@ flowchart LR
 | **Eliminar un contenedor** | `docker rm mi-servidor` | Elimina el contenedor detenido de tu disco. |
 | **Limpiar contenedores e imágenes huérfanas** | `docker system prune` | Libera espacio en disco eliminando capas que ya no usas. |
 
----
+</details>
 
-## 🛡️ Buenas Prácticas al Construir Imágenes (De Novato a Pro)
-
-Construir una imagen no es solo hacer que compile; en entornos de producción y Kubernetes la **seguridad**, el **tamaño** y el **rendimiento** son críticos:
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🛡️ Buenas prácticas al construir imágenes (de novato a pro)</b></summary>
 
 | Buena Práctica | ¿Por qué es obligatoria? | Ejemplo en el `Dockerfile` |
 | :--- | :--- | :--- |
@@ -122,36 +159,13 @@ Construir una imagen no es solo hacer que compile; en entornos de producción y 
 | **6. Usa la forma `exec` en `CMD`** | Usar corchetes `["python", "app.py"]` permite que el proceso reciba señales del SO (`SIGTERM`) para apagarse limpiamente. | `CMD ["python", "app.py"]` en vez de `CMD python app.py`. |
 | **7. Escanea vulnerabilidades con Trivy** | Detecta CVEs en paquetes del SO y dependencias antes de desplegar en producción. | `trivy image --severity HIGH,CRITICAL mi-app:v1.0`<br>*(Ver [Guía de Trivy](../recursos/guia-trivy-seguridad.md))* |
 
----
-
-## 🌉 El Gran Puente: ¿Por qué Docker no basta y necesitamos Kubernetes?
-
-Docker es extraordinario para empaquetar y ejecutar un contenedor en **una sola máquina**. Pero en producción real surgen problemas que Docker solo no resuelve:
-
-| Pregunta de Producción | Con Docker solo | Con Kubernetes (Orquestador) |
-| :--- | :--- | :--- |
-| **¿Qué pasa si el servidor físico se apaga a las 3 a.m.?** | Tu contenedor muere hasta que alguien entre manualmente a levantarlo. | **Self-healing:** K8s detecta el nodo caído y recrea los Pods en otro servidor en segundos. |
-| **¿Llegó el Black Friday y el tráfico se multiplicó por 10?** | Tienes que entrar por SSH a varios servidores y hacer `docker run` a mano. | **Auto-scaling:** K8s escala automáticamente las réplicas según uso de CPU/RAM. |
-| **¿Cómo actualizo la versión sin cortar el servicio?** | Detienes el contenedor viejo y arrancas el nuevo (caída de servicio de unos segundos/minutos). | **Rolling Updates:** K8s levanta la versión nueva, espera que esté lista (`Ready`) y luego apaga la vieja con cero caída. |
-| **¿Quién balancea la carga entre 15 réplicas?** | Tienes que configurar un Nginx o HAProxy externo manualmente. | **Service:** K8s te entrega una IP interna estable y balancea el tráfico automáticamente entre todos los Pods. |
-
-### Tabla de Equivalencias: De Docker a Kubernetes
-
-| Concepto en Docker (Imperativo) | Equivalente en Kubernetes (Declarativo) |
-| :--- | :--- |
-| `docker run -d --name app -p 8080:80 nginx:alpine` | Archivo `pod.yaml` con `containerPort: 80` + `kubectl apply -f pod.yaml` |
-| `docker ps` | `kubectl get pods` |
-| `docker logs -f app` | `kubectl logs -f app` |
-| `docker exec -it app sh` | `kubectl exec -it app -- sh` |
-| `docker stop app && docker rm app` | `kubectl delete pod app` |
-| Redes de Docker (`docker network create`) | **CNI** y abstracción de `Service` (ClusterIP / NodePort) |
-| Volúmenes (`docker run -v host:cont`) | **PersistentVolumeClaims (PVC)** y `emptyDir` |
+</details>
 
 ---
 
-## 🧪 Laboratorios y Ejemplos Prácticos (`1.ejemplos/`)
+## 🧪 Práctica guiada: 6 Ejemplos (`1.ejemplos/`)
 
-Cada ejemplo cuenta con su propio código fuente ejecutable, su `Dockerfile` y su guía detallada paso a paso:
+Ejecuta los laboratorios en orden. Cada uno incluye su código, su `Dockerfile` y una guía paso a paso:
 
 | # | Laboratorio | Conceptos Clave | Guía Paso a Paso |
 | :-: | :--- | :--- | :--- |
@@ -162,15 +176,13 @@ Cada ejemplo cuenta con su propio código fuente ejecutable, su `Dockerfile` y s
 | **05** | **Registro de Imágenes con Harbor** | Autenticación, etiquetado (`tag`), publicación (`push`), escaneo de seguridad en registro y descarga (`pull`). | 🔗 [Ver Guía del Ejemplo 05](./1.ejemplos/05-registro-imagenes-harbor/README.md) |
 | **06** | **IA Local con Ollama** | Modelo de lenguaje en CPU dentro de Docker, límites de recursos, volumen para modelos, `Modelfile` y API REST segura en localhost. | 🔗 [Ver Guía del Ejemplo 06](./1.ejemplos/06-ia-local-ollama/README.md) |
 
-> [!TIP]
-> **¿Prefieres practicar en el navegador sin instalar Docker localmente?**  
-> Puedes realizar ejercicios interactivos guiados con terminal lista en la nube en [**KodeKloud Studio — Docker Labs**](https://kodekloud.com/studio/labs/docker).
+> 👉 Empieza aquí: [**Abrir índice de `1.ejemplos/`**](./1.ejemplos/README.md)
 
 ---
 
-## 💥 Los Retos Rotos de la Semana 0 (100% Docker)
+## 💥 Retos rotos de la Semana 0 (`2.reto-roto/` · `+50 XP`)
 
-En la carpeta [`2.reto-roto/`](./2.reto-roto/README.md) encontrarás 5 desafíos reales con errores comunes de la industria que debes investigar, depurar y corregir:
+En [`2.reto-roto/`](./2.reto-roto/README.md) encontrarás 5 desafíos reales con errores comunes que debes investigar, depurar y corregir:
 
 | Reto | Tipo de Error / Tema | Nivel | Enlace al Reto |
 | :---: | :--- | :---: | :--- |
@@ -180,17 +192,8 @@ En la carpeta [`2.reto-roto/`](./2.reto-roto/README.md) encontrarás 5 desafíos
 | **04** | Fuga de contraseñas y secretos por falta de `.dockerignore` | 🟢 Principiante | 🔗 [Reto 04: Archivos Secretos](./2.reto-roto/04-dockerignore-y-archivos-secretos/README.md) |
 | **05** | Conexión rechazada por enlazar a `127.0.0.1` y puerto desalineado | 🟢 Principiante | 🔗 [Reto 05: Host Desalineado](./2.reto-roto/05-puerto-y-host-desalineado/README.md) |
 
-> 🚀 **¿Resolviste los retos?** Sube tu solución en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-00/` y abre tu Pull Request para avanzar en tu rango de tripulación.
-
----
-
-> [!NOTE]
-> ☸️ **¿Cuándo entra Kubernetes?**  
-> ¡En la **Semana 1**! Allí aprenderás a crear tu propio clúster local con **Kind**, entenderás el Control Plane y los Worker Nodes, y desplegarás tus primeros Pods en YAML.
-
----
-
-## 🕵️‍♂️ Diccionario Rápido: ¿Qué le duele a mi Contenedor Docker?
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🕵️‍♂️ Diccionario rápido: ¿qué le duele a mi contenedor Docker?</b></summary>
 
 | Síntoma en Docker | Causa más probable | Cómo solucionarlo |
 | :--- | :--- | :--- |
@@ -202,7 +205,68 @@ En la carpeta [`2.reto-roto/`](./2.reto-roto/README.md) encontrarás 5 desafíos
 | **`docker: Error response from daemon: Ports are not available`** | El puerto de tu máquina anfitrión ya está ocupado por otra app o por otro contenedor. | Cambia el puerto de la izquierda: `-p 8081:80` o detén el proceso que usa el puerto (`lsof -i :8080`). |
 | **El archivo no existe dentro del contenedor** | Olvidaste la instrucción `COPY` en el `Dockerfile` o el archivo fue excluido por `.dockerignore`. | Revisa tu `Dockerfile` y valida que la ruta de origen y destino existan. |
 
+</details>
 
+---
+
+## 🌉 El puente: de Docker a Kubernetes
+
+Docker es excelente para empaquetar y correr contenedores en **una sola máquina**. En la **Semana 01** entra Kubernetes para resolver lo que pasa en producción real:
+
+| Pregunta de Producción | Con Docker solo | Con Kubernetes (Orquestador) |
+| :--- | :--- | :--- |
+| **¿Qué pasa si el servidor físico se apaga a las 3 a.m.?** | Tu contenedor muere hasta que alguien entre manualmente a levantarlo. | **Self-healing:** K8s detecta el nodo caído y recrea los Pods en otro servidor en segundos. |
+| **¿Llegó el Black Friday y el tráfico se multiplicó por 10?** | Tienes que entrar por SSH a varios servidores y hacer `docker run` a mano. | **Auto-scaling:** K8s escala automáticamente las réplicas según uso de CPU/RAM. |
+| **¿Cómo actualizo la versión sin cortar el servicio?** | Detienes el contenedor viejo y arrancas el nuevo (caída de servicio de unos segundos/minutos). | **Rolling Updates:** K8s levanta la versión nueva, espera que esté lista (`Ready`) y luego apaga la vieja con cero caída. |
+| **¿Quién balancea la carga entre 15 réplicas?** | Tienes que configurar un Nginx o HAProxy externo manualmente. | **Service:** K8s te entrega una IP interna estable y balancea el tráfico automáticamente entre todos los Pods. |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🔁 Tabla de equivalencias: Docker vs. Kubernetes</b></summary>
+
+| Concepto en Docker (Imperativo) | Equivalente en Kubernetes (Declarativo) |
+| :--- | :--- |
+| `docker run -d --name app -p 8080:80 nginx:alpine` | Archivo `pod.yaml` con `containerPort: 80` + `kubectl apply -f pod.yaml` |
+| `docker ps` | `kubectl get pods` |
+| `docker logs -f app` | `kubectl logs -f app` |
+| `docker exec -it app sh` | `kubectl exec -it app -- sh` |
+| `docker stop app && docker rm app` | `kubectl delete pod app` |
+| Redes de Docker (`docker network create`) | **CNI** y abstracción de `Service` (ClusterIP / NodePort) |
+| Volúmenes (`docker run -v host:cont`) | **PersistentVolumeClaims (PVC)** y `emptyDir` |
+
+</details>
+
+---
+
+## Cierre de la semana
+
+### Resultado esperado
+
+El servidor del ejemplo 01 devuelve tu página HTML en el puerto publicado.
+
+### Autoevaluación
+
+Si Nginx escucha en el puerto 80, ¿qué URL abres con `-p 8080:80`?
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>Compara tu respuesta</b></summary>
+
+Abre `http://localhost:8080`. El primer número indica el puerto del equipo y el segundo, el del contenedor.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **5 retos** (+50 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+
+Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-00/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-00
+```
+
+### Limpieza del laboratorio
+
+Identifica tu contenedor con `docker ps -a`, detenlo con `docker stop NOMBRE` y retíralo con `docker rm NOMBRE`. Conserva los volúmenes que contengan datos útiles.
 
 ---
 

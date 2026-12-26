@@ -1,4 +1,4 @@
-# 🧰 Cheatsheets de la Comunidad — Cloud Native Medellín
+# ![🧰 Cheatsheets de la Comunidad — Cloud Native Medellín](../../recursos/titulos/readme-cheatsheets-de-la-comunidad-cloud-native-m-1e91f76a25.svg)
 
 ¡Bienvenido al baúl de trucos, atajos y comandos salvavidas de la comunidad! 
 

@@ -1,4 +1,4 @@
-# Reto 4: el manifiesto con indentación rota y apiVersion incompatible
+# ![Reto 4: el manifiesto con indentación rota y apiVersion incompatible](../../../../../recursos/titulos/readme-reto-4-el-manifiesto-con-indentaci-n-rota-99b6962720.svg)
 
 Mi solución del reto, semana 02 (@eandreaja).
 

@@ -1,4 +1,4 @@
-# Reto 1: el Service que no encuentra a sus Pods
+# ![Reto 1: el Service que no encuentra a sus Pods](../../../../../recursos/titulos/readme-reto-1-el-service-que-no-encuentra-a-sus-p-0fd18c5040.svg)
 
 Mi solución del reto, semana 03 (@eandreaja).
 

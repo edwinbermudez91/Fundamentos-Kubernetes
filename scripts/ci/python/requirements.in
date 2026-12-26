@@ -1,0 +1,4 @@
+PyYAML
+jsonschema
+reportlab==5.1.3
+yamllint

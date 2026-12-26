@@ -1,4 +1,4 @@
-# Reto 03: indentación con toYaml y nindent
+# ![Reto 03: indentación con toYaml y nindent](../../../../../recursos/titulos/readme-reto-03-indentaci-n-con-toyaml-y-nindent-9163ab8bed.svg)
 
 ## Qué pasaba
 

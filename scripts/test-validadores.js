@@ -11,6 +11,8 @@ const path = require('path');
 const {
   CHALLENGE_VALIDATORS,
   discoverOfficialChallenges,
+  cumpleRetosCertificado,
+  botonCertificado,
   evaluateUserProgress
 } = require('./generar-asistentes.js');
 
@@ -152,37 +154,207 @@ for (const [id, weekKey, retoId, expected, relPath, content] of REGRESION) {
   );
 }
 
-// Verificar evaluación de progreso sin errores
-const sample = evaluateUserProgress('Arlex0296', official);
-assert(sample && typeof sample.points === 'number' && sample.points >= 10);
-
-// Verificar cálculo de Proyecto Final (+250 XP), Bonus (+350 XP) y rango Almirante K8s (1,000 XP)
+// Las reglas semanales reales se prueban arriba. Para probar el cálculo de XP
+// aislamos las siete semanas y simulamos una solución por cada reto oficial.
+const os = require('os');
+const { execFileSync, spawnSync } = require('child_process');
 const testUser = 'ci-test-almirante';
-const testBase = path.join(ROOT, 'aportes-comunidad', 'soluciones-retos', testUser);
+const solutionsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kubecafe-test-'));
+const testBase = path.join(solutionsDir, testUser);
+const prepare = path.join(ROOT, 'proyecto-final/scripts/preparar-mi-sucursal.sh');
+const bonusRegistry = path.join(solutionsDir, 'bonus.json');
+const validatorsByWeek = {};
+const progress = () => evaluateUserProgress(testUser, official, { solutionsDir, validatorsByWeek, bonusRegistry });
 try {
-  // Copiar soluciones válidas existentes de criguex para las 7 semanas (400 XP base)
-  const refBase = path.join(ROOT, 'aportes-comunidad', 'soluciones-retos', 'criguex');
-  fs.cpSync(refBase, testBase, { recursive: true });
+  const registroInicial = progress();
+  assert.strictEqual(registroInicial.points, 10);
+  for (const [week, ids] of Object.entries(official)) {
+    const dir = path.join(testBase, week);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'bitacora.md'), 'Documentación semanal de las pruebas realizadas en Kubernetes.');
+    validatorsByWeek[week] = ids.map(id => {
+      fs.writeFileSync(path.join(dir, id + '.txt'), 'solución sintética');
+      return { id, validate: files => files.some(f => f.relPath === id + '.txt') };
+    });
+  }
+  // Certificado independiente de las bitácoras, los XP y el proyecto final.
+  const completo = progress();
+  assert(cumpleRetosCertificado(completo));
+  assert.strictEqual(botonCertificado(testUser, completo, solutionsDir), '');
+  const id = 'KCF-' + 'A'.repeat(32);
+  const dirCert = path.join(solutionsDir, id);
+  fs.mkdirSync(dirCert);
+  const registro = (estado, publicarBoton) => fs.writeFileSync(
+    path.join(dirCert, 'registro.json'), JSON.stringify({ id, usuario: testUser, estado, publicarBoton })
+  );
+  registro('vigente', true);
+  assert.strictEqual(botonCertificado(testUser, completo, solutionsDir), '');
+  fs.writeFileSync(path.join(dirCert, 'certificado.pdf'), 'prueba');
+  assert(botonCertificado(testUser, completo, solutionsDir).includes(id + '/certificado.pdf'));
+  assert.strictEqual(botonCertificado('otro', completo, solutionsDir), '');
+  const parcial = { ...completo, points: 1000, totalSolvedChallenges: 31 };
+  assert.strictEqual(botonCertificado(testUser, parcial, solutionsDir), '');
+  registro('vigente', false);
+  assert.strictEqual(botonCertificado(testUser, completo, solutionsDir), '');
+  registro('revocado', true);
+  assert.strictEqual(botonCertificado(testUser, completo, solutionsDir), '');
+  assert.strictEqual(progress().points, 400);
   const pfDir = path.join(testBase, 'proyecto-final');
-  fs.mkdirSync(path.join(pfDir, 'evidencias'), { recursive: true });
-  fs.writeFileSync(path.join(pfDir, 'evidencias', 'sello-capitan-k8s.png'), 'png', 'utf8');
-  fs.writeFileSync(path.join(pfDir, 'mi-sucursal.yaml'), 'participant:\n  ownerGithub: "ci-test-almirante"\nhpa:\n  enabled: true\n', 'utf8');
-  fs.writeFileSync(path.join(pfDir, 'argocd-application.yaml'), 'spec:\n  sources:\n    - repoURL: https://github.com/ci-test-almirante/Fundamentos-Kubernetes\n', 'utf8');
-  fs.writeFileSync(path.join(pfDir, 'README.md'), `# Proyecto Final\n${'Respuesta técnica detallada de arquitectura Kubernetes. '.repeat(6)}\n`, 'utf8');
-  fs.writeFileSync(path.join(pfDir, 'bitacora.md'), `# Bitácora\n${'Detalle completo paso a paso de todas las misiones del proyecto final. '.repeat(5)}\n`, 'utf8');
-  fs.writeFileSync(path.join(pfDir, 'comunidad-bonus.json'), JSON.stringify({
+  execFileSync(prepare, [testUser, pfDir]);
+  const evidence = name => path.join(pfDir, 'evidencias', name + '.png');
+  const reference = name => path.join(solutionsDir, name + '.png');
+  const python = path.join(process.env.VIRTUAL_ENV || path.join(ROOT, '.venv'), 'bin/python');
+  execFileSync(fs.existsSync(python) ? python : 'python3', ['-c', `
+from PIL import Image
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+Image.new("I;16", (640, 360)).save(root / "entera.png")
+Image.new("I", (640, 360)).save(root / "renombrada.png", format="TIFF")
+for i, name in enumerate(['sello-capitan-k8s', 'argocd-synced', 'bonus', 'tiny']):
+    image = Image.new("RGB", (16, 16) if name == "tiny" else (640, 360), (30, 50, 40 * i))
+    image.save(root / (name + ".png"))
+    if i == 0:
+        image.save(root / "copia.webp", lossless=True)
+`, solutionsDir]);
+  for (const name of ['sello-capitan-k8s', 'argocd-synced']) {
+    fs.copyFileSync(reference(name), evidence(name));
+  }
+  const values = path.join(pfDir, 'mi-sucursal.yaml');
+  const config = 'participant: {ownerGithub: ci-test-almirante}\nhpa: {enabled: true}\n';
+  fs.writeFileSync(values, config);
+  fs.writeFileSync(path.join(pfDir, 'README.md'),
+    [1, 2, 3, 4].map(n => n + '. *Tu respuesta:* ' + 'Explicación de arquitectura con ejemplos concretos. '.repeat(2)).join('\n'));
+  fs.writeFileSync(path.join(pfDir, 'bitacora.md'), 'Detalle de las misiones completadas. '.repeat(8));
+
+  const arquitecto = progress();
+  assert.strictEqual(arquitecto.points, 650, 'Las capturas obligatorias no acreditan el bonus');
+  fs.writeFileSync(evidence('bonus-hpa'), 'png');
+  assert.strictEqual(progress().points, 650, 'Rechazar texto con extensión de imagen');
+  for (const archivo of ['entera', 'renombrada']) {
+    fs.copyFileSync(reference(archivo), evidence('bonus-hpa'));
+    assert.strictEqual(progress().points, 650, 'Rechazar captura ' + archivo);
+  }
+  fs.copyFileSync(reference('tiny'), evidence('bonus-hpa'));
+  assert.strictEqual(progress().points, 650, 'Una miniatura no acredita el bonus');
+  fs.copyFileSync(evidence('argocd-synced'), evidence('bonus-hpa'));
+  assert.strictEqual(progress().points, 650, 'Repetir una evidencia obligatoria no da bonus');
+  fs.copyFileSync(reference('bonus'), evidence('bonus-hpa'));
+  fs.copyFileSync(evidence('sello-capitan-k8s'), evidence('argocd-synced'));
+  assert.strictEqual(progress().points, 400, 'Capturas obligatorias idénticas');
+  fs.unlinkSync(evidence('argocd-synced'));
+  const webp = path.join(pfDir, 'evidencias/argocd-synced.webp');
+  fs.copyFileSync(path.join(solutionsDir, 'copia.webp'), webp);
+  assert.strictEqual(progress().points, 400, 'La misma captura en otro formato');
+  fs.unlinkSync(webp);
+  fs.copyFileSync(reference('argocd-synced'), evidence('argocd-synced'));
+  fs.writeFileSync(values, config.replace('hpa: {enabled: true}', '# hpa: {enabled: true}'));
+  assert.strictEqual(progress().points, 650, 'Un comentario YAML no activa HPA');
+  for (const [feature, capture] of [
+    ['gateway: {enabled: true}', 'bonus-gateway'],
+    ['monitoring: {serviceMonitor: {enabled: true}}', 'bonus-servicemonitor']
+  ]) {
+    fs.writeFileSync(values, config.replace('hpa: {enabled: true}', feature));
+    assert.strictEqual(progress().points, 650, 'Una captura de HPA no acredita otra opción');
+    fs.copyFileSync(reference('bonus'), evidence(capture));
+    assert.strictEqual(progress().points, 750, 'Reconocer captura de ' + feature);
+    fs.unlinkSync(evidence(capture));
+  }
+  const log = path.join(pfDir, 'bitacora.md');
+  const completeLog = fs.readFileSync(log);
+  fs.appendFileSync(log, '\n- Resultado: `...`\n');
+  assert.strictEqual(progress().points, 400, 'Bitácora incompleta');
+  fs.writeFileSync(log, completeLog);
+  const argo = path.join(pfDir, 'argocd-application.yaml');
+  const originalArgo = fs.readFileSync(argo, 'utf8');
+  for (const [before, after] of [
+    ['argoproj.io/v1alpha1', 'v1'], ['Application', 'Deployment'],
+    ['name: kubecafe-', 'name: otro-'], ['namespace: argocd', 'namespace: default'],
+    ['kubecafe-project', 'default'], ['https://kubernetes.default.svc', 'https://otro'],
+    ['namespace: kubecafe-express', 'namespace: default'],
+    ['targetRevision: main', 'targetRevision: otra'], ['ref: values', 'ref: otro'],
+    ['chart/kubecafe-express', 'chart/otro'], ['mi-sucursal.yaml', 'otro.yaml'],
+    ['github.com/' + testUser, 'github.com/otro'], ['prune: true', 'prune: "true"']
+  ]) {
+    assert(originalArgo.includes(before), before);
+    fs.writeFileSync(argo, originalArgo.replace(before, after));
+    assert.strictEqual(progress().points, 400, 'Argo CD debe rechazar ' + after);
+  }
+  fs.writeFileSync(argo, 'spec:\n  sources:\n    - repoURL: https://github.com/ci-test-almirante/Fundamentos-Kubernetes\n');
+  assert.strictEqual(progress().points, 400, 'Application incompleta');
+  fs.writeFileSync(argo, originalArgo);
+  for (const invalid of [config.replace('true', '"true"'), config.replace(testUser, 'otro'),
+    config + 'hpa: {enabled: false}\n', config + 'gateway: [']) {
+    fs.writeFileSync(values, invalid);
+    assert.strictEqual(progress().points, 400, 'YAML inválido o de otro usuario');
+  }
+  fs.writeFileSync(values, config);
+  fs.unlinkSync(evidence('argocd-synced'));
+  assert.strictEqual(progress().points, 400, 'Sin captura obligatoria no se otorga XP del proyecto');
+  fs.writeFileSync(evidence('argocd-synced'), fs.readFileSync(reference('argocd-synced')).subarray(0, 32));
+  assert.strictEqual(progress().hasProyectoFinal, false, 'Rechazar PNG truncado');
+  fs.copyFileSync(reference('argocd-synced'), evidence('argocd-synced'));
+  const links = {
     video_demo_url: 'https://youtu.be/demo',
     social_post_url: 'https://www.linkedin.com/posts/demo',
     peer_review_url: 'https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/1',
     contribucion_pr_url: 'https://github.com/edwinbermudez91/Fundamentos-Kubernetes/pull/2'
-  }), 'utf8');
-
-  const almirante = evaluateUserProgress(testUser, official);
+  };
+  fs.writeFileSync(path.join(pfDir, 'comunidad-bonus.json'), JSON.stringify({ ...links, estado: 'verificado' }));
+  fs.writeFileSync(bonusRegistry, '{}');
+  assert.strictEqual(progress().points, 750, 'No aceptar autoaprobaciones');
+  const verified = Object.fromEntries(Object.entries(links).map(([key, url]) => [key, { url, estado: 'verificado' }]));
+  fs.writeFileSync(bonusRegistry, JSON.stringify({ [testUser]: verified }));
+  const almirante = progress();
   assert.strictEqual(almirante.hasProyectoFinal, true, 'Debe detectar proyecto-final completo');
   assert.strictEqual(almirante.points, 1000, `Se esperaban 1000 XP para Almirante, obtuvo ${almirante.points}`);
   assert(almirante.rango.includes('Almirante'), `Se esperaba rango Almirante, obtuvo ${almirante.rango}`);
+  if (process.argv.includes('--trayectoria')) {
+    execFileSync('python3', [path.join(ROOT, 'scripts/ensayar_trayectoria.py')], {
+      input: JSON.stringify([registroInicial, completo, arquitecto, almirante]),
+      stdio: ['pipe', 'inherit', 'inherit']
+    });
+  }
 } finally {
-  fs.rmSync(testBase, { recursive: true, force: true });
+  fs.rmSync(solutionsDir, { recursive: true, force: true });
+}
+
+// Regresión: preparar-mi-sucursal.sh y verificar-proyecto-final.sh sin PyYAML (fallback Ruby + rechazo de claves duplicadas)
+const hasRuby = spawnSync('ruby', ['-ryaml', '-rjson', '-e', 'puts 1'], { stdio: 'ignore' }).status === 0;
+const hasHelm = spawnSync('helm', ['version', '--short'], { stdio: 'ignore' }).status === 0;
+if (hasRuby && hasHelm) {
+  const tmpPf = fs.mkdtempSync(path.join(os.tmpdir(), 'k8s-pf-test-'));
+  try {
+    const pfOut = path.join(tmpPf, 'pf');
+    const fakePy = path.join(tmpPf, 'fake-py');
+    fs.mkdirSync(fakePy, { recursive: true });
+    fs.writeFileSync(path.join(fakePy, 'yaml.py'), 'raise ImportError("simulated missing PyYAML")\n', 'utf8');
+
+    execFileSync(path.join(ROOT, 'proyecto-final', 'scripts', 'preparar-mi-sucursal.sh'), [testUser, pfOut], {
+      stdio: 'pipe'
+    });
+    fs.writeFileSync(path.join(pfOut, 'README.md'), '# Demo\n', 'utf8');
+    fs.writeFileSync(path.join(pfOut, 'bitacora.md'), '# Bitácora\n', 'utf8');
+
+    const envNoPyYaml = { ...process.env, PYTHONPATH: fakePy };
+    const okRes = spawnSync(
+      path.join(ROOT, 'proyecto-final', 'scripts', 'verificar-proyecto-final.sh'),
+      ['--borrador', testUser, pfOut],
+      { env: envNoPyYaml, encoding: 'utf8' }
+    );
+    assert.strictEqual(okRes.status, 0, `Fallback Ruby falló: ${okRes.stdout}\n${okRes.stderr}`);
+
+    fs.appendFileSync(path.join(pfOut, 'mi-sucursal.yaml'), 'participant:\n  ownerGithub: dup\n', 'utf8');
+    const dupRes = spawnSync(
+      path.join(ROOT, 'proyecto-final', 'scripts', 'verificar-proyecto-final.sh'),
+      ['--borrador', testUser, pfOut],
+      { env: envNoPyYaml, encoding: 'utf8' }
+    );
+    assert.notStrictEqual(dupRes.status, 0, 'Debe rechazar clave YAML duplicada incluso en fallback Ruby');
+    assert((dupRes.stdout + dupRes.stderr).includes('Clave YAML duplicada'), 'Debe reportar Clave YAML duplicada');
+  } finally {
+    fs.rmSync(tmpPf, { recursive: true, force: true });
+  }
 }
 
 console.log(

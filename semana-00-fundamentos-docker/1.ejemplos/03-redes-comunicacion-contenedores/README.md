@@ -1,4 +1,6 @@
-# 🌐 Ejemplo 03: Redes en Docker y Comunicación entre Contenedores
+# ![🌐 Ejemplo 03: Redes en Docker y Comunicación entre Contenedores](../../../recursos/titulos/readme-ejemplo-03-redes-en-docker-y-comunicaci-n-37a8af95df.svg)
+
+> 🧭 **Navegación:** ⬅️ [Ejemplo 02](../02-app-python-api/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 04 ➡️](../04-almacenamiento-y-volumenes/README.md)
 
 En este laboratorio aprenderás cómo conectar dos o más contenedores entre sí usando **redes bridge personalizadas** y cómo funciona el **DNS interno de Docker**.
 
@@ -36,6 +38,9 @@ graph TD
         App1 -. "❌ Conectar a http://localhost:8080\n(Busca dentro de sí mismo y falla)" .-> LH1
         App1 == "✅ Conectar a http://greca-central:8080\n(Docker resuelve la IP vía DNS en red-cafetera)" ==> App2
     end
+
+    linkStyle 0 stroke:#EF4444,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
 ```
 
 Cada contenedor tiene su propio **Network Namespace** (su propia interfaz loopback `127.0.0.1`, su propia tabla de enrutamiento y sus propias IPs). `localhost` dentro de un contenedor **SOLO** se refiere a sí mismo.
@@ -174,3 +179,11 @@ docker network rm red-cafetera
 | `--name greca-central` | **Service de Kubernetes (`ClusterIP`)** con un nombre DNS estable. |
 | DNS interno de Docker (`127.0.0.11`) | **CoreDNS (`kube-dns`)**: Resuelve nombres como `greca-central.default.svc.cluster.local`. |
 | Conectar contenedores por nombre | Los Pods consumen Services usando el nombre del Service directamente en su código. |
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplo 02](../02-app-python-api/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 04 ➡️](../04-almacenamiento-y-volumenes/README.md)
+
+</div>

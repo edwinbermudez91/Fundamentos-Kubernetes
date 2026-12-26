@@ -1,4 +1,4 @@
-# Reto 04: Service con selector y puerto desalineados
+# ![Reto 04: Service con selector y puerto desalineados](../../../../../recursos/titulos/readme-reto-04-service-con-selector-y-puerto-desa-7c35d8dd5a.svg)
 
 ## Qué pasaba
 

@@ -1,4 +1,4 @@
-# Reto 05: ConfigMap montado como volumen con clave errónea
+# ![Reto 05: ConfigMap montado como volumen con clave errónea](../../../../../recursos/titulos/readme-reto-05-configmap-montado-como-volumen-con-b233321b6b.svg)
 
 ## Síntoma
 

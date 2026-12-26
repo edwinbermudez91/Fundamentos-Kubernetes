@@ -1,5 +1,7 @@
 # 🐳 Guía Paso a Paso: Registry Privado con Harbor vía Helm
 
+> 🧭 **Navegación:** ⬅️ [Volver a Misión 3 (Proyecto Final)](../README.md#mision-3) · 🗺️ [Ruta del Proyecto](../README.md#ruta-misiones) · 🏠 [Inicio](../../README.md)
+
 En entornos multi-nodo o con máquina pivote (como `dev-machine` en **iximiuz Labs**), las imágenes construidas con `docker build` solo existen en la máquina pivote y **los nodos worker del clúster no pueden descargarlas**.
 
 Para resolverlo de forma profesional, instalaremos **Harbor** (registro OCI/Docker empresarial) **dentro del clúster Kubernetes usando Helm** y publicaremos ahí nuestras 3 imágenes (`caja`, `barista`, `mostrador`). Así funcionará igual tanto en **Kind local** como en **iximiuz Labs**, tanto para **Helm (Misión 3)** como para **Argo CD (Misión 5)**.
@@ -148,13 +150,14 @@ Para no quemar direcciones IP en tu `mi-sucursal.yaml` de GitHub, usaremos el DN
 ## 3️⃣ Crear el Proyecto `kubecafe` en Harbor y Subir las 3 Imágenes
 
 ```bash
+# Ingresa la contraseña de Harbor cuando curl y Docker la soliciten.
 # 1. Crear el proyecto público 'kubecafe' en Harbor vía API (evita necesitar imagePullSecrets)
-curl -s -u admin:Harbor12345 -X POST "http://harbor.local:30002/api/v2.0/projects" \
+curl -sS -u admin -X POST "http://harbor.local:30002/api/v2.0/projects" \
   -H "Content-Type: application/json" \
   -d '{"project_name":"kubecafe","public":true}'
 
 # 2. Iniciar sesión en Harbor desde Docker usando el DNS interno
-docker login "harbor.local:30002" -u admin -p Harbor12345
+docker login "harbor.local:30002" -u admin
 
 # 3. Etiquetar y subir las 3 imágenes construidas en Misión 2
 docker tag kubecafe-caja:1.0.0 "harbor.local:30002/kubecafe/kubecafe-caja:1.0.0"
@@ -196,4 +199,4 @@ mostrador:
 
 Una vez instaladas y subidas las 3 imágenes a Harbor, regresa a la guía principal para validar y desplegar tu Helm Chart:
 
-- [**Volver a Misión 3 en `proyecto-final/README.md`**](../README.md#registry-harbor-helm-y-despliegue-con-storageclass-dinámico-40-xp)
+- [**Volver a Misión 3 en `proyecto-final/README.md`**](../README.md#mision-3)

@@ -1,0 +1,169 @@
+"""Pruebas de la CLI sin acceso al Docker ni al kubeconfig del usuario."""
+import os
+import pty
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+
+SCRIPT = Path(__file__).resolve().parents[2] / "semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh"
+
+
+class SetupLab(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        for cmd in ("kind", "kubectl", "docker", "helm"):
+            stub = self.root / cmd
+            stub.write_text("""#!/bin/bash
+echo "${0##*/} $*" >> "$HOME/calls"
+case "${0##*/} $1" in
+  "docker info") echo "4 8200000000" ;;
+  "kind get") echo "using docker due to KIND_EXPERIMENTAL_PROVIDER" >&2; echo "demo" ;;
+  "kubectl --request-timeout=10s"|"kubectl run"|"kubectl logs"|"kubectl delete") exit 0 ;;
+  "kubectl -n")
+    case "$*" in
+      *kubecafe-lab*) echo '0|N|N|N|S|||kindnet' ;;
+      *deployment/*) echo '1 1' ;;
+      *headlamp*) exit 0 ;;
+      *) exit 42 ;;
+    esac ;;
+  "kubectl get")
+    case "$2" in
+      nodes) printf 'True ' ;;
+      sc) echo false ;;
+      *) exit 42 ;;
+    esac ;;
+  "kubectl wait") exit 1 ;;
+  "kind delete") exit 0 ;;
+  "kind version"|"helm version"|"kubectl version") echo "test" ;;
+  *) exit 42 ;;
+esac
+""")
+            stub.chmod(0o700)
+
+    def cli(self, *args, stdin="", ok=True, cols=80):
+        env = {"COLUMNS": str(cols), "HOME": str(self.root), "PATH": f"{self.root}:{os.environ['PATH']}"}
+        result = subprocess.run(["bash", str(SCRIPT), *args], input=stdin, env=env,
+                                text=True, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0 if ok else 1, result.stdout + result.stderr)
+        return result.stdout + result.stderr
+
+    def test_dns_fallido_aunque_haya_logs(self):
+        out = self.cli("verify", "--name", "demo", "--week", "01", ok=False)
+        self.assertIn("✗  Resolución DNS desde Pod", out)
+        self.assertIn("kubectl delete pod kc-dns-", (self.root / "calls").read_text())
+
+    def test_sin_storageclass_por_defecto(self):
+        out = self.cli("verify", "--name", "demo", "--week", "04", ok=False)
+        self.assertIn("✗  StorageClass por defecto", out)
+        self.assertNotIn("kubectl create", (self.root / "calls").read_text())
+
+    def test_limpieza_con_kubeconfig_temporal(self):
+        out = self.cli("clean", "--name", "demo", "--week", "04")
+        self.assertIn("Recursos temporales", out)
+        self.assertIn("kind get kubeconfig --name demo", (self.root / "calls").read_text())
+
+    def test_perfiles(self):
+        for perfil, nodos, omitidos in [
+            ("basico", "Solo control plane", ["Cilium y Gateway API", "LoadBalancer", "Headlamp"]),
+            ("completo", "2 workers", []),
+        ]:
+            with self.subTest(perfil=perfil):
+                plan = self.cli("create", "--profile", perfil, "--dry-run")
+                self.assertIn(nodos, plan)
+                self.assertIn("+  Metrics Server", plan)
+                self.assertEqual(plan.count("(omitido)"), len(omitidos))
+                for nombre in omitidos:
+                    self.assertIn(nombre + " (omitido)", plan)
+        plan = self.cli("create", "--profile", "personalizado", "--workers", "1",
+                        "--no-cilium", "--no-metrics", "--dry-run")
+        self.assertIn("1 worker", plan)
+        self.assertIn("+  Headlamp", plan)
+        self.assertEqual(plan.count("(omitido)"), 3)
+        self.assertFalse((self.root / ".local").exists())
+
+    def test_rechazar_entradas_invalidas(self):
+        for args in [
+            ("create", "--no-cilium", "--lb"), ("create", "--workers", "-1"),
+            ("create", "--lb-start", "172.18.0.1"), ("create", "--profile", "desconocido"),
+            ("create", "--name", "../ruta"), ("doctor", "--workers", "1"),
+            ("repair", "--component", "otro"), ("delete", "--name", "ausente"),
+        ]:
+            with self.subTest(args=args):
+                self.cli(*args, "--dry-run", ok=False)
+
+    def test_borrado_requiere_confirmacion_exacta(self):
+        self.assertIn("Simulación", self.cli("delete", "--name", "demo", "--dry-run"))
+        self.assertIn("cancelada", self.cli("delete", "--name", "demo", stdin="ELIMINAR otro\n"))
+        self.assertIn("cancelada", self.cli(stdin="15\n1\nno\n"))
+        self.assertNotIn("kind delete", (self.root / "calls").read_text())
+
+    def test_menu_responsivo(self):
+        for cols in (40, 80):
+            menu = self.cli(stdin="0\n", cols=cols)
+            self.assertNotIn("KIND_EXPERIMENTAL_PROVIDER", menu)
+            self.assertNotIn("\x1b", menu)
+            self.assertIn("[15]", menu)
+            self.assertIn("Eliminar clúster", menu)
+            self.assertIn("Diagnóstico (doctor)", menu)
+            linea = next(fila for fila in menu.splitlines() if "[ 1]" in fila)
+            self.assertEqual("[ 2]" in linea, cols == 80)
+
+    def test_reintento_interactivo(self):
+        # El sustituto local de Kind solo registra la orden.
+        master, slave = pty.openpty()
+        self.addCleanup(os.close, slave)
+        self.addCleanup(os.close, master)
+        os.write(master, b"15\n1\nELIMINAR\nELIMINAR otro\nELIMINAR demo\n")
+        env = {"HOME": str(self.root), "PATH": f"{self.root}:{os.environ['PATH']}"}
+        result = subprocess.run(["bash", str(SCRIPT)], stdin=slave, env=env,
+                                text=True, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Falta el nombre", result.stderr)
+        self.assertIn("La frase no coincide", result.stderr)
+        borrados = [c for c in (self.root / "calls").read_text().splitlines()
+                    if c.startswith("kind delete")]
+        self.assertEqual(borrados, ["kind delete cluster --name demo"])
+
+    def test_ayuda_y_diagnostico(self):
+        self.assertIn("doctor", self.cli("--help"))
+        for command in ("doctor", "diagnostico"):
+            self.assertRegex(self.cli(command, "--name", "demo", "--dry-run"), r"Acción\s+doctor")
+
+    def test_cni_calico_y_versiones(self):
+        plan = self.cli("create", "--cni", "calico", "--calico-version", "v3.32.4", "--dry-run")
+        self.assertIn("Calico CNI (sin LB Cilium)", plan)
+        self.assertIn("LoadBalancer (omitido)", plan)
+        self.assertIn("v3.32.4", plan)
+        self.cli("create", "--cni", "calico", "--lb", "--dry-run", ok=False)
+        plan_k8s = self.cli("create", "--k8s-version", "v1.35.8", "--cilium-version", "1.20.4", "--dry-run")
+        self.assertIn("v1.35.8", plan_k8s)
+        self.assertIn("1.20.4", plan_k8s)
+        self.cli("create", "--k8s-version", "bad!ver", "--dry-run", ok=False)
+
+    def test_comandos_v15(self):
+        self.assertIn("complete -F _kubecafe_setup_lab", self.cli("completion", "bash"))
+        self.assertIn("#compdef setup-lab.sh", self.cli("completion", "zsh"))
+        self.assertIn("sin eliminar el clúster", self.cli("uninstall", "--name", "demo", "--component", "trivy", "--dry-run"))
+        self.assertIn("temporales de la semana 00", self.cli("clean", "--week", "00", "--dry-run"))
+        self.assertIn("guía, el reto y los enlaces", self.cli("guide", "--week", "03", "--dry-run"))
+        self.assertIn("consolas instaladas", self.cli("access", "--name", "demo", "--dry-run"))
+
+    def test_config_persistente(self):
+        out = self.cli("config", "--set-name", "mi-lab", "--set-cni", "calico", "--set-profile", "basico")
+        self.assertIn("mi-lab", out)
+        self.assertIn("calico", out)
+        self.assertIn("basico", out)
+        plan = self.cli("create", "--dry-run")
+        self.assertIn("mi-lab", plan)
+        self.assertIn("Calico CNI", plan)
+        reset_out = self.cli("config", "--reset")
+        self.assertIn("restablecidas", reset_out)
+        self.assertIn("kubecafe", reset_out)
+
+
+if __name__ == "__main__":
+    unittest.main()

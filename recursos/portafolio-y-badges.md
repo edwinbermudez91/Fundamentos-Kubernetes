@@ -36,13 +36,19 @@ Puedes copiar cualquiera de estas insignias vectoriales oficiales y pegarlas en 
 
 ### ⚓ Insignias por Rango de Navegación y Proyecto Final
 
+**Capitán K8s** requiere los 32 retos de las siete semanas. Con el registro y los retos sumas **330 XP**. Las siete bitácoras semanales son opcionales y elevan ese total a **400 XP**.
+
+**Arquitecto K8s** reconoce la entrega aprobada de [KubeCafé Express](../proyecto-final/README.md) con Helm, Argo CD y su bitácora. Suma **250 XP** por el conjunto y conserva tu rango de navegación. Si ya tienes certificado, el bot solicita la revisión del proyecto. Una vez aprobado, descarga la insignia en PNG o JSON desde [tu ficha](../certificados/README.md).
+
+**Almirante K8s** requiere las siete semanas completas y al menos **1.000 XP**. Puedes conservar las tres insignias.
+
 | Rango / Logro | Vista Previa | Código Markdown (Copiar y Pegar) |
 | :--- | :---: | :--- |
 | **⛵ Marinero**<br><sub>🥉 Bronce (Registro)</sub> | <img src="./insignias/rango-marinero.svg" width="110" alt="Marinero Bronce"/> | `[![Marinero Bronce](https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/recursos/insignias/rango-marinero.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/tree/main/aportes-comunidad/soluciones-retos/TU-USUARIO)` |
 | **🧭 Timonel K8s**<br><sub>🥈 Plata (2+ Semanas)</sub> | <img src="./insignias/rango-timonel.svg" width="110" alt="Timonel Plata"/> | `[![Timonel Plata](https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/recursos/insignias/rango-timonel.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/tree/main/aportes-comunidad/soluciones-retos/TU-USUARIO)` |
 | **⚓ Capitán K8s**<br><sub>🥇 Oro (7 Semanas)</sub> | <img src="./insignias/rango-capitan.svg" width="110" alt="Capitán Oro"/> | `[![Capitán Oro](https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/recursos/insignias/rango-capitan.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/tree/main/aportes-comunidad/soluciones-retos/TU-USUARIO)` |
-| **🏆 Almirante K8s**<br><sub>💎 Élite (7 Semanas + 1,000 XP)</sub> | <img src="./insignias/rango-almirante.svg" width="110" alt="Almirante Élite"/> | `[![Almirante Élite](https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/recursos/insignias/rango-almirante.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/tree/main/aportes-comunidad/soluciones-retos/TU-USUARIO)` |
-| **🎓 Proyecto Final**<br><sub>KubeCafé Express (+250 XP)</sub> | <img src="./insignias/proyecto-final.svg" width="110" alt="Proyecto Final KubeCafé"/> | `[![Proyecto Final KubeCafé](https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/recursos/insignias/proyecto-final.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/tree/main/aportes-comunidad/soluciones-retos/TU-USUARIO/proyecto-final)` |
+| **🏆 Almirante K8s**<br><sub>💎 Élite (7 Semanas + 1.000 XP)</sub> | <img src="./insignias/rango-almirante.svg" width="110" alt="Almirante Élite"/> | `[![Almirante Élite](https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/recursos/insignias/rango-almirante.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/tree/main/aportes-comunidad/soluciones-retos/TU-USUARIO)` |
+| **🎓 Arquitecto K8s**<br><sub>KubeCafé Express (+250 XP)</sub> | <img src="./insignias/proyecto-final.svg" width="110" alt="Arquitecto K8s"/> | `[![Arquitecto K8s](https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/recursos/insignias/proyecto-final.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/tree/main/aportes-comunidad/soluciones-retos/TU-USUARIO/proyecto-final)` |
 | **🇨🇴 CNCF Medellín**<br><sub>Capítulo Oficial</sub> | <img src="./insignias/cncf-medellin.svg" width="110" alt="CNCF Medellín"/> | `[![CNCF Medellín](https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/recursos/insignias/cncf-medellin.svg)](https://ocgroups.dev/cncf/group/2majk4r)` |
 
 ### 🧩 Insignias por Módulo Completado
@@ -122,10 +128,10 @@ En WhatsApp y Telegram el mensaje y enlace se cargan automáticamente en 1 solo 
 
 <div align="center">
 
-[![Compartir en WhatsApp](https://img.shields.io/badge/Compartir_en-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://api.whatsapp.com/send?text=%E2%98%B8%EF%B8%8F%20Estoy%20construyendo%20mi%20Portafolio%20Pr%C3%A1ctico%20de%20Docker%20y%20Kubernetes%20en%20el%20workshop%20De%20Cero%20a%20Capit%C3%A1n%20en%20Kubernetes%20%28CNCF%20Medell%C3%ADn%29%20%F0%9F%8F%94%EF%B8%8F%E2%98%95%20https%3A%2F%2Fgithub.com%2Fedwinbermudez91%2FFundamentos-Kubernetes)
-[![Compartir en Telegram](https://img.shields.io/badge/Compartir_en-Telegram-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/share/url?url=https%3A%2F%2Fgithub.com%2Fedwinbermudez91%2FFundamentos-Kubernetes&text=%E2%98%B8%EF%B8%8F%20Portafolio%20Pr%C3%A1ctico%20de%20Docker%20y%20Kubernetes%20%E2%80%94%20Cloud%20Native%20Medell%C3%ADn%20%28CNCF%29)
-[![Instagram @colombiacloudnative](https://img.shields.io/badge/Instagram-@colombiacloudnative-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://www.instagram.com/colombiacloudnative/)
-[![YouTube @CloudNativeColombia](https://img.shields.io/badge/YouTube-@CloudNativeColombia-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/@CloudNativeColombia)
+[![Compartir en WhatsApp](./insignias/botones/btn-whatsapp.svg)](https://api.whatsapp.com/send?text=%E2%98%B8%EF%B8%8F%20Estoy%20construyendo%20mi%20Portafolio%20Pr%C3%A1ctico%20de%20Docker%20y%20Kubernetes%20en%20el%20workshop%20De%20Cero%20a%20Capit%C3%A1n%20en%20Kubernetes%20%28CNCF%20Medell%C3%ADn%29%20%F0%9F%8F%94%EF%B8%8F%E2%98%95%20https%3A%2F%2Fgithub.com%2Fedwinbermudez91%2FFundamentos-Kubernetes)
+[![Compartir en Telegram](./insignias/botones/btn-telegram.svg)](https://t.me/share/url?url=https%3A%2F%2Fgithub.com%2Fedwinbermudez91%2FFundamentos-Kubernetes&text=%E2%98%B8%EF%B8%8F%20Portafolio%20Pr%C3%A1ctico%20de%20Docker%20y%20Kubernetes%20%E2%80%94%20Cloud%20Native%20Medell%C3%ADn%20%28CNCF%29)
+[![Instagram @colombiacloudnative](./insignias/botones/soc-instagram.svg)](https://www.instagram.com/colombiacloudnative/)
+[![YouTube @CloudNativeColombia](./insignias/botones/soc-youtube.svg)](https://www.youtube.com/@CloudNativeColombia)
 [![LinkedIn Comunidad](./insignias/botones/btn-linkedin.svg)](https://www.linkedin.com/company/cloud-native-colombia/)
 
 </div>

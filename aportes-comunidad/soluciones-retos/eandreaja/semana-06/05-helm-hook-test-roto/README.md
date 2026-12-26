@@ -1,4 +1,4 @@
-# Reto 05: helm test con un hook roto
+# ![Reto 05: helm test con un hook roto](../../../../../recursos/titulos/readme-reto-05-helm-test-con-un-hook-roto-d696afd46d.svg)
 
 ## Qué pasaba
 

@@ -1,4 +1,4 @@
-# Reto 02: el template pide un valor que no existe
+# ![Reto 02: el template pide un valor que no existe](../../../../../recursos/titulos/readme-reto-02-el-template-pide-un-valor-que-no-e-dacebe1c14.svg)
 
 ## Qué pasaba
 

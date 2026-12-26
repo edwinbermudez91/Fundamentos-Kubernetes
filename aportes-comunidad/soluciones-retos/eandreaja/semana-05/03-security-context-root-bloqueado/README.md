@@ -1,4 +1,4 @@
-# Reto 03: securityContext con runAsNonRoot y una imagen que corre como root
+# ![Reto 03: securityContext con runAsNonRoot y una imagen que corre como root](../../../../../recursos/titulos/readme-reto-03-securitycontext-con-runasnonroot-y-6425551b40.svg)
 
 ## Qué pasaba
 

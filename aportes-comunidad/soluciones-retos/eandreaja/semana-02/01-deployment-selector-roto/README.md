@@ -1,4 +1,4 @@
-# Reto 1: el selector que no reconoce a sus propios Pods
+# ![Reto 1: el selector que no reconoce a sus propios Pods](../../../../../recursos/titulos/readme-reto-1-el-selector-que-no-reconoce-a-sus-p-aa5cd6560a.svg)
 
 Mi solución del reto, semana 02 (@eandreaja).
 

@@ -1,4 +1,4 @@
-# 🎯 Reto 1: El contenedor que se apaga solo al instante (PID 1)
+# ![🎯 Reto 1: El contenedor que se apaga solo al instante (PID 1)](../../../../../recursos/titulos/readme-reto-1-el-contenedor-que-se-apaga-solo-al-ce4ec1f8f9.svg)
 
 * **Dificultad:** 🟢 Principiante
 * **Archivos:** [`Dockerfile`](./Dockerfile) e [`index.html`](./index.html)

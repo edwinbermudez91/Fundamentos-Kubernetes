@@ -118,10 +118,19 @@ function isValidGithubUsername(username) {
   return /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/.test(username);
 }
 
+function stripHtmlTags(str) {
+  let prev;
+  let curr = str;
+  do {
+    prev = curr;
+    curr = curr.replace(/<[^>]*>?/g, '');
+  } while (curr !== prev);
+  return curr.replace(/[<>]/g, '');
+}
+
 function sanitizeText(str) {
   if (!str || typeof str !== 'string') return '';
-  return str
-    .replace(/<[^>]*>?/g, '')
+  return stripHtmlTags(str)
     .replace(/&/g, '&amp;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;')
@@ -170,13 +179,7 @@ function cleanLinkedin(url) {
     return '';
   }
   if (!/^https?:\/\//i.test(trimmed)) {
-    if (trimmed.startsWith('www.linkedin.com') || trimmed.startsWith('linkedin.com')) {
-      trimmed = 'https://' + trimmed;
-    } else if (!trimmed.includes('/')) {
-      trimmed = `https://www.linkedin.com/in/${trimmed}`;
-    } else {
-      trimmed = 'https://' + trimmed;
-    }
+    trimmed = trimmed.includes('/') ? `https://${trimmed}` : `https://www.linkedin.com/in/${trimmed}`;
   }
   return sanitizeUrlForMarkdown(trimmed, ['linkedin.com']);
 }
@@ -209,885 +212,55 @@ function parseExtraSocialLinks(input) {
     .filter(Boolean);
 }
 
+function hasUrlHost(rawUrl, domains) {
+  try {
+    const host = new URL(rawUrl).hostname.toLowerCase();
+    return domains.some(d => host === d || host.endsWith(`.${d}`));
+  } catch {
+    return false;
+  }
+}
+
 function buildSocialBadge(url) {
-  const lower = url.toLowerCase();
-  if (lower.includes('x.com/') || lower.includes('twitter.com/')) {
+  if (hasUrlHost(url, ['x.com', 'twitter.com'])) {
     return `[![X](https://img.shields.io/badge/X-000000?style=flat-square&logo=x&logoColor=white)](${url})`;
   }
-  if (lower.includes('instagram.com/')) {
+  if (hasUrlHost(url, ['instagram.com'])) {
     return `[![Instagram](https://img.shields.io/badge/Instagram-E4405F?style=flat-square&logo=instagram&logoColor=white)](${url})`;
   }
-  if (lower.includes('youtube.com/') || lower.includes('youtu.be/')) {
+  if (hasUrlHost(url, ['youtube.com', 'youtu.be'])) {
     return `[![YouTube](https://img.shields.io/badge/YouTube-FF0000?style=flat-square&logo=youtube&logoColor=white)](${url})`;
   }
-  if (lower.includes('dev.to/')) {
+  if (hasUrlHost(url, ['dev.to'])) {
     return `[![Dev.to](https://img.shields.io/badge/dev.to-0A0A0A?style=flat-square&logo=devdotto&logoColor=white)](${url})`;
   }
-  if (lower.includes('medium.com/')) {
+  if (hasUrlHost(url, ['medium.com'])) {
     return `[![Medium](https://img.shields.io/badge/Medium-12100E?style=flat-square&logo=medium&logoColor=white)](${url})`;
   }
-  if (lower.includes('gitlab.com/')) {
+  if (hasUrlHost(url, ['gitlab.com'])) {
     return `[![GitLab](https://img.shields.io/badge/GitLab-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](${url})`;
   }
-  if (lower.includes('twitch.tv/')) {
+  if (hasUrlHost(url, ['twitch.tv'])) {
     return `[![Twitch](https://img.shields.io/badge/Twitch-9146FF?style=flat-square&logo=twitch&logoColor=white)](${url})`;
   }
-  if (lower.includes('facebook.com/')) {
+  if (hasUrlHost(url, ['facebook.com'])) {
     return `[![Facebook](https://img.shields.io/badge/Facebook-1877F2?style=flat-square&logo=facebook&logoColor=white)](${url})`;
   }
-  if (lower.includes('tiktok.com/')) {
+  if (hasUrlHost(url, ['tiktok.com'])) {
     return `[![TikTok](https://img.shields.io/badge/TikTok-000000?style=flat-square&logo=tiktok&logoColor=white)](${url})`;
   }
-  if (lower.includes('bsky.app/')) {
+  if (hasUrlHost(url, ['bsky.app'])) {
     return `[![Bluesky](https://img.shields.io/badge/Bluesky-0285FF?style=flat-square&logo=bluesky&logoColor=white)](${url})`;
   }
   return `[![Web](https://img.shields.io/badge/Web-4285F4?style=flat-square&logo=google-chrome&logoColor=white)](${url})`;
 }
 
-/**
- * Elimina líneas de comentarios (# ...) para validar únicamente las instrucciones reales del Dockerfile o YAML.
- */
-function stripComments(text) {
-  return text
-    .split(/\r?\n/)
-    .map(line => line.replace(/#.*$/, '').trim())
-    .filter(Boolean)
-    .join('\n');
-}
-
-/**
- * Indica si un archivo pertenece al reto `id`. El número debe aparecer como token en el
- * primer segmento de la ruta (`01-...`, `reto-1.yaml`, `reto01/Dockerfile`), no como un dígito
- * suelto: con `/0?1/` un archivo llamado `1234.yaml` contaba para los retos 1, 2, 3 y 4.
- * `contentRe` permite reconocerlo también por el recurso oficial que declara.
- */
-function belongsToReto(f, id, contentRe, useRawContent = false) {
-  const first = f.relPath.replace(/\\/g, '/').split('/')[0];
-  const token = new RegExp(`(^|[^0-9])0?${parseInt(id, 10)}([^0-9]|$)`);
-  if (token.test(first)) return true;
-  if (!contentRe) return false;
-  return contentRe.test(useRawContent ? f.content : stripComments(f.content));
-}
-
-/** Convierte una cantidad de memoria de Kubernetes (Ki, Mi, Gi, Ti, K, M, G, T o bytes) a MiB. */
-function toMiB(quantity) {
-  const m = String(quantity).trim().match(/^([\d.]+)\s*([KMGT]i?)?$/i);
-  if (!m) return NaN;
-  const value = parseFloat(m[1]);
-  const factors = {
-    ki: 1 / 1024, mi: 1, gi: 1024, ti: 1024 * 1024,
-    k: 1000 / 1048576, m: 1e6 / 1048576, g: 1e9 / 1048576, t: 1e12 / 1048576
-  };
-  return m[2] ? value * factors[m[2].toLowerCase()] : value / 1048576;
-}
-
-/** Convierte una cantidad de CPU de Kubernetes ("100m", "0.5", 2) a núcleos. */
-function toCores(quantity) {
-  const m = String(quantity).trim().match(/^([\d.]+)(m)?$/);
-  if (!m) return NaN;
-  return m[2] ? parseFloat(m[1]) / 1000 : parseFloat(m[1]);
-}
-
-/**
- * Tags de nginx que existen en Docker Hub. Un patrón abierto como `1\.\d+` aceptaba
- * `nginx:1.999`, que no existe y deja el Pod en ImagePullBackOff.
- */
-const KNOWN_NGINX_TAG =
-  /^(latest|alpine|alpine-slim|stable|stable-alpine|stable-alpine-slim|mainline|mainline-alpine|1\.(?:[0-9]|[1-3][0-9])(?:\.\d{1,2})?(?:-alpine(?:-slim)?)?)$/;
-
-/** Devuelve la imagen del primer `image:` del manifiesto (sin comillas). */
-function firstImage(code) {
-  const m = code.match(/image:\s*["']?([^"'\s]+)/);
-  return m ? m[1] : '';
-}
-
-function isKnownNginxImage(image) {
-  const m = image.match(/^(?:docker\.io\/)?(?:library\/)?nginx:(.+)$/);
-  return Boolean(m && KNOWN_NGINX_TAG.test(m[1]));
-}
-
-/**
- * Revisa la indentación que define la estructura de un Deployment: `template` debe quedar
- * dentro de `spec` y `containers` dentro de `template.spec`. stripComments() borra la
- * sangría, así que se mide sobre el texto original.
- */
-function hasDeploymentStructure(rawText) {
-  const lines = rawText.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#'));
-  const indentOf = key => {
-    const line = lines.find(l => new RegExp(`^\\s*${key}:`).test(l));
-    return line ? line.match(/^\s*/)[0].length : -1;
-  };
-  const spec = indentOf('spec');
-  const template = indentOf('template');
-  const containers = indentOf('containers');
-  return spec >= 0 && template > spec && containers > template;
-}
-
-/**
- * Quita los comentarios `#` pero CONSERVA la indentación y los saltos de línea. Las funciones
- * que entienden la estructura del YAML (claves de un ConfigMap, selector de un Service, etc.)
- * necesitan la sangría; stripComments() la borra, así que estas funciones reciben decomment().
- */
-function decomment(text) {
-  return text
-    .split(/\r?\n/)
-    .map(line => (/^\s*#/.test(line) ? '' : line.replace(/\s+#.*$/, '')))
-    .join('\n');
-}
-
-/** Divide un manifiesto multi-documento en sus documentos YAML. */
-function yamlDocs(code) {
-  return code.split(/^\s*---\s*$/m);
-}
-
-/** Valor `app:` de la etiqueta de un selector de Service o del template de un workload. */
-function appLabel(doc) {
-  const m = doc.match(/app:\s*([A-Za-z0-9._-]+)/);
-  return m ? m[1] : null;
-}
-
-/**
- * El selector del Service debe apuntar exactamente a la etiqueta de un workload del mismo
- * archivo. Un regex abierto como /app:\s*kubecafe-barra/ aceptaba `kubecafe-barra-rota`,
- * que deja los Endpoints vacíos.
- */
-function serviceSelectorMatchesWorkload(code) {
-  const docs = yamlDocs(code);
-  const svc = docs.find(d => /kind:\s*Service/.test(d));
-  if (!svc) return false;
-  const sel = (svc.match(/selector:\s*\n\s*app:\s*([A-Za-z0-9._-]+)/) || [])[1];
-  if (!sel) return false;
-  const labels = docs
-    .filter(d => /kind:\s*(Deployment|Pod|ReplicaSet|StatefulSet)/.test(d))
-    .map(d => appLabel((d.match(/template:[\s\S]*/) || [d])[0]))
-    .filter(Boolean);
-  return labels.includes(sel);
-}
-
-/** El targetPort del Service (numérico o con nombre) debe existir como containerPort del workload. */
-function targetPortMatchesContainer(code) {
-  const docs = yamlDocs(code);
-  const svc = docs.find(d => /kind:\s*Service/.test(d));
-  const workloads = docs.filter(d => /kind:\s*(Deployment|Pod|ReplicaSet|StatefulSet)/.test(d));
-  if (!svc || workloads.length === 0) return false;
-  const target = (svc.match(/targetPort:\s*["']?([A-Za-z0-9-]+)/) || [])[1];
-  if (!target) return false;
-  for (const w of workloads) {
-    if (/^\d+$/.test(target)) {
-      if (new RegExp(`containerPort:\\s*${target}\\b`).test(w)) return true;
-    } else if (new RegExp(`name:\\s*${target}\\b`).test((w.match(/ports:[\s\S]*/) || [''])[0])) {
-      return true;
-    }
-  }
-  return false;
-}
-
-/**
- * Claves de un bloque `block:` (data, stringData) dentro de un documento decommentado.
- * Toma las líneas indentadas justo bajo `block:`, al nivel inmediato, hasta que la indentación
- * vuelve a ese nivel o menos.
- */
-function dataKeys(doc, block) {
-  const lines = doc.split('\n');
-  const start = lines.findIndex(l => new RegExp(`^(\\s*)${block}:\\s*$`).test(l));
-  if (start < 0) return [];
-  const baseIndent = lines[start].match(/^\s*/)[0].length;
-  const keys = [];
-  let keyIndent = null;
-  for (let i = start + 1; i < lines.length; i++) {
-    if (!lines[i].trim()) continue;
-    const indent = lines[i].match(/^\s*/)[0].length;
-    if (indent <= baseIndent) break;
-    if (keyIndent === null) keyIndent = indent;
-    if (indent === keyIndent) {
-      const m = lines[i].match(/^\s*([A-Za-z0-9._-]+):/);
-      if (m) keys.push(m[1]);
-    }
-  }
-  return keys;
-}
-
-/**
- * Una referencia env (configMapKeyRef/secretKeyRef) debe apuntar a un recurso del mismo
- * archivo y a una clave que exista en él. El validador solo miraba el texto de la clave, así
- * que una referencia a un ConfigMap/Secret inexistente daba CreateContainerConfigError.
- */
-function escapeRegExp(str) {
-  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function envRefResolves(code, refKind, resourceKind) {
-  const docs = yamlDocs(code);
-  const ref = code.match(new RegExp(`${refKind}:\\s*\\n\\s*name:\\s*([A-Za-z0-9._-]+)\\s*\\n\\s*key:\\s*([A-Za-z0-9._-]+)`, 'm'));
-  if (!ref) return false;
-  const [, resName, key] = ref;
-  const nameRe = new RegExp(`name:\\s*["']?${escapeRegExp(resName)}["']?(?:\\s|$)`, 'm');
-  const resource = docs.find(
-    d => new RegExp(`kind:\\s*${escapeRegExp(resourceKind)}`).test(d) && nameRe.test(d)
-  );
-  if (!resource) return false;
-  const keys = [...dataKeys(resource, 'data'), ...dataKeys(resource, 'stringData')];
-  return keys.includes(key);
-}
-
-/** Si un Secret usa `data:`, sus valores deben ser base64 válido (el reto se llama base64-roto). */
-function secretBase64Valid(code) {
-  const secret = yamlDocs(code).find(d => /kind:\s*Secret/.test(d));
-  if (!secret) return true;
-  if (!/^\s*data:\s*$/m.test(secret)) return true; // solo stringData: no necesita base64
-  const lines = secret.split('\n');
-  const start = lines.findIndex(l => /^\s*data:\s*$/.test(l));
-  const base = lines[start].match(/^\s*/)[0].length;
-  const values = [];
-  for (let i = start + 1; i < lines.length; i++) {
-    if (!lines[i].trim()) continue;
-    if (lines[i].match(/^\s*/)[0].length <= base) break;
-    const m = lines[i].match(/^\s*[A-Za-z0-9._-]+:\s*["']?([^"'\n]*)/);
-    if (m) values.push(m[1].trim());
-  }
-  return values.every(v => {
-    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(v) || v.length % 4 !== 0) return false;
-    try {
-      return Buffer.from(v, 'base64').toString('base64').replace(/=+$/, '') === v.replace(/=+$/, '');
-    } catch {
-      return false;
-    }
-  });
-}
-
-/** Un volumen configMap debe apuntar a un ConfigMap del archivo y a claves que existan en él. */
-function configMapVolumeResolves(code) {
-  const docs = yamlDocs(code);
-  const pod = docs.find(d => /kind:\s*Pod/.test(d));
-  if (!pod) return false;
-  const vol = pod.match(/configMap:\s*\n\s*name:\s*([A-Za-z0-9._-]+)([\s\S]*?)(?=\n\s{0,8}-? ?name:|\n\S|$)/);
-  if (!vol) return false;
-  const cmName = vol[1];
-  const cmNameRe = new RegExp(`name:\\s*["']?${escapeRegExp(cmName)}["']?(?:\\s|$)`, 'm');
-  const cm = docs.find(d => /kind:\s*ConfigMap/.test(d) && cmNameRe.test(d));
-  if (!cm) return false;
-  const available = dataKeys(cm, 'data');
-  const referenced = [...vol[2].matchAll(/key:\s*([A-Za-z0-9._-]+)/g)].map(x => x[1]);
-  if (referenced.length === 0) return available.length > 0; // monta todo el ConfigMap
-  return referenced.every(k => available.includes(k));
-}
-
-/** En un manifiesto con PV y PVC, la solicitud del PVC debe caber en la capacidad del PV. */
-function pvcFitsPv(code) {
-  const docs = code.split(/^---$/m);
-  const pv = docs.find(d => /kind:\s*PersistentVolume\s*$/m.test(d));
-  const pvc = docs.find(d => /kind:\s*PersistentVolumeClaim/.test(d));
-  const capacity = pv && (pv.match(/capacity:\s*\n\s*storage:\s*["']?([\d.]+[KMGTi]*)/) || [])[1];
-  const request = pvc && (pvc.match(/requests:\s*\n\s*storage:\s*["']?([\d.]+[KMGTi]*)/) || [])[1];
-  if (!capacity || !request) return true;
-  return toMiB(request) <= toMiB(capacity);
-}
-
-/**
- * La livenessProbe del reto debe pegarle a una ruta que nginx sirve ("/" o "/index.html")
- * y al puerto en el que escucha el contenedor.
- */
-function livenessHitsNginx(code) {
-  const start = code.indexOf('livenessProbe:');
-  if (start < 0) return false;
-  const rest = code.slice(start + 'livenessProbe:'.length);
-  const end = rest.search(/^(readinessProbe|startupProbe|resources|securityContext|volumeMounts|env|ports|- name):?/m);
-  const block = end >= 0 ? rest.slice(0, end) : rest;
-  const probePath = (block.match(/path:\s*["']?(\S+?)["']?$/m) || [])[1];
-  const probePort = (block.match(/port:\s*["']?(\w+)["']?$/m) || [])[1];
-  const containerPort = (code.match(/containerPort:\s*(\d+)/) || [])[1] || '80';
-  return /^\/(index\.html?)?$/.test(probePath || '') && (probePort === containerPort || probePort === 'http');
-}
-
-/**
- * Reglas de validación de contenido real para cada reto roto del repositorio.
- * Evita que alguien suba un archivo cualquiera o deje el reto sin arreglar.
- */
+const calcularRango = require('./evaluacion/rangos');
+const { stripComments } = require('./evaluacion/comunes');
 const CHALLENGE_VALIDATORS = {
-  'semana-00': [
-    {
-      id: '01',
-      name: '01-dockerfile-roto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          // "daemon off" debe estar en la instrucción que arranca nginx, no en cualquier texto
-          // (un LABEL con esas palabras aprobaba un CMD ["nginx"] que sigue apagándose).
-          return (
-            /FROM\s+nginx/i.test(code) &&
-            /^(CMD|ENTRYPOINT|RUN)\b.*daemon\s+off/im.test(code)
-          );
-        })
-    },
-    {
-      id: '02',
-      name: '02-variable-entorno-faltante',
-      validate: (files, weekPath) => {
-        if (files.some(f => /^ENV\s+APP_SECRET_TOKEN\b/im.test(stripComments(f.content)))) {
-          return true;
-        }
-        // Solución 2 del reto: documentar `docker run -e APP_SECRET_TOKEN=...` en el README propio.
-        // El README oficial del reto ya trae esas palabras, así que una copia sin cambios no cuenta.
-        if (weekPath && fs.existsSync(weekPath)) {
-          const reto02Dir = fs
-            .readdirSync(weekPath, { withFileTypes: true })
-            .find(d => d.isDirectory() && /^0?2([^0-9]|$)/.test(d.name));
-          if (reto02Dir) {
-            const readmePath = path.join(weekPath, reto02Dir.name, 'README.md');
-            if (fs.existsSync(readmePath)) {
-              const md = fs.readFileSync(readmePath, 'utf8');
-              const officialPath = path.join(
-                ROOT,
-                'semana-00-fundamentos-docker/2.reto-roto/02-variable-entorno-faltante/README.md'
-              );
-              const normalize = s => s.replace(/\s+/g, ' ').trim();
-              const isUnchangedCopy =
-                fs.existsSync(officialPath) && normalize(md) === normalize(fs.readFileSync(officialPath, 'utf8'));
-              return !isUnchangedCopy && /(-e|--env)\s+["']?APP_SECRET_TOKEN=\S+/i.test(md);
-            }
-          }
-        }
-        return false;
-      }
-    },
-    {
-      id: '03',
-      name: '03-contenedor-como-root',
-      validate: files =>
-        files.some(f => {
-          if (!belongsToReto(f, '03', /RETO\s*3/i, true) && !/root/i.test(f.relPath)) return false;
-          const code = stripComments(f.content);
-          if (!/^FROM\s+python/im.test(code)) return false;
-          // Cuenta el ÚLTIMO USER: un "USER root" después de "USER appuser" deja el proceso como root.
-          const users = [...code.matchAll(/^USER\s+(\S+)/gim)].map(m => m[1].split(':')[0]);
-          if (users.length === 0) return false;
-          const last = users[users.length - 1];
-          if (/^(root|0)$/i.test(last)) return false;
-          if (/^\d+$/.test(last)) return true; // UID numérico distinto de 0
-          if (/^(nobody|guest)$/i.test(last)) return true; // usuarios sin privilegios que ya trae Alpine
-          // Un usuario con nombre debe crearse en la imagen; si no, el contenedor no arranca
-          // ("unable to find user").
-          return new RegExp(`\\b(adduser|useradd)\\b[^\\n]*\\b${last}\\b`, 'i').test(code);
-        })
-    },
-    {
-      id: '04',
-      name: '04-dockerignore-y-archivos-secretos',
-      validate: files => {
-        const hasDockerignore = files.some(f => {
-          if (!path.basename(f.relPath).toLowerCase().includes('dockerignore')) return false;
-          const lines = f.content
-            .split(/\r?\n/)
-            .map(l => l.trim())
-            .filter(l => l && !l.startsWith('#'));
-          const excludesEnv = lines.some(l => l === '*' || /^(\*\*\/)?\.env(\*|$)/.test(l));
-          // "!.env" vuelve a incluir el secreto en el contexto de build.
-          const reincludesEnv = lines.some(l => /^!.*\.env/.test(l));
-          return excludesEnv && !reincludesEnv;
-        });
-        const hasFixedDockerfile = files.some(f => {
-          if (!belongsToReto(f, '04', /RETO\s*4|leak/i, true)) return false;
-          const code = stripComments(f.content);
-          return /COPY\s+(--chown=\S+\s+)?app\.py/i.test(code) && !/COPY\s+\.\s+\./i.test(code);
-        });
-        return hasDockerignore || hasFixedDockerfile;
-      }
-    },
-    {
-      id: '05',
-      name: '05-puerto-y-host-desalineado',
-      validate: files =>
-        files.some(f => {
-          // Solo archivos del reto 05: el app.py de los retos 02, 03 y 04 ya escucha en
-          // 0.0.0.0:8080 y aprobaba este reto sin tocarlo.
-          if (!belongsToReto(f, '05', /RETO\s*5/i, true)) return false;
-          const code = stripComments(f.content);
-          const hostLine = code.match(/^\s*HOST\s*=\s*(.+)$/m);
-          const hostOk = hostLine
-            ? /0\.0\.0\.0|["']{2}/.test(hostLine[1])
-            : /HTTPServer\(\(\s*["'](0\.0\.0\.0)?["']/.test(code);
-          const portOk = /^\s*PORT\s*=.*\b8080\b/m.test(code) || /HTTPServer\(\([^)]*\b8080\b/.test(code);
-          return hostOk && portOk;
-        })
-    }
-  ],
-  'semana-01': [
-    {
-      id: '01',
-      name: '01-pod-con-errores',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto01 = /name:\s*reto-01-imagen/.test(code) || belongsToReto(f, '01');
-          // Tag que existe en Docker Hub: `1\.\d+` aceptaba nginx:1.999 (ImagePullBackOff).
-          const standardNginx = isKnownNginxImage(firstImage(code)) && /containerPort:\s*80\b/.test(code);
-          const unprivilegedNginx =
-            /image:\s*nginxinc\/nginx-unprivileged\b/.test(code) && /containerPort:\s*8080\b/.test(code);
-          return (
-            isReto01 &&
-            /kind:\s*Pod/.test(code) &&
-            !code.includes('version-fantasma-999') &&
-            !code.includes('80809') &&
-            (standardNginx || unprivilegedNginx)
-          );
-        })
-    },
-    {
-      id: '02',
-      name: '02-pod-crashloop',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto02 = /name:\s*reto-02-crash/.test(code) || belongsToReto(f, '02');
-          return (
-            isReto02 &&
-            /kind:\s*Pod/.test(code) &&
-            /\becho\b/.test(code) &&
-            !code.includes('echho')
-          );
-        })
-    },
-    {
-      id: '03',
-      name: '03-pod-pendiente-infinito',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto03 = /name:\s*reto-03-exigente/.test(code) || belongsToReto(f, '03');
-          // Se comparan cantidades, no textos: "499Gi" o `cpu: 64` sin comillas seguían Pending.
-          // Tope razonable para un nodo de laboratorio (Kind, Codespaces, iximiuz): 2Gi y 2 CPU.
-          const mem = code.match(/requests:[\s\S]*?memory:\s*["']?([\d.]+[KMGTi]*)/);
-          const cpu = code.match(/requests:[\s\S]*?cpu:\s*["']?([\d.]+m?)/);
-          const memMi = mem ? toMiB(mem[1]) : NaN;
-          const cores = cpu ? toCores(cpu[1]) : 0;
-          return (
-            isReto03 &&
-            /kind:\s*Pod/.test(code) &&
-            memMi > 0 &&
-            memMi <= 2048 &&
-            cores <= 2
-          );
-        })
-    },
-    {
-      id: '04',
-      name: '04-pod-yaml-molesto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto04 = /name:\s*reto-04-sintaxis/.test(code) || belongsToReto(f, '04');
-          return (
-            isReto04 &&
-            /apiVersion:\s*v1\b/.test(code) &&
-            !code.includes('apiVersion: v2') &&
-            /image:\s*nginx/.test(code) &&
-            !code.includes('imaeg:') &&
-            /containerPort:\s*80\b/.test(code)
-          );
-        })
-    }
-  ],
-  'semana-02': [
-    {
-      id: '01',
-      name: '01-deployment-selector-roto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto01 = /reto-?01|kubecafe-pedidos-api/.test(code) || belongsToReto(f, '01');
-          if (!isReto01 || !/kind:\s*Deployment/.test(code)) return false;
-          const decomp = decomment(f.content);
-          const selBlock = (decomp.match(/selector:([\s\S]*?)template:/) || [])[1] || '';
-          const tplBlock = (decomp.match(/template:([\s\S]*?)\bspec:/) || [])[1] || '';
-          const selApp = (selBlock.match(/\bapp:\s*([A-Za-z0-9._-]+)/) || [])[1];
-          const tplApp = (tplBlock.match(/\bapp:\s*([A-Za-z0-9._-]+)/) || [])[1];
-          return Boolean(selApp && tplApp && selApp === tplApp && selApp !== 'etiqueta-equivocada-web');
-        })
-    },
-    {
-      id: '02',
-      name: '02-deployment-imagen-caida-rollback',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto02 = /reto-?02|kubecafe-checkout-v2/.test(code) || belongsToReto(f, '02');
-          return (
-            isReto02 &&
-            /kind:\s*Deployment/.test(code) &&
-            !code.includes('version-fantasma-prod-999') &&
-            // Tag que existe: cambiar un dígito (version-fantasma-prod-998) seguía en ImagePullBackOff.
-            isKnownNginxImage(firstImage(code))
-          );
-        })
-    },
-    {
-      id: '03',
-      name: '03-deployment-estrategia-invalida',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto03 = /reto-?03|kubecafe-notificaciones/.test(code) || belongsToReto(f, '03');
-          return (
-            isReto03 &&
-            /kind:\s*Deployment/.test(code) &&
-            !code.includes('Rollingupdates') &&
-            /type:\s*RollingUpdate(?:\s|$)/.test(code) &&
-            /rollingUpdate:/.test(code)
-          );
-        })
-    },
-    {
-      id: '04',
-      name: '04-deployment-yaml-identacion',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto04 = /reto-?04|kubecafe-fidelizacion/.test(code) || belongsToReto(f, '04');
-          return (
-            isReto04 &&
-            /kind:\s*Deployment/.test(code) &&
-            !/apiVersion:\s*v1\b/.test(code) &&
-            /apiVersion:\s*apps\/v1/.test(code) &&
-            /replicas:\s*2\b/.test(code) &&
-            hasDeploymentStructure(f.content)
-          );
-        })
-    }
-  ],
-  'semana-03': [
-    {
-      id: '01',
-      name: '01-service-selector-roto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto01 = /reto-?01|barra-svc|kubecafe-barra/.test(code) || belongsToReto(f, '01');
-          return (
-            isReto01 &&
-            /kind:\s*Service/.test(code) &&
-            !code.includes('barra-equivocada') &&
-            serviceSelectorMatchesWorkload(decomment(f.content))
-          );
-        })
-    },
-    {
-      id: '02',
-      name: '02-service-targetport-incorrecto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto02 = /reto-?02|caja-svc|kubecafe-caja/.test(code) || belongsToReto(f, '02');
-          return (
-            isReto02 &&
-            /kind:\s*Service/.test(code) &&
-            !/targetPort:\s*9090\b/.test(code) &&
-            targetPortMatchesContainer(decomment(f.content))
-          );
-        })
-    },
-    {
-      id: '03',
-      name: '03-nodeport-fuera-de-rango',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto03 = /reto-?03|vitrina-svc/.test(code) || belongsToReto(f, '03');
-          const match = code.match(/nodePort:\s*(\d+)/);
-          const port = match ? parseInt(match[1], 10) : 0;
-          return (
-            isReto03 &&
-            /kind:\s*Service/.test(code) &&
-            /type:\s*NodePort/.test(code) &&
-            port >= 30000 &&
-            port <= 32767
-          );
-        })
-    },
-    {
-      id: '04',
-      name: '04-httproute-parentref-roto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto04 = /reto-?04|kubecafe-api-route/.test(code) || belongsToReto(f, '04');
-          return (
-            isReto04 &&
-            /kind:\s*HTTPRoute/.test(code) &&
-            !code.includes('gateway-fantasma') &&
-            // El parentRef debe ser EXACTAMENTE kubecafe-gateway. El regex abierto
-            // /kubecafe-gateway/ aprobaba kubecafe-gateway-otro-inexistente, cuyo
-            // HTTPRoute queda con status.parents vacío (Gateway inexistente).
-            /name:\s*kubecafe-gateway\s*$/m.test(code) &&
-            /backendRefs:[\s\S]*?-\s*name:\s*cocina-svc\b/.test(decomment(f.content)) &&
-            /port:\s*80\b/.test(code)
-          );
-        })
-    }
-  ],
-  'semana-04': [
-    {
-      id: '01',
-      name: '01-configmap-clave-inexistente',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto01 = /reto-?01|barista-reto-01|menu-precios-cfg/.test(code) || belongsToReto(f, '01');
-          return (
-            isReto01 &&
-            /kind:\s*ConfigMap/.test(code) &&
-            !code.includes('PRECIO_ESPRESSO') &&
-            /key:\s*(PRECIO_TINTO|MONEDA)\b/.test(code) &&
-            envRefResolves(decomment(f.content), 'configMapKeyRef', 'ConfigMap')
-          );
-        })
-    },
-    {
-      id: '02',
-      name: '02-secret-base64-roto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto02 = /reto-?02|caja-reto-02|credenciales-kubecafe/.test(code) || belongsToReto(f, '02');
-          return (
-            isReto02 &&
-            /kind:\s*Secret/.test(code) &&
-            !code.includes('secreto-inexistente') &&
-            !code.includes('TOKEN_SECRETO') &&
-            /name:\s*credenciales-kubecafe\b/.test(code) &&
-            /key:\s*API_TOKEN\b/.test(code) &&
-            envRefResolves(decomment(f.content), 'secretKeyRef', 'Secret') &&
-            secretBase64Valid(decomment(f.content))
-          );
-        })
-    },
-    {
-      id: '03',
-      name: '03-pvc-pendiente-storageclass',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto03 = /reto-?03|bodega-reto-03/.test(code) || belongsToReto(f, '03');
-          return (
-            isReto03 &&
-            /kind:\s*PersistentVolumeClaim/.test(code) &&
-            !code.includes('ssd-ultra-inexistente') &&
-            !code.includes('50Gi') &&
-            /storageClassName:\s*manual\b/.test(code) &&
-            pvcFitsPv(decomment(f.content))
-          );
-        })
-    },
-    {
-      id: '04',
-      name: '04-volumen-mountpath-roto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto04 = /reto-?04|pod-volumen-reto-04/.test(code) || belongsToReto(f, '04');
-          if (!isReto04 || !/kind:\s*Pod/.test(code)) return false;
-          const vmMatch = code.match(/volumeMounts:([\s\S]*?)volumes:/);
-          const volMatch = code.match(/volumes:([\s\S]*)/);
-          if (!vmMatch || !volMatch) return false;
-          const vmNames = [...vmMatch[1].matchAll(/name:\s*([a-z0-9-]+)/gi)].map(m => m[1]);
-          const volNames = [...volMatch[1].matchAll(/name:\s*([a-z0-9-]+)/gi)].map(m => m[1]);
-          return vmNames.length > 0 && vmNames.every(n => volNames.includes(n));
-        })
-    },
-    {
-      id: '05',
-      name: '05-configmap-volumen-roto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto05 = /reto-?05|web-reto-05|menu-html-reto-05/.test(code) || belongsToReto(f, '05');
-          return (
-            isReto05 &&
-            /kind:\s*ConfigMap/.test(code) &&
-            ((/pagina\.html:/.test(code) && /key:\s*pagina\.html\b/.test(code)) ||
-              (/menu\.html:/.test(code) && /key:\s*menu\.html\b/.test(code))) &&
-            // El volumen debe montar un ConfigMap que exista en el archivo con esa clave;
-            // si apunta a un ConfigMap inexistente el Pod se queda en ContainerCreating.
-            configMapVolumeResolves(decomment(f.content))
-          );
-        })
-    }
-  ],
-  'semana-05': [
-    {
-      id: '01',
-      name: '01-liveness-probe-ruta-rota',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto01 = /reto-?01-probe/.test(code) || belongsToReto(f, '01');
-          return (
-            isReto01 &&
-            /kind:\s*Pod/.test(code) &&
-            !code.includes('ruta-inexistente-999') &&
-            livenessHitsNginx(code)
-          );
-        })
-    },
-    {
-      id: '02',
-      name: '02-pod-oomkilled-limite-bajo',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto02 = /reto-?02-oom/.test(code) || belongsToReto(f, '02');
-          // Acepta todas las unidades de Kubernetes (64M, 65536Ki, 0.5Gi), no solo Mi y Gi.
-          // 32Mi deja margen: en Kind el proceso del reto ya es estable desde 28Mi.
-          const limMatch = code.match(/limits:[\s\S]*?memory:\s*["']?([\d.]+[KMGTi]*)/i);
-          if (!isReto02 || !/kind:\s*Pod/.test(code) || !limMatch) return false;
-          return toMiB(limMatch[1]) >= 32;
-        })
-    },
-    {
-      id: '03',
-      name: '03-security-context-root-bloqueado',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto03 = /reto-?03-nonroot/.test(code) || belongsToReto(f, '03');
-          const hasUnprivileged =
-            /nginxinc\/nginx-unprivileged/i.test(code) && /containerPort:\s*8080\b/.test(code);
-          // Un runAsUser distinto de 0 con la imagen nginx normal entra en CrashLoopBackOff
-          // (mkdir /var/cache/nginx: Permission denied); con esa imagen hace falta nginx-unprivileged.
-          const plainNginx = /^(?:docker\.io\/)?(?:library\/)?nginx:/.test(firstImage(code));
-          const hasNonZeroUser = /runAsUser:\s*[1-9]\d*/.test(code) && !plainNginx;
-          return isReto03 && /runAsNonRoot:\s*true/.test(code) && (hasUnprivileged || hasNonZeroUser);
-        })
-    },
-    {
-      id: '04',
-      name: '04-rbac-permisos-insuficientes',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isReto04 = /auditor-reto-04|auditor-pods-role/.test(code) || belongsToReto(f, '04');
-          return (
-            isReto04 &&
-            /kind:\s*Role\b/.test(code) &&
-            /resources:\s*\[[^\]]*pods/i.test(code) &&
-            /verbs:\s*\[[^\]]*get/i.test(code) &&
-            /verbs:\s*\[[^\]]*list/i.test(code)
-          );
-        })
-    }
-  ],
-  'semana-06': [
-    {
-      id: '01',
-      name: '01-chart-metadata-roto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          // Solo la carpeta del reto 01: los Chart.yaml válidos de los otros retos daban el crédito.
-          const isChart = (/chart\.ya?ml$/i.test(f.relPath) && belongsToReto(f, '01')) || /reto-01-chart/.test(code);
-          const versionLine = (code.match(/^version:\s*(.+)$/m) || [])[1] || '';
-          const validSemver = /^"?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:[-+][0-9A-Za-z.-]+)?"?\s*$/.test(versionLine.trim());
-          return (
-            isChart &&
-            /apiVersion:\s*v2\b/.test(code) &&
-            validSemver
-          );
-        })
-    },
-    {
-      id: '02',
-      name: '02-template-values-roto',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isTpl = (/deployment\.ya?ml$/i.test(f.relPath) && belongsToReto(f, '02')) || /reto-02/.test(code);
-          return (
-            isTpl &&
-            /image:\s*["']?[^"'\n]*\.Values\.image\.tag/.test(code) &&
-            !/\.Values\.imagen\.tag/.test(code) &&
-            !/\.Values\.foo\.tag/.test(code)
-          );
-        })
-    },
-    {
-      id: '03',
-      name: '03-template-indentacion-nindent',
-      validate: files =>
-        files.some(f => {
-          const code = stripComments(f.content);
-          const isTpl = (/deployment\.ya?ml$/i.test(f.relPath) && belongsToReto(f, '03')) || /reto-03/.test(code);
-          return isTpl && /toYaml\s+\.Values\.resources\s*\|\s*nindent\s+12\b/.test(code);
-        })
-    },
-    {
-      id: '04',
-      name: '04-service-port-mismatch',
-      validate: files => {
-        const reto04Files = files.filter(f => belongsToReto(f, '04'));
-        const svcFile = reto04Files.find(f => /kind:\s*Service/.test(stripComments(f.content)));
-        if (!svcFile) return false;
-        const svcDecomp = decomment(svcFile.content);
-        const fixedSvc = /selector:\s*\n\s*app:\s*reto-04-web\b/.test(svcDecomp);
-        if (!fixedSvc) return false;
-
-        const firstTarget = (svcDecomp.match(/targetPort:\s*["']?(\{\{[^}]+\}\}|[^\s"'\n]+)/) || [])[1] || '';
-        const valuesFile = reto04Files.find(f => /values\.ya?ml$/i.test(f.relPath));
-        const valTarget = valuesFile
-          ? (decomment(valuesFile.content).match(/targetPort:\s*["']?([^\s"'\n]+)/) || [])[1] || ''
-          : '';
-        const resolvedTarget = firstTarget.includes('.Values.') ? valTarget : firstTarget;
-        if (!resolvedTarget) return false;
-        if (resolvedTarget === '80') return true;
-
-        const depFile = reto04Files.find(f => /deployment\.ya?ml$/i.test(f.relPath));
-        if (!depFile) return false;
-        const depCode = stripComments(depFile.content);
-        return new RegExp(`name:\\s*${escapeRegExp(resolvedTarget)}\\b`).test(
-          (depCode.match(/ports:[\s\S]*/) || [''])[0]
-        );
-      }
-    },
-    {
-      id: '05',
-      name: '05-helm-hook-test-roto',
-      validate: files =>
-        files.some(f => {
-          if (!belongsToReto(f, '05')) return false;
-          const code = stripComments(f.content);
-          return (
-            /helm\.sh\/hook["']?:\s*test/.test(code) &&
-            !code.includes('9999') &&
-            /reto-05-svc\b/.test(code) &&
-            (/\.Values\.service\.port/.test(code) || /:80\b/.test(code))
-          );
-        })
-    },
-    {
-      id: '06',
-      name: '06-helm-cli-upgrade-rollback',
-      validate: files => {
-        const fixedValues = files.some(f => {
-          if (!belongsToReto(f, '06')) return false;
-          const code = stripComments(f.content);
-          return (
-            /values-prod\.ya?ml$/i.test(f.relPath) &&
-            KNOWN_NGINX_TAG.test((code.match(/tag:\s*["']?([^"'\s]+)/) || [])[1] || '') &&
-            !code.includes('version-fantasma-999')
-          );
-        });
-        const hasCliCommands = files.some(f => {
-          if (!belongsToReto(f, '06')) return false;
-          const code = f.content;
-          return (
-            /helm\s+install\b/.test(code) &&
-            /helm\s+upgrade\b/.test(code) &&
-            /helm\s+history\b/.test(code) &&
-            /helm\s+rollback\b/.test(code)
-          );
-        });
-        return fixedValues && hasCliCommands;
-      }
-    }
-  ]
+  ...require('./evaluacion/docker'),
+  ...require('./evaluacion/kubernetes'),
+  ...require('./evaluacion/helm')
 };
 
 /**
@@ -1145,7 +318,12 @@ function listFilesRecursive(dirPath) {
 /**
  * Evalúa los ejercicios resueltos y las bitácoras de un estudiante en aportes-comunidad/soluciones-retos/<usuario>/
  */
-function evaluateUserProgress(githubUser, officialChallenges) {
+function evaluateUserProgress(githubUser, officialChallenges, {
+  solutionsDir = SOLUCIONES_DIR,
+  validatorsByWeek = CHALLENGE_VALIDATORS,
+  bonusRegistry
+} = {}) {
+  let communityBonus = [];
   const cleanUser = cleanGithubUser(githubUser);
   let points = 10; // 10 XP base por registrarse
   let completedWeeksCount = 0;
@@ -1156,11 +334,11 @@ function evaluateUserProgress(githubUser, officialChallenges) {
 
   let userSolDir = null;
   let userFolderName = null;
-  if (fs.existsSync(SOLUCIONES_DIR)) {
-    const dirs = fs.readdirSync(SOLUCIONES_DIR, { withFileTypes: true });
+  if (fs.existsSync(solutionsDir)) {
+    const dirs = fs.readdirSync(solutionsDir, { withFileTypes: true });
     const found = dirs.find(d => d.isDirectory() && d.name.toLowerCase() === cleanUser.toLowerCase());
     if (found) {
-      userSolDir = path.join(SOLUCIONES_DIR, found.name);
+      userSolDir = path.join(solutionsDir, found.name);
       userFolderName = found.name;
     }
   }
@@ -1178,7 +356,7 @@ function evaluateUserProgress(githubUser, officialChallenges) {
         .readdirSync(userSolDir, { withFileTypes: true })
         .filter(d => d.isDirectory() && d.name.toLowerCase().startsWith(weekKey));
       if (weekDirs.length > 0) {
-        const validators = CHALLENGE_VALIDATORS[weekKey];
+        const validators = validatorsByWeek[weekKey];
         let bestCandidate = null;
         for (const wd of weekDirs) {
           const wPath = path.join(userSolDir, wd.name);
@@ -1302,99 +480,39 @@ function evaluateUserProgress(githubUser, officialChallenges) {
   }
 
   let hasProyectoFinal = false;
+  let evidenciasProduccion = [];
   if (userSolDir) {
     const pfDir = path.join(userSolDir, 'proyecto-final');
-    const pfSucursal = path.join(pfDir, 'mi-sucursal.yaml');
-    const pfArgo = path.join(pfDir, 'argocd-application.yaml');
-    const pfReadme = path.join(pfDir, 'README.md');
-    const pfBitacora = path.join(pfDir, 'bitacora.md');
-    if (
-      fs.existsSync(pfSucursal) &&
-      fs.existsSync(pfArgo) &&
-      fs.existsSync(pfReadme) &&
-      fs.readFileSync(pfReadme, 'utf8').trim().length > 200
-    ) {
-      hasProyectoFinal = true;
-      points += 200; // +200 XP por completar el Proyecto Final KubeCafé Express
-      weekSummaries.push('🎓 Proyecto Final (+200 XP)');
-      if (fs.existsSync(pfBitacora) && fs.readFileSync(pfBitacora, 'utf8').trim().length > 200) {
+    if (fs.existsSync(pfDir)) {
+      const validator = path.join(ROOT, 'proyecto-final/scripts/verificar-proyecto-final.sh');
+      const check = require('child_process').spawnSync('bash', [
+        validator, '--resultado-json', userFolderName, pfDir
+      ], { encoding: 'utf8', timeout: 60000 });
+      if (check.error) throw check.error;
+      if (check.status === 0) {
+        const report = JSON.parse(check.stdout);
+        hasProyectoFinal = true;
+        evidenciasProduccion = report.evidenciasProduccion || [];
         totalBitacoras += 1;
-        points += 50; // +50 XP por documentar la bitácora paso a paso del Proyecto Final
-        weekSummaries.push('📔 Bitácora Proyecto Final (+50 XP)');
-      }
-
-      // Bonus Producción (+100 XP): HPA, ServiceMonitor o Gateway API activado + evidencia visual
-      const sucursalText = fs.readFileSync(pfSucursal, 'utf8');
-      const hasProdAddon = /(?:hpa|serviceMonitor|gateway)\s*:\s*\n\s*enabled\s*:\s*true/i.test(sucursalText);
-      const evidenciasDir = path.join(pfDir, 'evidencias');
-      const hasProdEvidence =
-        fs.existsSync(evidenciasDir) &&
-        fs.readdirSync(evidenciasDir).some(f => /\.(png|jpe?g|webp)$/i.test(f));
-      if (hasProdAddon && hasProdEvidence) {
-        points += 100;
-        weekSummaries.push('🚀 Bonus Producción (+100 XP)');
-      }
-    }
-
-    // Bonus Comunidad / 1,000 XP (comunidad-bonus.json en carpeta del usuario o proyecto-final)
-    const bonusCandidates = [
-      path.join(pfDir, 'comunidad-bonus.json'),
-      path.join(userSolDir, 'comunidad-bonus.json')
-    ];
-    const bonusFile = bonusCandidates.find(p => fs.existsSync(p));
-    if (bonusFile) {
-      try {
-        const bonus = JSON.parse(fs.readFileSync(bonusFile, 'utf8'));
-        if (bonus && typeof bonus === 'object') {
-          const socialUrl = sanitizeUrlForMarkdown(bonus.social_post_url, [
-            'linkedin.com',
-            'x.com',
-            'twitter.com',
-            'instagram.com'
-          ]);
-          if (socialUrl) {
-            points += 50;
-            weekSummaries.push('📣 Post Redes (+50 XP)');
-          }
-
-          const videoUrl = sanitizeUrlForMarkdown(bonus.video_demo_url, [
-            'youtube.com',
-            'youtu.be',
-            'linkedin.com',
-            'loom.com',
-            'vimeo.com'
-          ]);
-          if (videoUrl) {
-            points += 100;
-            weekSummaries.push('🎬 Video Demo (+100 XP)');
-          }
-
-          const peerUrl = sanitizeUrlForMarkdown(bonus.peer_review_url, ['github.com']);
-          if (peerUrl && peerUrl.toLowerCase().includes('github.com/edwinbermudez91/fundamentos-kubernetes/')) {
-            points += 50;
-            weekSummaries.push('🤝 Peer Review (+50 XP)');
-          }
-
-          const prUrl = sanitizeUrlForMarkdown(bonus.contribucion_pr_url, ['github.com']);
-          if (prUrl && prUrl.toLowerCase().includes('github.com/edwinbermudez91/fundamentos-kubernetes/pull/')) {
-            points += 50;
-            weekSummaries.push('🛠️ Contribución PR (+50 XP)');
-          }
+        points += 250;
+        weekSummaries.push('🎓 Proyecto Final (+200 XP)', '📔 Bitácora Proyecto Final (+50 XP)');
+        if (report.bonusProduccion) {
+          points += 100;
+          weekSummaries.push('🚀 Bonus Producción (+100 XP)');
         }
-      } catch {
-        // Ignorar JSON malformado en comunidad-bonus.json sin romper la ejecución
+      } else if (check.status === 2) {
+        throw new Error('Faltan dependencias para evaluar el proyecto final. Revisa proyecto-final/README.md.');
       }
+    }
+
+    communityBonus = require('./bonus-comunidad').puntuar(userSolDir, cleanUser, bonusRegistry);
+    for (const { nombre, estado, xp } of communityBonus) {
+      points += xp;
+      weekSummaries.push(xp ? `${nombre} (+${xp} XP)` : `${nombre} (${estado})`);
     }
   }
 
-  let rango = '⛵ Marinero';
-  if (completedWeeksCount >= 7 && points >= 1000) {
-    rango = '🏆 Almirante K8s';
-  } else if (completedWeeksCount >= 7) {
-    rango = '⚓ Capitán K8s';
-  } else if (completedWeeksCount >= 2) {
-    rango = '🧭 Timonel K8s';
-  }
+  const rango = calcularRango(completedWeeksCount, points);
 
   const summaryText =
     weekSummaries.length > 0
@@ -1407,6 +525,8 @@ function evaluateUserProgress(githubUser, officialChallenges) {
     totalSolvedChallenges,
     totalBitacoras,
     hasProyectoFinal,
+    evidenciasProduccion,
+    communityBonus,
     rango,
     summaryText,
     detailedReport,
@@ -1493,6 +613,39 @@ function buildShareLinks(user, nombre, rango, points, hasPortfolioDir = false, f
   };
 }
 
+// La participación se acredita con los 32 retos semanales, independientemente de los XP.
+function cumpleRetosCertificado(progreso) {
+  return progreso.hasPortfolioDir && progreso.totalSolvedChallenges === 32 &&
+    Object.keys(WEEK_METADATA).every(week => progreso.detailedReport.some(r =>
+      r.weekKey === week && r.isComplete && r.solvedCount === CHALLENGE_VALIDATORS[week].length
+    ));
+}
+
+function botonCertificado(user, progreso, dir = path.join(ROOT, 'certificados')) {
+  if (!cumpleRetosCertificado(progreso) || !fs.existsSync(dir)) return '';
+  for (const id of fs.readdirSync(dir)) {
+    if (!/^KCF-[A-F0-9]{32}$/.test(id)) continue;
+    const archivo = path.join(dir, id, 'registro.json');
+    if (!fs.existsSync(archivo)) continue;
+    const registro = JSON.parse(fs.readFileSync(archivo, 'utf8'));
+    if (registro.id !== id || registro.usuario !== user.toLowerCase() ||
+      registro.estado !== 'vigente' || registro.publicarBoton !== true ||
+      !fs.existsSync(path.join(dir, id, 'certificado.pdf'))) continue;
+    const url = `https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/${id}/`;
+    const pdf = /^kcf-certificados-[0-9]+$/.test(registro.release)
+      ? `${REPO_URL}/releases/download/${registro.release}/${id}.pdf`
+      : `${url}certificado.pdf`;
+    const fecha = /^([0-9]{4})-([0-9]{2})-/.exec(registro.fecha || '');
+    const campos = new URLSearchParams({
+      startTask: 'CERTIFICATION_NAME', name: 'Fundamentos de Docker y Kubernetes · De Cero a Capitán',
+      organizationId: '96950735', certId: id, certUrl: url,
+      ...(fecha ? {issueYear: fecha[1], issueMonth: String(Number(fecha[2]))} : {})
+    });
+    return `\n\n[![🎓 Descargar mi certificado](../../../certificados/descargar.svg)](${pdf})\n\n[Verificar credencial](${url}) · [Agregar a LinkedIn](https://www.linkedin.com/profile/add?${campos})`;
+  }
+  return '';
+}
+
 /**
  * Genera el archivo README.md del Portafolio Profesional de Aprendizaje dentro de
  * aportes-comunidad/soluciones-retos/<usuario>/README.md
@@ -1561,8 +714,7 @@ function generateStudentPortfolioReadme(student, evalResult) {
     return `| **${meta.title}**<br/><sub>${meta.skills}</sub> | ${progressCell} | ${folderLink} | ${bitacoraLink} |`;
   });
 
-  const pfDir = path.join(userDir, 'proyecto-final');
-  const pfHasBitacora = fs.existsSync(path.join(pfDir, 'bitacora.md')) && fs.readFileSync(path.join(pfDir, 'bitacora.md'), 'utf8').trim().length > 200;
+  const pfHasBitacora = evalResult.hasProyectoFinal;
   const pfProgressCell = evalResult.hasProyectoFinal
     ? `${'🟩'.repeat(5)}<br/><sub>✅ <b>1/1</b> · <code>+200 XP</code></sub>`
     : `⬜⬜⬜⬜⬜<br/><sub>⚪ Pendiente (+250 XP)</sub>`;
@@ -1619,7 +771,7 @@ function generateStudentPortfolioReadme(student, evalResult) {
 
 *«${motivacion}»*
 
-${socialLinksBar.join(' • ')}
+${socialLinksBar.join(' • ')}${botonCertificado(user, evalResult)}
 
 ---
 
@@ -1769,14 +921,13 @@ ${share.shareMessage}
 }
 
 function formatExtraSocialLink(url) {
-  const lower = url.toLowerCase();
-  if (lower.includes('x.com') || lower.includes('twitter.com')) {
+  if (hasUrlHost(url, ['x.com', 'twitter.com'])) {
     return `<a href="${url}"><img src="./recursos/insignias/botones/icon-x.svg" width="15" height="15" alt="X"/> X</a>`;
   }
-  if (lower.includes('youtube.com') || lower.includes('youtu.be')) {
+  if (hasUrlHost(url, ['youtube.com', 'youtu.be'])) {
     return `<a href="${url}"><img src="./recursos/insignias/botones/icon-youtube.svg" width="15" height="15" alt="YouTube"/> YouTube</a>`;
   }
-  if (lower.includes('instagram.com')) {
+  if (hasUrlHost(url, ['instagram.com'])) {
     return `<a href="${url}"><img src="./recursos/insignias/botones/icon-instagram.svg" width="15" height="15" alt="Instagram"/> Instagram</a>`;
   }
   return `<a href="${url}">🌐 Web</a>`;
@@ -1894,7 +1045,7 @@ function buildReadmeMosaicSection(students, instructorsList = []) {
   if (instructorsList && instructorsList.length > 0) {
     const instCells = instructorsList.map(inst => {
       const user = cleanGithubUser(inst.github);
-      const fullName = (inst.nombre || user).replace(/<[^>]*>/g, '').trim();
+      const fullName = stripHtmlTags(inst.nombre || user).trim();
       const parts = fullName.split(/\s+/);
       const shortName = parts.length > 2 ? `${parts[0]} ${parts[1]}` : fullName;
       const isCaptain = user.toLowerCase() === 'edwinbermudez91';
@@ -1909,23 +1060,37 @@ function buildReadmeMosaicSection(students, instructorsList = []) {
       const profileLink = cleanLinkedin(inst.linkedin) || `https://github.com/${user}`;
       return `    <td align="center" width="150">\n      <a href="${profileLink}" title="${fullName} (@${user})">\n        <img src="https://github.com/${user}.png?size=100" width="68" height="68" style="border-radius: 50%;" alt="${user}"/><br/>\n        <sub><b>${shortName}</b></sub>\n      </a><br/>\n      <sub>${roleTag}</sub>\n    </td>`;
     });
-    instructorsBlock = `### 👨‍🏫 Capitán y Colaboradores de la Nave\n\n<table>\n  <tr>\n${instCells.join('\n')}\n  </tr>\n</table>\n\n<details>\n<summary><sub>👨‍🚀 <b>Ver certificaciones CNCF del Capitán (CertDirectory)</b></sub></summary>\n<br>\n<a href="https://certdirectory.io/profile/edwinbermudez?utm_source=github&utm_medium=readme">\n  <picture>\n    <source media="(prefers-color-scheme: dark)" srcset="https://certdirectory.io/badge/edwinbermudez.svg?style=card&theme=dark">\n    <img alt="Edwin Bermúdez on CertDirectory" src="https://certdirectory.io/badge/edwinbermudez.svg?style=card">\n  </picture>\n</a>\n</details>\n\n`;
+    instructorsBlock = `### 👨‍🏫 Capitán y Colaboradores de la Nave\n\n<table>\n  <tr>\n${instCells.join('\n')}\n  </tr>\n</table>\n\n<details>\n<summary><img src="./recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>👨‍🚀 Ver certificaciones CNCF del Capitán (CertDirectory)</b></summary>\n<br>\n<a href="https://certdirectory.io/profile/edwinbermudez?utm_source=github&utm_medium=readme">\n  <picture>\n    <source media="(prefers-color-scheme: dark)" srcset="https://certdirectory.io/badge/edwinbermudez.svg?style=card&theme=dark">\n    <img alt="Edwin Bermúdez on CertDirectory" src="https://certdirectory.io/badge/edwinbermudez.svg?style=card">\n  </picture>\n</a>\n</details>\n\n`;
   }
+
+  // Generar badge SVG local con el conteo exacto de tripulantes para mantener altura y padding uniformes
+  const countStr = `${students.length} A BORDO`;
+  const lw = 112;
+  const rw = Math.max(Math.round(countStr.length * 7.2 + 18), 86);
+  const tw = lw + rw;
+  const countSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${tw}" height="32" role="img" aria-label="TRIPULANTES: ${countStr}">\n  <defs><clipPath id="r"><rect width="${tw}" height="32" rx="6" fill="#fff"/></clipPath></defs>\n  <g clip-path="url(#r)"><rect width="${lw}" height="32" fill="#0F172A"/><rect x="${lw}" width="${rw}" height="32" fill="#0D9488"/></g>\n  <g fill="#FFFFFF" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif" font-size="10.5" font-weight="700"><text x="${(lw / 2).toFixed(1)}" y="20">TRIPULANTES</text><text x="${(lw + rw / 2).toFixed(1)}" y="20">${countStr}</text></g>\n</svg>\n`;
+  try {
+    fs.writeFileSync(path.join(__dirname, '..', 'recursos/insignias/botones/btn-tripulantes.svg'), countSvg, 'utf8');
+  } catch (_) { }
 
   return `<!-- INICIO_MOSAICO_TRIPULACION -->
 ## 👥 Tripulación a Bordo y Ranking (${students.length} Tripulantes)
 
 <div align="center">
 
-[![Tripulantes a Bordo](https://img.shields.io/badge/Tripulantes_a_Bordo-${students.length}-00C7B7?style=for-the-badge)](./ASISTENTES.md)
-[![Registrarme en 30 seg](./recursos/insignias/botones/btn-registro.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=registro-asistente.yml)
-[![Registrar Bitácora Semanal](./recursos/insignias/botones/btn-bitacora.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml)
-[![Bonus Comunidad 250 XP](./recursos/insignias/botones/btn-bonus.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bonus-comunidad.yml)
-[![Actualizar mis Datos](./recursos/insignias/botones/btn-actualizar.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=registro-asistente.yml)
-[![Ver Ranking Completo](./recursos/insignias/botones/btn-insignias.svg)](./ASISTENTES.md)
+<p align="center">
+  <a href="./ASISTENTES.md"><img src="./recursos/insignias/botones/btn-tripulantes.svg" height="28" alt="Tripulantes a Bordo: ${students.length}" /></a>
+  <a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=registro-asistente.yml"><img src="./recursos/insignias/botones/btn-registro.svg" height="28" alt="Registrarme en 30 seg" /></a>
+  <a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml"><img src="./recursos/insignias/botones/btn-bitacora.svg" height="28" alt="Registrar Bitácora Semanal" /></a>
+</p>
+<p align="center">
+  <a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bonus-comunidad.yml"><img src="./recursos/insignias/botones/btn-bonus.svg" height="28" alt="Bonus Comunidad 250 XP" /></a>
+  <a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=registro-asistente.yml"><img src="./recursos/insignias/botones/btn-actualizar.svg" height="28" alt="Actualizar mis Datos" /></a>
+  <a href="./ASISTENTES.md"><img src="./recursos/insignias/botones/btn-insignias.svg" height="28" alt="Ver Ranking Completo" /></a>
+</p>
 
 ${instructorsBlock}<details>
-<summary><b>🏆 Ver Mosaico Completo de la Tripulación (${students.length} Tripulantes) — o abre <a href="./ASISTENTES.md">ASISTENTES.md</a></b></summary>
+<summary><img src="./recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🏆 Ver Mosaico Completo de la Tripulación (${students.length} Tripulantes) — o abre <a href="./ASISTENTES.md">ASISTENTES.md</a></b></summary>
 <br>
 
 <table>
@@ -1941,13 +1106,13 @@ ${rowsHtml.join('\n')}
 }
 
 function buildReadmePodiumSection(students) {
-  const top5 = students.filter(s => s.hasPortfolioDir).slice(0, 5);
-  if (top5.length === 0) {
+  const topList = students.filter(s => s.hasPortfolioDir).slice(0, 10);
+  if (topList.length === 0) {
     return `<!-- INICIO_PODIO_PORTAFOLIOS -->\n<!-- FIN_PODIO_PORTAFOLIOS -->`;
   }
 
-  const medals = ['🥇 #1', '🥈 #2', '🥉 #3', '🏅 #4', '🏅 #5'];
-  const cells = top5.map((entry, idx) => {
+  const medals = ['🥇 #1', '🥈 #2', '🥉 #3', '🏅 #4', '🏅 #5', '🎖️ #6', '🎖️ #7', '🎖️ #8', '🎖️ #9', '🎖️ #10'];
+  const cells = topList.map((entry, idx) => {
     const user = cleanGithubUser(entry.github);
     const fullName = sanitizeText(entry.nombre || user);
     const parts = fullName.split(/\s+/);
@@ -1955,18 +1120,21 @@ function buildReadmePodiumSection(students) {
     const rango = (entry.rango || '⛵ Marinero').trim();
     const xp = entry.puntos || 10;
     const portfolioUrl = `./aportes-comunidad/soluciones-retos/${entry.userFolderName || user}/README.md`;
-    return `    <td align="center" width="175">\n      <b>${medals[idx] || `#${idx + 1}`}</b><br/>\n      <a href="${portfolioUrl}" title="Portafolio de ${fullName} (@${user})">\n        <img src="https://github.com/${user}.png?size=120" width="68" height="68" style="border-radius: 50%;" alt="${user}"/><br/>\n        <b>${shortName}</b>\n      </a><br/>\n      <sub>${rango} • 💎 <b>${xp} XP</b></sub><br/>\n      <a href="${portfolioUrl}"><b>🎓 Ver Portafolio</b></a>\n    </td>`;
+    return `    <td align="center" width="165">\n      <b>${medals[idx] || `#${idx + 1}`}</b><br/>\n      <a href="${portfolioUrl}" title="Portafolio de ${fullName} (@${user})">\n        <img src="https://github.com/${user}.png?size=120" width="64" height="64" style="border-radius: 50%;" alt="${user}"/><br/>\n        <b>${shortName}</b>\n      </a><br/>\n      <sub>${rango} • 💎 <b>${xp} XP</b></sub><br/>\n      <a href="${portfolioUrl}"><sub><b>🎓 Ver Portafolio</b></sub></a>\n    </td>`;
   });
 
+  const rows = [];
+  for (let i = 0; i < cells.length; i += 5) {
+    rows.push(`  <tr>\n${cells.slice(i, i + 5).join('\n')}\n  </tr>`);
+  }
+
   return `<!-- INICIO_PODIO_PORTAFOLIOS -->
-## 🏆 Podio de Portafolios Destacados (Top 5)
+## 🏆 Podio de Portafolios Destacados (Top ${topList.length})
 
 <div align="center">
 
 <table>
-  <tr>
-${cells.join('\n')}
-  </tr>
+${rows.join('\n')}
 </table>
 
 <sub>🎓 <b>Explora todos los portafolios verificados:</b> <a href="./ASISTENTES.md"><b>🏆 Tabla de Posiciones y Portafolios (ASISTENTES.md)</b></a> • <a href="./aportes-comunidad/soluciones-retos"><b>📂 Carpeta de Portafolios</b></a> • <a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml"><b>📔 Sumar +10 XP con mi Bitácora</b></a></sub>
@@ -1986,20 +1154,8 @@ function updateReadmeWithMosaic(students, readmeContent, instructorsList = []) {
     updated = updated.replace(podiumRegex, podiumBlock);
   }
 
-  const mosaicBlock = buildReadmeMosaicSection(students, instructorsList);
-  const startMarker = '<!-- INICIO_MOSAICO_TRIPULACION -->';
-  const endMarker = '<!-- FIN_MOSAICO_TRIPULACION -->';
-
-  if (updated.includes(startMarker) && updated.includes(endMarker)) {
-    const regex = new RegExp(`${startMarker}[\\s\\S]*?${endMarker}`);
-    return updated.replace(regex, mosaicBlock);
-  }
-
-  const targetHeading = '## 🏆 Rangos de Navegación (Gamificación)';
-  if (updated.includes(targetHeading)) {
-    return updated.replace(targetHeading, `${mosaicBlock}\n\n---\n\n${targetHeading}`);
-  }
-  return updated + '\n\n' + mosaicBlock + '\n';
+  // El mosaico completo de tripulantes vive ahora en ASISTENTES.md para mantener README.md ligero.
+  return updated;
 }
 
 function renderAsistentesMarkdown(students, instructorsList, officialChallenges) {
@@ -2071,21 +1227,21 @@ A medida que avances semana a semana, nuestro bot de GitHub Actions inspeccionar
 | :--- | :---: | :--- |
 | **1. Registro en el Muro** | **+10 XP** | Por registrarte en el formulario o vía Pull Request. |
 | **2. Reto Roto Resuelto y Validado** | **+10 XP por reto** | Cada ejercicio de \`2.reto-roto/\` (${weekChallengesText}) que resuelvas y pase la validación de contenido suma **+10 XP** en la tabla de posiciones. |
-| **3. Bitácora de Navegación y Portafolio KubeCafé** | **+10 XP + 🎓 Portafolio** | Registra lo aprendido en el **[📔 Formulario Visual de Bitácora](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml)** (o incluye \`bitacora.md\` en tu PR) para desbloquear tu **Portafolio Profesional K8s**. |
+| **3. Bitácora de Navegación y Portafolio KubeCafé** | **+10 XP por semana (hasta 70 XP)** | Registra lo aprendido en el **[📔 Formulario Visual de Bitácora](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml)** (o incluye \`bitacora.md\` en tu PR) para desbloquear tu **Portafolio Profesional K8s**. |
 | **4. Proyecto Final KubeCafé Express + Bitácora** | **+250 XP** | Entrega tu sucursal Helm + Argo CD en \`proyecto-final/\` (**+200 XP**) y su \`bitacora.md\` paso a paso (**+50 XP**). |
-| **5. Ruta Bonus a los 1,000 XP (Producción & Comunidad)** | **+350 XP** | Bonus Producción HPA/Grafana/Gateway (**+100 XP**), Video Demo (**+100 XP**), Post en LinkedIn/Redes (**+50 XP**), Peer Review (**+50 XP**) y Contribución PR (**+50 XP**) vía \`comunidad-bonus.json\`. |
+| **5. Ruta Bonus a los 1.000 XP (Producción & Comunidad)** | **+350 XP** | Bonus Producción HPA/Grafana/Gateway (**+100 XP**), Video Demo (**+100 XP**), Post en LinkedIn/Redes (**+50 XP**), Peer Review (**+50 XP**) y Contribución PR (**+50 XP**) vía \`comunidad-bonus.json\`. |
 
-### 🎖️ Requisitos para subir de Rango:
+### 🎖️ Rangos e insignia del proyecto final
 | Insignia Oficial | Rango | Requisito | Lo que representa en la travesía |
 | :---: | :---: | :---: | :--- |
 | <img src="./recursos/insignias/rango-marinero.svg" width="84" alt="Marinero Bronce"/> | **⛵ Marinero**<br><sub>🥉 Bronce</sub> | Registro inicial (**10 XP**) | Te registraste en este muro y zarpó tu primer Pod en el clúster. |
 | <img src="./recursos/insignias/rango-timonel.svg" width="84" alt="Timonel Plata"/> | **🧭 Timonel K8s**<br><sub>🥈 Plata</sub> | **2+ Semanas al 100%** | Resolviste y validaste **todos** los ejercicios de los _Retos Rotos_ de al menos 2 semanas. |
-| <img src="./recursos/insignias/rango-capitan.svg" width="84" alt="Capitán Oro"/> | **⚓ Capitán K8s**<br><sub>🥇 Oro</sub> | **7 Semanas al 100%** | Dominas la navegación del clúster y completaste todos los ejercicios de las 7 semanas. |
-| <img src="./recursos/insignias/rango-almirante.svg" width="84" alt="Almirante Élite"/> | **🏆 Almirante K8s**<br><sub>💎 1,000 XP</sub> | **7 Semanas + 1,000 XP** | Completaste las 7 semanas, el Proyecto Final con bonus de producción, video demo y aportes a la comunidad. |
-| <img src="./recursos/insignias/proyecto-final.svg" width="84" alt="Proyecto Final KubeCafé"/> | **🎓 Proyecto Final**<br><sub>KubeCafé Express</sub> | **+250 XP** | Desplegaste la arquitectura completa E2E (Docker, StatefulSet, Cilium/Gateway API, RBAC, Helm y Argo CD GitOps). |
+| <img src="./recursos/insignias/rango-capitan.svg" width="84" alt="Capitán Oro"/> | **⚓ Capitán K8s**<br><sub>🥇 Oro</sub> | **7 Semanas al 100%** | 32 retos y registro suman 330 XP. Con las siete bitácoras opcionales alcanzas 400 XP. |
+| <img src="./recursos/insignias/rango-almirante.svg" width="84" alt="Almirante Élite"/> | **🏆 Almirante K8s**<br><sub>💎 1.000 XP</sub> | **7 Semanas + 1.000 XP** | Completaste las 7 semanas, el Proyecto Final con bonus de producción, video demo y aportes a la comunidad. |
+| <img src="./recursos/insignias/proyecto-final.svg" width="84" alt="Arquitecto K8s"/> | **🎓 Arquitecto K8s**<br><sub>KubeCafé Express</sub> | Proyecto final aprobado | Insignia independiente del rango. Los 250 XP incluyen la bitácora obligatoria del proyecto. |
 
 <details>
-<summary>📝 <b>¿Cómo registrarte, actualizar tus datos o llenar tu Bitácora Semanal? (Haz clic para ver los 3 pasos)</b></summary>
+<summary><img src="./recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📝 ¿Cómo registrarte, actualizar tus datos o llenar tu Bitácora Semanal? (3 pasos)</b></summary>
 
 1. **➕ Registro o Actualización de Perfil (30 segundos):**
    - 👉 **[Abrir Formulario Visual de Registro / Actualización](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=registro-asistente.yml)**
@@ -2549,6 +1705,8 @@ module.exports = {
   evaluateUserProgress,
   buildShareLinks,
   buildBitacoraIssueUrl,
+  cumpleRetosCertificado,
+  botonCertificado,
   generateStudentPortfolioReadme,
   processAndSortData,
   syncAllFiles,

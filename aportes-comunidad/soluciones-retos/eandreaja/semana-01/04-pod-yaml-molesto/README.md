@@ -1,4 +1,4 @@
-# Reto 4: el YAML que el API Server no deja entrar
+# ![Reto 4: el YAML que el API Server no deja entrar](../../../../../recursos/titulos/readme-reto-4-el-yaml-que-el-api-server-no-deja-e-deaad2a19d.svg)
 
 Mi solución del reto, semana 01 (@eandreaja).
 

@@ -13,6 +13,10 @@
 
 <a href="https://github.com/eandreaja"><img src="../../../recursos/insignias/botones/icon-github.svg" width="16" height="16" alt="GitHub"/> <b>GitHub (<code>@eandreaja</code>)</b></a> • <a href="https://www.linkedin.com/in/eandreaja/"><img src="../../../recursos/insignias/botones/icon-linkedin.svg" width="16" height="16" alt="LinkedIn"/> <b>LinkedIn</b></a>
 
+[![🎓 Descargar mi certificado](../../../certificados/descargar.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/releases/download/kcf-certificados-50519610718/KCF-8C069642B0904FFBAB15082C219D0BE0.pdf)
+
+[Verificar credencial](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/KCF-8C069642B0904FFBAB15082C219D0BE0/) · [Agregar a LinkedIn](https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=Fundamentos+de+Docker+y+Kubernetes+%C2%B7+De+Cero+a+Capit%C3%A1n&organizationId=96950735&certId=KCF-8C069642B0904FFBAB15082C219D0BE0&certUrl=https%3A%2F%2Fedwinbermudez91.github.io%2FFundamentos-Kubernetes%2Fcertificados%2FKCF-8C069642B0904FFBAB15082C219D0BE0%2F&issueYear=2026&issueMonth=12)
+
 ---
 
 ### 🎖️ Rango Verificado • Cloud Native Medellín

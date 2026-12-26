@@ -1,4 +1,4 @@
-# Reto 5: el puerto fantasma y la trampa del localhost
+# ![Reto 5: el puerto fantasma y la trampa del localhost](../../../../../recursos/titulos/readme-reto-5-el-puerto-fantasma-y-la-trampa-del-e3fb201f67.svg)
 
 Mi solución del reto, semana 00 (@eandreaja).
 

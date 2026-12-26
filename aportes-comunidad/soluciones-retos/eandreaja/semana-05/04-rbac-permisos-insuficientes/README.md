@@ -1,4 +1,4 @@
-# Reto 04: RBAC con permisos insuficientes
+# ![Reto 04: RBAC con permisos insuficientes](../../../../../recursos/titulos/readme-reto-04-rbac-con-permisos-insuficientes-7c7e34e190.svg)
 
 ## Qué pasaba
 

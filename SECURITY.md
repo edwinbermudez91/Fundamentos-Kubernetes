@@ -31,3 +31,7 @@ En su lugar, repórtalo de forma privada mediante:
    Si no puedes usar Security Advisories, contacta en privado a [`@edwinbermudez91`](https://www.linkedin.com/in/edwin-bermudez-cuervo) indicando los detalles para reproducirlo.
 
 Nos comprometemos a revisar y responder los reportes de seguridad en el menor tiempo posible.
+
+---
+
+⬅️ [Volver al inicio](README.md) · 🤝 [Guía de participación](CONTRIBUTING.md)

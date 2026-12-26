@@ -7,17 +7,26 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   validar-pr:
     name: Validar retos y archivos del PR
-    if: ${{ github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-24.04
     steps:
       - name: 📥 Clonar rama base confiable
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.base_ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Preparar validación de YAML, capturas y Helm
+        run: |
+          python -m pip install --require-hashes --only-binary=':all:' -r scripts/ci/python/requirements.txt
+          helm version --short
 
       - name: 🔍 Verificar archivos modificados y evaluar retos
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
@@ -45,6 +54,38 @@ jobs:
               per_page: 100
             });
 
+            const marker = '<!-- BOT_VALIDACION_PR -->';
+            const title = marker + '\n## 🤖 Reporte Automático de Validación — @' + prUser + '\n\n';
+            function saveReport(body) {
+              fs.mkdirSync('/tmp/pr-report', { recursive: true });
+              fs.writeFileSync('/tmp/pr-report/report.json', JSON.stringify({
+                prNumber: pr.number, sha: pr.head.sha, body
+              }));
+            }
+            function reject(message) {
+              saveReport(title + '⛔ ' + message);
+              core.setFailed(message);
+            }
+            if (files.length !== pr.changed_files) {
+              return reject('No se pudo comprobar la lista completa de archivos del PR.');
+            }
+            if (prUser === 'dependabot[bot]' && pr.user.type === 'Bot') {
+              const allowed = /^(?:scripts\/ci\/python\/requirements\.(?:in|txt)|proyecto-final\/app\/caja\/requirements\.txt|scripts\/ci\/git\/Dockerfile|proyecto-final\/app\/(?:barista|caja|mostrador)\/Dockerfile|\.github\/workflows\/[\w-]+\.ya?ml)$/;
+              if (pr.head.repo?.id !== pr.base.repo.id || !pr.head.ref.startsWith('dependabot/') ||
+                  !files.length || !files.every(f => f.status === 'modified' && allowed.test(f.filename))) {
+                return reject('La actualización automática excede las rutas de dependencias permitidas.');
+              }
+              core.info('Actualización de Dependabot sujeta a CI y revisión de propietarios.');
+              return;
+            }
+
+            // El registro y el historial se generan únicamente en main.
+            const protegidos = /^(certificados\/|scripts\/(?:evaluacion\/|ci\/python\/)|scripts\/(panel_certificados|aprobaciones|certificados|integridad_certificados|publicar-certificados|control_certificados|avisar-certificados|generar-asistentes)\.(py|js)$|\.github\/workflows\/(revocar-certificado|auditar-certificados|aprobar-certificado|recuperar-certificados|certificados|validar-pr-estudiante)\.yml$)/i;
+            if (prUser.toLowerCase() !== context.repo.owner.toLowerCase() &&
+                files.some(f => protegidos.test(f.filename) || protegidos.test(f.previous_filename || ''))) {
+              reject('Los registros de emisión y sus controles solo pueden modificarse desde un PR del propietario.');
+              return;
+            }
             const forbiddenFiles = [];
             const studentFiles = [];
 
@@ -58,27 +99,31 @@ jobs:
             }
 
             // 2. Descargar al workspace solo las soluciones del estudiante (sin ejecutar código del fork)
+            const destination = filename => {
+              const dest = path.resolve(filename);
+              if (!filename.toLowerCase().startsWith(allowedPrefix) ||
+                  filename.split('/').includes('..') || !dest.startsWith(process.cwd() + path.sep)) {
+                throw new Error('Ruta de entrega inválida');
+              }
+              return dest;
+            };
+            for (const f of studentFiles) {
+              const old = f.previous_filename || f.filename;
+              if ((f.status === 'removed' || f.status === 'renamed') &&
+                  old.toLowerCase().startsWith(allowedPrefix)) {
+                fs.rmSync(destination(old), { force: true });
+              }
+            }
             for (const f of studentFiles) {
               if (f.status === 'removed') continue;
-              try {
-                const { data } = await github.rest.repos.getContent({
-                  owner: pr.head.repo.owner.login,
-                  repo: pr.head.repo.name,
-                  path: f.filename,
-                  ref: pr.head.sha
-                });
-                if (data && data.content) {
-                  const baseDir = path.resolve(process.cwd());
-                  const dest = path.resolve(baseDir, f.filename);
-                  if (f.filename.includes('..') || path.isAbsolute(f.filename) || !dest.startsWith(baseDir + path.sep)) {
-                    continue;
-                  }
-                  fs.mkdirSync(path.dirname(dest), { recursive: true });
-                  fs.writeFileSync(dest, Buffer.from(data.content, 'base64').toString('utf8'));
-                }
-              } catch (err) {
-                console.log(`No se pudo descargar ${f.filename}:`, err.message);
-              }
+              const { data } = await github.rest.git.getBlob({
+                owner: pr.head.repo.owner.login,
+                repo: pr.head.repo.name,
+                file_sha: f.sha
+              });
+              const dest = destination(f.filename);
+              fs.mkdirSync(path.dirname(dest), { recursive: true });
+              fs.writeFileSync(dest, Buffer.from(data.content, 'base64'));
             }
 
             // 3. Evaluar progreso con las reglas oficiales
@@ -86,17 +131,12 @@ jobs:
             const result = evaluateUserProgress(prUser, official);
 
             // 4. Construir comentario claro para el estudiante
-            const marker = '<!-- BOT_VALIDACION_PR -->';
-            let body = `${marker}\n## 🤖 Reporte Automático de Validación — @${prUser}\n\n`;
-
+            let body = title;
             if (forbiddenFiles.length > 0) {
               body += `### ⛔ Archivos protegidos modificados (causan conflictos de merge)\n`;
               body += `Tu Pull Request solo debe modificar archivos dentro de \`aportes-comunidad/soluciones-retos/${prUser}/\`.\n`;
               body += `Por favor revierte estos archivos (el bot los actualiza automáticamente después del merge):\n\n`;
-              for (const ff of forbiddenFiles) {
-                body += `- ❌ \`${ff}\`\n`;
-              }
-              body += `\n**Cómo limpiarlo en 3 comandos:**\n\`\`\`bash\ngit fetch origin\ngit checkout origin/main -- ${forbiddenFiles.join(' ')}\ngit commit -m "chore: revertir archivos protegidos" && git push\n\`\`\`\n\n---\n\n`;
+              body += 'Consulta la pestaña **Files changed** y retira los cambios fuera de tu carpeta.\n\n';
             } else {
               body += `✅ **Archivos permitidos:** Solo modificaste tu carpeta personal (sin conflictos en \`ASISTENTES.md\`, \`README.md\` ni \`asistentes.json\`).\n\n`;
             }
@@ -136,18 +176,33 @@ jobs:
               body += `⚠️ No se detectaron archivos válidos en \`aportes-comunidad/soluciones-retos/${prUser}/semana-XX/\`.\n`;
             }
 
+            if (studentFiles.some(f => [f.filename, f.previous_filename].some(
+              name => name?.toLowerCase().startsWith(allowedPrefix + 'proyecto-final/')
+            ))) {
+              if (result.hasProyectoFinal) {
+                body += '\n✅ Proyecto final completo (+250 XP).\n';
+              } else {
+                body += '\n❌ Proyecto final incompleto. Ejecuta `./proyecto-final/scripts/verificar-proyecto-final.sh ' + prUser + '` para ver los detalles.\n';
+                core.setFailed('El proyecto final no supera el verificador de entrega.');
+              }
+            }
+
+            for (const b of result.communityBonus) {
+              body += `\n- ${b.nombre} · ${b.estado} (+${b.xp} XP)\n`;
+            }
+
             // Guardar reporte para que el workflow comentar-pr-estudiante lo publique de forma segura
-            fs.mkdirSync('/tmp/pr-report', { recursive: true });
-            fs.writeFileSync('/tmp/pr-report/report.json', JSON.stringify({ prNumber: pr.number, body }));
+            saveReport(body);
 
             if (forbiddenFiles.length > 0) {
               core.setFailed(`El PR modifica archivos protegidos fuera de aportes-comunidad/soluciones-retos/${prUser}/: ${forbiddenFiles.join(', ')}`);
             }
 
       - name: 📤 Subir reporte de validación
-        if: always()
+        if: always() && github.event.pull_request.user.login != 'dependabot[bot]'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: pr-validation-report
           path: /tmp/pr-report/report.json
+          if-no-files-found: warn
           retention-days: 1

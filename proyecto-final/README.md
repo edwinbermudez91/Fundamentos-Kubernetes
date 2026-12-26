@@ -1,11 +1,30 @@
-# 🎓 Proyecto Final: KubeCafé Express — *Abre tu Sucursal Cloud Native & Sello Capitán K8s* 🥇
+# ![🎓 Proyecto Final: KubeCafé Express — Abre tu sucursal y consigue la insignia Arquitecto K8s 🥇](../recursos/titulos/readme-proyecto-final-kubecaf-express-abre-tu-suc-25206b723b.svg)
+
+> ⬅️ [Anterior: Semana 06](../semana-06-helm/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md)
 
 <p align="center">
   <img src="../recursos/insignias/proyecto-final.svg" width="180" alt="Insignia Proyecto Final: KubeCafé Express — Arquitecto K8s" />
 </p>
 
 ¡Felicidades por llegar al **Proyecto Final** del workshop **Fundamentos de Kubernetes (7 Semanas)**! 🚀  
-Aquí integrarás **todo lo aprendido** en una arquitectura real de producción con **Docker**, **Kind / iximiuz Labs + Cilium**, **Harbor Registry (vía Helm con persistencia y Trivy)**, **PostgreSQL en `StatefulSet` con `StorageClass` dinámico**, **Zero Trust `NetworkPolicy`**, **Helm**, **Observabilidad con Prometheus + Grafana** y **GitOps con Argo CD** apuntando a **tu propio Fork de GitHub**.
+
+> 🎯 **Objetivo único:** Desplegar **tu propia sucursal de KubeCafé Express** de principio a fin (Docker → Harbor → Helm → Resiliencia/Seguridad → GitOps con Argo CD) y enviar tu PR validado para acreditar **+250 XP** y la insignia **Arquitecto K8s**.
+
+<a id="ruta-misiones"></a>
+
+## 🗺️ Tu ruta del Proyecto Final (síguela en orden)
+
+| Paso | Misión | Qué lograrás | Acceso directo |
+| :-: | :--- | :--- | :-: |
+| **0** | **Elige tu clúster** | **Opción A** (Kind local) **o** **Opción B** (iximiuz online) | [Ir a Misión 0](#mision-0) |
+| **1** | **Tu sucursal** (`+10 XP`) | Genera `mi-sucursal.yaml` y `argocd-application.yaml` | [Ir a Misión 1](#mision-1) |
+| **2** | **Contenedores** (`+25 XP`) | Construye las 3 imágenes (`UID 10001`) y prueba con Compose | [Ir a Misión 2](#mision-2) |
+| **3** | **Harbor y Helm** (`+40 XP`) | Publica en Harbor, despliega con Helm y pasa `helm test` | [Ir a Misión 3](#mision-3) |
+| **4** | **Pruebas de fuego** (`+55 XP`) | Escalado, caos en PostgreSQL, `NetworkPolicy` y `PSS restricted` | [Ir a Misión 4](#mision-4) |
+| **5** | **GitOps con Argo CD** (`+60 XP`) | Sincroniza desde tu Fork con `Auto-Sync` y `Self-Heal` | [Ir a Misión 5](#mision-5) |
+| **★** | **Bonus Observabilidad** (`+100 XP` opc.) | Prometheus + Grafana (`ServiceMonitor`) | [Ir a Bonus](#bonus-obs) |
+| **6** | **Entrega final** (`+60 XP`) | Bitácora, 2 capturas, validador y Pull Request | [Ir a Misión 6](#mision-6) |
+| **?** | **¿Algo falló?** | Soluciones rápidas a errores comunes | [Troubleshooting](#troubleshooting) |
 
 ---
 
@@ -18,7 +37,7 @@ Antes de ejecutar comandos, entiende el **mapa completo de componentes** que vas
 </p>
 
 <details>
-<summary>🗺️ <b>Ver diagrama interactivo detallado (Mermaid)</b></summary>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="22" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🗺️ Ver diagrama interactivo detallado (Mermaid)</b></summary>
 
 ```mermaid
 flowchart TB
@@ -55,14 +74,14 @@ flowchart TB
 
         subgraph APP["⚙️ Capa de Aplicación (UID 10001 · RO RootFS · Drop ALL · Seccomp RuntimeDefault)"]
             direction LR
-            FE["🖥️ Mostrador (Deployment · 2 réplicas · PDB)\nNginx 1.27 Alpine · :8080\nHeaders OWASP · Inyecta X-API-Key\nBloquea /api/internal/ con 403"]
-            API["🧾 Caja (Deployment · 2 réplicas · PDB)\nPython 3.12 ThreadingHTTPServer · :8000\ninitContainer wait-for-db\n/health · /ready · /metrics"]
-            WORKER["👨‍🍳 Barista (Deployment · 1->3 / HPA)\nPython 3.12 Worker · Sin puertos\nFOR UPDATE SKIP LOCKED\nAuth: INTERNAL_API_KEY"]
+            FE["🖥️ Mostrador (Deployment · 2 réplicas · PDB)\nNginx Alpine · :8080\nHeaders OWASP · Inyecta X-API-Key\nBloquea /api/internal/ con 403"]
+            API["🧾 Caja (Deployment · 2 réplicas · PDB)\nPython ThreadingHTTPServer · :8000\ninitContainer wait-for-db\n/health · /ready · /metrics"]
+            WORKER["👨‍🍳 Barista (Deployment · 1 réplica · HPA opcional)\nPython Worker · Sin puertos\nFOR UPDATE SKIP LOCKED\nAuth: INTERNAL_API_KEY"]
         end
 
         subgraph DATA["🗄️ Capa de Datos Persistente"]
             direction LR
-            DB["🐘 Bodega DB (StatefulSet · Headless Svc)\nPostgreSQL 16 Alpine · :5432\nUID 999 · RO RootFS + emptyDir /tmp y /var/run"]
+            DB["🐘 Bodega DB (StatefulSet · Headless Svc)\nPostgreSQL Alpine · :5432\nUID 999 · RO RootFS + emptyDir /tmp y /var/run"]
             VCT[("💾 volumeClaimTemplates\nPVC -> StorageClass Dinámico -> PV")]
         end
 
@@ -115,50 +134,68 @@ flowchart TB
     style INTRUSO fill:#dc2626,color:#fff
 
     linkStyle default stroke:#16a34a,stroke-width:2.5px
-    linkStyle 17 stroke:#dc2626,stroke-width:3px
+    linkStyle 17 stroke:#dc2626,stroke-width:2.5px
 ```
 
 </details>
 
 ### 🧩 Desglose por Componente (Responsabilidad, Seguridad y Objetos K8s)
 
-| Capa | Componente | Objeto Kubernetes | Imagen / Runtime | Puerto y Comunicación | Controles de Seguridad y Resiliencia |
+Las etiquetas de la tabla corresponden a las imágenes base. Consulta el digest SHA-256 exacto en los Dockerfiles de [Mostrador](./app/mostrador/Dockerfile), [Caja](./app/caja/Dockerfile) y [Barista](./app/barista/Dockerfile). Para PostgreSQL, consulta [Compose](./docker-compose.yml) y los [valores de Helm](./chart/kubecafe-express/values.yaml).
+
+| Capa | Componente | Objeto K8s | Imagen base | Puerto / Red | Seguridad clave |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Edge / UI** | **🖥️ Mostrador** | `Deployment` (2 réplicas) + `Service (NodePort 30080)` + `PDB` | `nginx:1.27-alpine` | Expone `:8080` → Proxy `/api/` a `caja:8000` | `UID 10001`, `RO RootFS`, headers OWASP (`nosniff`, `DENY`), inyecta `X-API-Key` desde `Secret`, bloquea `/api/internal/` (`403`). |
-| **API / Core** | **🧾 Caja** | `Deployment` (2 réplicas) + `Service (ClusterIP)` + `PDB` | `python:3.12-alpine` (`ThreadingHTTPServer`) | Escucha `:8000` → Conecta a `bodega-db:5432` | `UID 10001`, `RO RootFS`, `initContainer` (`wait-for-db`), `startup/readiness/liveness` probes, `hmac.compare_digest`, separación `API_KEY` vs `INTERNAL_API_KEY`, SQL parametrizado. |
-| **Worker** | **👨‍🍳 Barista** | `Deployment` (1→3 réplicas) + `HPA` (Bonus) | `python:3.12-alpine` | Sin puertos expuestos → Consume `caja:8000/internal/*` | `UID 10001`, `RO RootFS`, autenticado con `INTERNAL_API_KEY`, concurrencia sin duplicados (`FOR UPDATE SKIP LOCKED`). |
-| **Datos** | **🐘 Bodega DB** | `StatefulSet` + `Headless Service` + `volumeClaimTemplates` | `postgres:16-alpine` | Escucha `:5432` (solo accesible desde `caja`) | `UID 999`, `fsGroup: 999`, `RO RootFS` + `emptyDir` (`/var/run/postgresql`, `/tmp`), persistencia en `PVC → StorageClass → PV`. |
-| **Red Zero Trust** | **🧱 NetworkPolicies** | 6 objetos `NetworkPolicy` (Cilium) | Nativo Kubernetes | `default-deny-all` + reglas mínimas por `app` | Solo `caja` llega a `:5432`; solo `mostrador`, `barista` y `test` llegan a `caja:8000`; DNS limitado a `kube-system:53`. |
-| **Gobernanza** | **🔐 Identidad & Cuotas** | `ServiceAccount`, `ResourceQuota`, `LimitRange`, `PSS: restricted` | Nativo Kubernetes | Aplica a todo el namespace `kubecafe-express` | `automountServiceAccountToken: false`, límites de CPU/RAM por namespace y rechazo automático de Pods privilegiados/root. |
-| **Registry OCI** | **🐳 Harbor (Helm)** | `Deployments` + `StatefulSets` + `PVCs` + `Service (NodePort 30002)` | Harbor + PostgreSQL + Redis + Trivy | DNS interno `harbor.local:30002` (`containerd`) + Web UI por `NodePort :30002` | Proyecto público `kubecafe`, persistencia en `PVC → StorageClass`, escaneo de vulnerabilidades con **Trivy** y acceso HTTP configurado en nodos. |
-| **Observabilidad** | **📊 Prometheus + Grafana** | `kube-prometheus-stack` (Helm) + `ServiceMonitor` | Prometheus + Grafana (`NodePort :30090 / :30300`) | Scrape `GET /metrics` de `caja:8000` cada `15s` | `NetworkPolicy` permite scrape solo desde namespace `monitoring` cuando `serviceMonitor.enabled: true`. |
-| **GitOps & CI** | **🐙 Argo CD + Helm** | `AppProject` + `Application` (Multi-Source) + `Helm Chart` | Argo CD + Helm | Sincroniza tu Fork → `kubecafe-express` | `AppProject` aislado a `kubecafe-express`, `Auto-Sync`, `Self-Heal`, `prune: true`, `helm test` (`kubecafe-test`) y CI en GitHub Actions. |
+| **Edge** | **🖥️ Mostrador** | `Deployment` (2) · `NodePort` · `PDB` | `nginx:1.31-alpine` | `:30080` → `caja:8000` | `UID 10001`, RO FS, headers OWASP, bloquea `/api/internal/` (`403`). |
+| **API** | **🧾 Caja** | `Deployment` (2) · `ClusterIP` · `PDB` | `python:3.15-alpine` | `:8000` → `bodega-db:5432` | `UID 10001`, RO FS, `initContainer`, 3 probes, `API_KEY` + SQL param. |
+| **Worker** | **👨‍🍳 Barista** | `Deployment` (1) · `HPA` (1–4 réplicas) | `python:3.15-alpine` | Consume `caja:8000` | `UID 10001`, RO FS, `INTERNAL_API_KEY`, `SKIP LOCKED`. |
+| **Datos** | **🐘 Bodega DB** | `StatefulSet` · `Headless` · `PVC` | `postgres:16-alpine` | `:5432` (solo `caja`) | `UID 999`, RO FS + `emptyDir`, `StorageClass` dinámico. |
+| **Red** | **🧱 NetworkPolicies** | 6 `NetworkPolicy` (Cilium) | Nativo K8s | `default-deny-all` | Solo tráfico mínimo por `app` y DNS `:53`. |
+| **Gobierno** | **🔐 Identidad** | `SA`, `Quota`, `LimitRange`, `PSS` | Nativo K8s | Namespace `kubecafe-express` | `PSS: restricted`, sin token SA, límites CPU/RAM. |
+| **Registry** | **🐳 Harbor** | `Helm` · `PVCs` · `NodePort` | Harbor + Trivy | `harbor.local:30002` | Proyecto público `kubecafe`, escaneo Trivy, persistente. |
+| **Métricas** | **📊 Observabilidad** | `kube-prometheus-stack` | Prom + Grafana | `:30090` / `:30300` | `ServiceMonitor` scrape `/metrics` cada `15s`. |
+| **GitOps** | **🐙 Argo CD** | `AppProject` · `Application` | Argo CD + Helm | Fork → clúster | `Auto-Sync`, `Self-Heal`, `prune`, `helm test` + CI. |
 
 ---
 
-## 🏆 Rúbrica de Evaluación (`+250 XP` ➔ ⚓ Capitán K8s 🥇)
+## 🎓 Arquitecto K8s · Rúbrica del proyecto final (+250 XP)
 
-Los puntos escalan según la **complejidad técnica** de cada misión:
+La insignia **Arquitecto K8s** aparece al acreditar el proyecto en tu [ficha de certificado](../certificados/README.md), sin exigir 1.000 XP. Para emitir el certificado necesitas completar los 32 retos semanales y recibir autorización. El **sello Capitán K8s** de la aplicación documenta la inspección técnica. El rango Capitán del portafolio se obtiene con los 32 retos.
 
-| Misión | Dificultad | Entregable / Verificación | Puntos |
-| :--- | :---: | :--- | :---: |
-| **Misión 1 · Tu Marca Real** | ⭐ | Generar `mi-sucursal.yaml` y `argocd-application.yaml` con tu perfil de `asistentes.json` | **+10 XP** |
-| **Misión 2 · Containerización** | ⭐⭐ | Construir las 3 imágenes (`UID 10001`, multi-stage) y probar con `docker compose up` | **+25 XP** |
-| **Misión 3 · Harbor (Helm) + StatefulSet** | ⭐⭐⭐ | Instalar **Harbor Registry vía Helm**, subir imágenes, `helm lint`, despliegue con `StorageClass` dinámico y `helm test` en verde | **+40 XP** |
-| **Misión 4 · Pruebas de Fuego (CKA/CKAD/CKS)** | ⭐⭐⭐⭐ | Escalar `barista` (`1 ➔ 3`), borrar `kubecafe-bodega-db-0` sin perder datos y validar bloqueo `5432` | **+55 XP** |
-| **Misión 5 · GitOps con Argo CD** | ⭐⭐⭐⭐⭐ | Aprovisionar desde tu Fork y demostrar `Auto-Sync` + `Self-Heal` | **+60 XP** |
-| **Misión 6 · Bitácora Paso a Paso y Comunidad** | ⭐⭐⭐⭐ | `bitacora.md` completa (**+50 XP**), `verificar-proyecto-final.sh` en verde, capturas y PR (**+10 XP**) | **+60 XP** |
+Las estrellas indican la dificultad de cada misión. El evaluador acredita **250 XP en una sola entrega aprobada**. Los pesos de las misiones incluyen 200 XP de trabajo técnico y 50 XP de la bitácora obligatoria.
 
-### 🚀 Ruta Bonus a los `1,000 XP` (Rango Máximo: 🏆 Almirante K8s)
-Con las 7 semanas (`400 XP`) + el Proyecto Final completo (`250 XP`) alcanzas **`650 XP`**. Para sumar los **`+350 XP` adicionales** y llegar a **`1,000 XP`**:
+| Misión | Qué demostrar | Dificultad | Peso |
+| :--- | :--- | :---: | :---: |
+| **[1 · ☕ Sucursal](#mision-1)** | Genera `mi-sucursal.yaml` y `argocd-application.yaml` con tu perfil. | ⭐ | **`10 XP`** |
+| **[2 · 🐳 Contenedores](#mision-2)** | Prueba las 3 imágenes con Compose y `UID 10001` (Caja multietapa). | ⭐⭐ | **`25 XP`** |
+| **[3 · ⚓ Harbor y Helm](#mision-3)** | Publica en Harbor, despliega con storage dinámico y pasa `helm lint` / `test`. | ⭐⭐⭐ | **`40 XP`** |
+| **[4 · 🛡️ Resiliencia](#mision-4)** | Escala Barista (`1 → 3`), recupera PostgreSQL y valida el bloqueo `:5432`. | ⭐⭐⭐⭐ | **`55 XP`** |
+| **[5 · 🐙 GitOps](#mision-5)** | Demuestra `Auto-Sync` y `Self-Heal` de Argo CD desde tu Fork. | ⭐⭐⭐⭐⭐ | **`60 XP`** |
+| **[6 · 🎓 Entrega](#mision-6)** | Bitácora (`50 XP`) + 2 capturas + validador + Pull Request (`10 XP`). | ⭐⭐⭐⭐ | **`60 XP`** |
+| **Total acreditado** | **200 XP** trabajo técnico + **50 XP** bitácora obligatoria | 🏆 | **`250 XP`** |
+
+<a id="bonus-comunidad"></a>
+
+### 🚀 Ruta Bonus a los `1.000 XP` (Rango Máximo: 🏆 Almirante K8s)
+El registro y los 32 retos suman **330 XP**. Con el proyecto aprobado llegas a **580 XP**. Si también completas las siete bitácoras semanales, alcanzas **650 XP**. Los siguientes bonus permiten llegar a **1.000 XP**. El bonus de producción se suma una sola vez aunque acredites varias funciones.
 
 | Bonus | Qué entregar | Puntos |
 | :--- | :--- | :---: |
-| **Bonus Producción** | Activar `hpa.enabled: true`, `serviceMonitor.enabled: true` o `gateway.enabled: true` en `mi-sucursal.yaml` + captura en `evidencias/` | **+100 XP** |
+| **Bonus Producción** | Activar `hpa.enabled: true`, **`monitoring.serviceMonitor.enabled: true`** ([guía Prometheus + Grafana](./observability/install-monitoring.md)) o `gateway.enabled: true` en `mi-sucursal.yaml` + [captura específica](#capturas-del-bonus) | **+100 XP** |
 | **Video Demo Completo** | Grabar un video mostrando todo tu proyecto KubeCafé Express funcionando (Kind + Helm + Argo CD) y poner la URL en `comunidad-bonus.json` (`video_demo_url`) | **+100 XP** |
 | **Publicación en Redes** | Compartir tu logro en LinkedIn/X/Instagram con `#CloudNativeMedellin` y poner la URL en `comunidad-bonus.json` (`social_post_url`) | **+50 XP** |
 | **Peer Review / Ayuda** | Revisar un PR o ayudar en un Issue del repo y registrar la URL en `comunidad-bonus.json` (`peer_review_url`) | **+50 XP** |
 | **Contribución PR** | Abrir un PR de mejora al workshop (guía, fix, test o lab) y registrar la URL en `comunidad-bonus.json` (`contribucion_pr_url`) | **+50 XP** |
+
+#### Verificación de los bonus de comunidad
+
+El formulario y el ranking muestran tres estados. Solo **verificado** suma puntos.
+**Pendiente** indica que falta revisión y **corregir** indica que debes revisar la evidencia.
+Si cambias el enlace se vuelve a evaluar. Una publicación no puntúa dos veces.
+
+- Para una contribución enlaza tu PR en este repositorio. Debe cambiar algún archivo fuera de las entregas de estudiantes.
+- Para ayuda entre pares enlaza un PR o issue de otra persona donde hayas comentado o enviado una revisión. Incluye una explicación que ayude a resolver el problema.
+- Para videos y redes usa el enlace HTTPS directo y público. El equipo comprueba autoría, contenido y, en redes, el hashtag antes de acreditar los puntos.
+- Si tu aporte figura como **pendiente**, espera a que se actualice el ranking. Si aparece **corregir**, revisa los requisitos y vuelve a enviar el enlace.
 
 ---
 
@@ -168,12 +205,21 @@ Con las 7 semanas (`400 XP`) + el Proyecto Final completo (`250 XP`) alcanzas **
 > **¡ATENCIÓN — REEMPLAZA `TU-USUARIO-GITHUB` POR TU USUARIO REAL DE GITHUB!**  
 > En todos los comandos de esta guía donde veas **`TU-USUARIO-GITHUB`**, debes cambiarlo por tu usuario exacto de GitHub (por ejemplo `ing-ehbc` o `criguex`). Si lo copias literal, comandos como `git add`, `helm` o `kubectl apply` fallarán con `No such file or directory`.
 
-## ![Misión 0](https://img.shields.io/badge/MISIÓN_0-10B981?style=for-the-badge&logo=kubernetes&logoColor=white) Prerrequisitos y Elección de Clúster (`Opción A: Local` vs `Opción B: iximiuz Labs`)
+<a id="mision-0"></a>
 
-Puedes completar todo el Proyecto Final **en tu computador (Kind)** o **100% online sin instalar nada (iximiuz Labs)**. Elige una de las dos opciones:
+<img src="../recursos/titulos/pf-mision-0.svg?v=2" width="100%" alt="Misión 0: Prerrequisitos y Elección de Clúster" />
 
-#### 🅰️ Opción A — Clúster Local (Kind + Cilium)
-Confirma que tienes instaladas las herramientas y tu clúster **Kind con Cilium** activo (el mismo de `semana-01-arquitectura/0.prepara-tu-laboratorio`):
+> [!IMPORTANT]
+> **Elige UNA sola opción** para todo el Proyecto Final:
+
+| Opción | Dónde corre | Ideal si… |
+| :-: | :--- | :--- |
+| **🅰️ Opción A · Local** | Tu computador (**Kind + Cilium**) | Ya tienes Docker, Kind y `kubectl` funcionando |
+| **🅱️ Opción B · Online** | **iximiuz Labs** (Multi-nodo + Cilium) | No quieres instalar nada y prefieres navegador |
+
+> [!TIP]
+> ### 🅰️ Opción A — Clúster Local (Kind + Cilium)
+> Usa tu clúster local de `semana-01-arquitectura/0.prepara-tu-laboratorio`:
 
 ```bash
 # 1. Verifica versiones de herramientas
@@ -182,6 +228,9 @@ kind --version
 kubectl version --client
 helm version
 python3 --version
+# Desde la raíz del repositorio, para verificar YAML y capturas
+python3 -m venv .venv
+.venv/bin/python -m pip install PyYAML Pillow jsonschema
 git --version
 
 # 2. Verifica tu clúster Kind, nodos Ready y StorageClass por defecto
@@ -195,8 +244,9 @@ kubectl get pods -n kube-system -l k8s-app=cilium
 
 > 💡 **¿Qué debes ver?** Al menos 1 nodo en estado `Ready`, un `StorageClass` marcado como `(default)` (en Kind suele ser `standard`) y los pods de `cilium` en `Running`.
 
-#### 🅱️ Opción B — Clúster Online en iximiuz Labs (Multi-Nodo + Cilium)
-Si prefieres no instalar Kubernetes en tu equipo, usa el playground oficial [**Kubernetes Cluster Playground en iximiuz Labs**](https://labs.iximiuz.com/playgrounds/kubernetes-cluster):
+> [!TIP]
+> ### 🅱️ Opción B — Clúster Online en iximiuz Labs (Multi-Nodo + Cilium)
+> Usa el playground oficial [**Kubernetes Cluster Playground en iximiuz Labs**](https://labs.iximiuz.com/playgrounds/kubernetes-cluster) — **no necesitas instalar Kubernetes en tu equipo**:
 
 <p align="center">
   <img src="./img/iximiuz-k8s-playground.jpg" width="760" alt="Configuración de Kubernetes Cluster Playground en iximiuz Labs con Cilium y containerd" />
@@ -227,9 +277,13 @@ Si prefieres no instalar Kubernetes en tu equipo, usa el playground oficial [**K
    helm version
    ```
 
+> ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 1 — Tu Sucursal](#mision-1)
+
 ---
 
-## ![Misión 1](https://img.shields.io/badge/MISIÓN_1-3B82F6?style=for-the-badge&logo=github&logoColor=white) Pon tu Marca Real en el Proyecto (`+10 XP`)
+<a id="mision-1"></a>
+
+<img src="../recursos/titulos/pf-mision-1.svg?v=2" width="100%" alt="Misión 1: Pon tu Marca Real en el Proyecto" />
 
 1. **Asegúrate de trabajar sobre tu propio Fork sincronizado** en GitHub (`https://github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes`) y de estar en la raíz del repositorio:
    ```bash
@@ -251,13 +305,17 @@ Si prefieres no instalar Kubernetes en tu equipo, usa el playground oficial [**K
    - `comunidad-bonus.json` → plantilla opcional para sumar hasta **+250 XP** de bonus de comunidad (video demo, LinkedIn, peer review, PR).
    - `evidencias/` → carpeta donde guardarás tus capturas `.png`.
 
-4. **Personaliza tu sucursal (opcional):** abre `mi-sucursal.yaml` y ajusta `cafeName`, `city` o `signatureDrink`. Si vas por el **Bonus Producción (+100 XP)**, también puedes activar `hpa.enabled: true`, `serviceMonitor.enabled: true` o `gateway.enabled: true`.
+4. **Personaliza tu sucursal (opcional):** abre `mi-sucursal.yaml` y ajusta `cafeName`, `city` o `signatureDrink`. Si vas por el **Bonus Producción (+100 XP)**, también puedes activar `hpa.enabled: true`, `monitoring.serviceMonitor.enabled: true` o `gateway.enabled: true`.
+
+> ⬅️ [Misión 0](#mision-0) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 2 — Contenedores](#mision-2)
 
 ---
 
-## ![Misión 2](https://img.shields.io/badge/MISIÓN_2-0EA5E9?style=for-the-badge&logo=docker&logoColor=white) Containeriza tu Cafetería (`+25 XP` · Semana 00)
+<a id="mision-2"></a>
 
-En esta misión construirás las 3 imágenes endurecidas (`python:3.12-alpine` multi-stage y `nginx:1.27-alpine`), validarás que corren como **usuario no-root (`UID 10001`)** y probarás el flujo completo en local con Docker Compose:
+<img src="../recursos/titulos/pf-mision-2.svg?v=2" width="100%" alt="Misión 2: Containeriza tu Cafetería" />
+
+En esta misión construirás las 3 imágenes endurecidas (Caja con construcción multietapa, Barista y Mostrador), validarás que corren como **usuario no-root (`UID 10001`)** y probarás el flujo completo en local con Docker Compose:
 
 ```bash
 cd proyecto-final
@@ -305,9 +363,13 @@ docker compose ps
    docker compose down -v
    ```
 
+> ⬅️ [Misión 1](#mision-1) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 3 — Harbor y Helm](#mision-3)
+
 ---
 
-## ![Misión 3](https://img.shields.io/badge/MISIÓN_3-8B5CF6?style=for-the-badge&logo=helm&logoColor=white) Registry Harbor (Helm) y Despliegue con `StorageClass` Dinámico (`+40 XP`)
+<a id="mision-3"></a>
+
+<img src="../recursos/titulos/pf-mision-3.svg?v=2" width="100%" alt="Misión 3: Registry Harbor y Despliegue Dinámico" />
 
 En entornos con máquina pivote (como `dev-machine` en **iximiuz Labs**) o múltiples nodos, las imágenes construidas en Misión 2 solo viven en esa máquina. Para que los nodos del clúster (y luego **Argo CD** en Misión 5) puedan descargarlas siempre, instalaremos **Harbor Registry vía Helm** antes de desplegar nuestra aplicación.
 
@@ -324,6 +386,10 @@ Sigue estos pasos desde la carpeta `proyecto-final/`:
 
 > [!CAUTION]
 > **Cambia `TU-USUARIO-GITHUB`** en la ruta `-f ../aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/mi-sucursal.yaml` por tu usuario real de GitHub antes de ejecutar los comandos.
+
+> [!NOTE]
+> **¡Aún NO actives `monitoring.serviceMonitor.enabled: true` en Misión 3!**  
+> Déjalo comentado en `mi-sucursal.yaml` hasta llegar a **Bonus Observabilidad** (después de instalar `kube-prometheus-stack`), porque el CRD `ServiceMonitor` (`monitoring.coreos.com/v1`) se instala junto con Prometheus. Si ya lo activaste y ves `no matches for kind "ServiceMonitor"`, coméntalo temporalmente o agrega `--set monitoring.serviceMonitor.enabled=false` al `helm upgrade`.
 
 ```bash
 # Valida la sintaxis y el renderizado del Helm Chart con tu mi-sucursal.yaml
@@ -351,11 +417,11 @@ kubectl rollout status deployment/kubecafe-mostrador -n kubecafe-express --timeo
 # Inspecciona todos los recursos creados (StatefulSet, Pods, PVC->PV->SC, NetPol, PDB, Quota)
 kubectl get sts,pods,svc,pvc,pv,sc,netpol,pdb,resourcequota -n kubecafe-express
 
-# 6. Ejecuta la prueba automatizada de Helm (valida /ready, /metrics y /api/inspection bajo NetworkPolicy)
+# 4. Ejecuta la prueba automatizada de Helm (valida /ready, /metrics y /api/inspection bajo NetworkPolicy)
 helm test kubecafe -n kubecafe-express
 ```
 
-7. **Accede a tu sucursal web:**
+4. **Accede a tu sucursal web:**
    - **Opción A — Vía `NodePort` (Linux / iximiuz Labs / Kind con IP directa):**
      ```bash
      export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
@@ -368,18 +434,28 @@ helm test kubecafe -n kubecafe-express
      # Luego abre http://localhost:8080 en tu navegador
      ```
 
-8. **Verificación visual obligatoria:**
+5. **Verificación visual obligatoria:**
    - Abre la URL del Mostrador y comprueba que aparece **tu nombre, ciudad y bebida estrella**.
    - Revisa que los **6 controles del Sello de Inspección Capitán K8s** estén en verde (`✅`): `Non-Root`, `Read-Only RootFS`, `Zero SA Token`, `PostgreSQL StatefulSet`, `Secret Auth (API + DB)` y `Baristas Activos`.
    - Comprueba también las métricas Prometheus en `/api/metrics` (`kubecafe_db_up 1`, `kubecafe_baristas_active`, `kubecafe_orders_total`).
 
+> ⬅️ [Misión 2](#mision-2) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 4 — Pruebas de Fuego](#mision-4)
+
 ---
 
-## ![Misión 4](https://img.shields.io/badge/MISIÓN_4-EF4444?style=for-the-badge&logo=cilium&logoColor=white) Pruebas de Fuego (`+55 XP` · CKA / CKAD / CKS)
+<a id="mision-4"></a>
 
-Ejecuta las **3 pruebas prácticas** y anota lo observado en tu `bitacora.md`:
+<img src="../recursos/titulos/pf-mision-4.svg?v=2" width="100%" alt="Misión 4: Pruebas de Fuego y Resiliencia" />
+
+Ejecuta las **4 pruebas prácticas** y anota lo observado en tu `bitacora.md`:
 
 #### 1. ⚡ Hora Pico — Escalado en paralelo sin duplicar pedidos
+
+Para practicar el escalado manual, deja `hpa.enabled` en `false`.
+Con el HPA activo, el controlador decide las réplicas de Barista a partir del consumo
+de CPU y Helm omite `spec.replicas`. Observa el comportamiento con
+`kubectl get hpa -n kubecafe-express -w`. Compara el consumo de CPU y el número de réplicas antes y después de simular la hora pico.
+
 1. En la web del Mostrador haz clic en **`⚡ Simular Hora Pico (5 pedidos)`** (puedes pulsarlo 2 veces para generar 10 pedidos).
 2. Escala los Baristas de `1` a `3` réplicas en caliente:
    ```bash
@@ -438,9 +514,13 @@ kubectl run pod-inseguro --image=busybox:1.36 -n kubecafe-express \
 ```
 > 💡 **Resultado esperado en el paso 4:** `Error from server (Forbidden): pods "pod-inseguro" is forbidden: violates PodSecurity "restricted:latest": privileged ...` seguido de `✅ Rechazado correctamente por Pod Security Admission (restricted)`.
 
+> ⬅️ [Misión 3](#mision-3) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 5 — GitOps Argo CD](#mision-5)
+
 ---
 
-## ![Misión 5](https://img.shields.io/badge/MISIÓN_5-F97316?style=for-the-badge&logo=argo&logoColor=white) Aprovisionamiento GitOps con Argo CD desde tu Fork (`+60 XP`)
+<a id="mision-5"></a>
+
+<img src="../recursos/titulos/pf-mision-5.svg?v=2" width="100%" alt="Misión 5: Aprovisionamiento con Argo CD" />
 
 En esta misión cederás el control del despliegue a **Argo CD** para que **tu propio Fork de GitHub** sea la única fuente de verdad.
 
@@ -452,7 +532,7 @@ En esta misión cederás el control del despliegue a **Argo CD** para que **tu p
 *(Argo CD lee desde GitHub, no desde tu disco local)*:
 
 <details>
-<summary>🔐 <b>¿Estás en iximiuz Labs (<code>dev-machine</code>) y Git te pide usuario/contraseña? Autentícate en 15 seg sin crear tokens</b></summary>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="22" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🔐 ¿Estás en iximiuz Labs (<code>dev-machine</code>) y Git te pide usuario/contraseña? Autentícate en 15 seg sin crear tokens</b></summary>
 <br>
 
 1. Instala GitHub CLI (`gh`) si aún no está instalado:
@@ -502,9 +582,60 @@ helm uninstall kubecafe -n kubecafe-express
 > [!IMPORTANT]
 > **Guía completa de Argo CD:** Abre [**`gitops/install-argocd.md`**](./gitops/install-argocd.md), **ejecuta todos sus pasos** (instalar Argo CD + CRDs con `--server-side`, exponer `NodePort` HTTP `80` con `server.insecure: "true"`, aplicar `AppProject` + `Application` y validar las 2 pruebas `Auto-Sync` y `Self-Heal`) y luego **vuelve aquí** para continuar con la **Misión 6**.
 
+> ⬅️ [Misión 4](#mision-4) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Bonus: Observabilidad](#bonus-obs) · [Misión 6: Entrega](#mision-6)
+
 ---
 
-## ![Misión 6](https://img.shields.io/badge/MISIÓN_6-F59E0B?style=for-the-badge&logo=checkmarx&logoColor=white) Certificado, Bitácora, Validador, Bonus y PR (`+60 XP`)
+<a id="bonus-obs"></a>
+
+<img src="../recursos/titulos/pf-mision-obs.svg?v=2" width="100%" alt="Bonus: Monitoreo con Prometheus y Grafana" />
+
+Conecta tu sucursal **KubeCafé Express** a un stack real de observabilidad con **Prometheus** y **Grafana** para monitorear en tiempo real los pedidos (`kubecafe_orders_total`), baristas activos (`kubecafe_baristas_active`) y estado de PostgreSQL (`kubecafe_db_up`).
+
+> [!IMPORTANT]
+> **Guía completa de Observabilidad:** Abre [**`observability/install-monitoring.md`**](./observability/install-monitoring.md), **ejecuta todos sus pasos** (instalar `kube-prometheus-stack` vía Helm en el namespace `monitoring`, activar `monitoring.serviceMonitor.enabled: true` en `mi-sucursal.yaml`, verificar el target `UP` en Prometheus y crear tu dashboard en Grafana) y luego **vuelve aquí** para continuar con la **Misión 6**.
+
+> ⬅️ [Misión 5](#mision-5) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 6 — Entrega Final](#mision-6)
+
+---
+
+<a id="mision-6"></a>
+
+<img src="../recursos/titulos/pf-mision-6.svg?v=2" width="100%" alt="Misión 6: Evidencias, Bitácora y Pull Request" />
+
+#### Validación de Argo CD
+
+Conserva el nombre `kubecafe-<usuario en minúsculas>` y el namespace `argocd` de la plantilla.
+El verificador local usa el esquema de Application de Argo CD v3.2.0 y comprueba el proyecto
+`kubecafe-project`, el destino `https://kubernetes.default.svc` en `kubecafe-express`,
+el chart `proyecto-final/chart/kubecafe-express`, el release `kubecafe` y la referencia
+`$values` a tu propio archivo. Usa la misma revisión del fork en todas las fuentes.
+Puedes añadir la carpeta `observabilidad` de tu entrega como tercera fuente.
+La validación local no comprueba que la rama exista ni que la aplicación esté sincronizada.
+
+#### Capturas del bonus
+
+Guarda en `evidencias/` una captura adicional que corresponda a la opción activada.
+El bonus de 100 XP se otorga una sola vez. Sin esta captura puedes completar la entrega base.
+
+| Opción | Archivo |
+| --- | --- |
+| HPA | `bonus-hpa.png` |
+| ServiceMonitor | `bonus-servicemonitor.png` o `bonus-grafana-dashboard.png` |
+| Gateway API | `bonus-gateway.png` |
+
+Cada captura debe tener al menos 320 × 180 píxeles (también en vertical).
+Si las dos obligatorias son idénticas, la entrega queda pendiente. Si reutilizas una
+obligatoria para el bonus, conservas la entrega base pero no sumas ese bonus.
+Se comparan los píxeles decodificados, incluso al cambiar de nombre o de formato sin pérdidas.
+El verificador decodifica cada captura y comprueba que el formato coincida con su extensión
+(`.png`, `.jpg`, `.jpeg` o `.webp`). El contenido de la captura se revisa manualmente.
+
+#### Entrega obligatoria
+
+El README y la bitácora deben superar los 200 caracteres cada uno. Completa las cuatro
+respuestas y todos los campos de la bitácora. El ranking concede los 250 XP cuando
+el verificador en modo entrega aprueba el conjunto, incluidas las dos capturas.
 
 1. **Toma las 2 capturas obligatorias** y guárdalas dentro de `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/evidencias/`:
    - En tu Mostrador, haz clic en **`📸 Modo Certificado`** y guarda la captura como **`evidencias/sello-capitan-k8s.png`**.
@@ -513,11 +644,7 @@ helm uninstall kubecafe -n kubecafe-express
 2. **Completa tu documentación técnica:**
    - Responde las **4 preguntas de arquitectura** en `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/README.md` (reemplazando todos los `...`).
    - Completa tu **bitácora paso a paso** en `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/bitacora.md` (**+50 XP**).
-   - *(Opcional — Ruta a `1,000 XP` / 🏆 Almirante K8s)*: rellena las URLs reales en `comunidad-bonus.json` (`video_demo_url`, `social_post_url`, `peer_review_url`, `contribucion_pr_url`) y adjunta captura del Bonus Producción en `evidencias/` si activaste HPA, **Observabilidad (Prometheus + Grafana)** o Gateway API.
-
-> [!TIP]
-> **¿Quieres activar el stack completo de Observabilidad (+100 XP Bonus Producción)?**  
-> Sigue la guía [**`observability/install-monitoring.md`**](./observability/install-monitoring.md) para instalar **Prometheus + Grafana** vía Helm, habilitar `monitoring.serviceMonitor.enabled: true` y visualizar `kubecafe_orders_total`, `kubecafe_baristas_active` y `kubecafe_db_up` en tiempo real.
+   - *(Opcional — Ruta a `1.000 XP` / 🏆 Almirante K8s)*: rellena las URLs reales en `comunidad-bonus.json` (`video_demo_url`, `social_post_url`, `peer_review_url`, `contribucion_pr_url`) y adjunta captura del Bonus Producción en `evidencias/` si activaste HPA, **Observabilidad ([guía Prometheus + Grafana](./observability/install-monitoring.md))** o Gateway API.
 
 3. **Ejecuta el validador automático** antes de abrir tu PR *(cambia `TU-USUARIO-GITHUB` por tu usuario)*:
    ```bash
@@ -525,6 +652,7 @@ helm uninstall kubecafe -n kubecafe-express
    ./proyecto-final/scripts/verificar-proyecto-final.sh TU-USUARIO-GITHUB
    ```
    Asegúrate de que muestre `🏆 ¡Validación completada!` sin errores ni avisos pendientes.
+   Mientras sigues trabajando puedes correrlo con `--borrador` (los pendientes de entrega generan avisos, pero los archivos obligatorios ausentes siguen causando errores). Sin esa bandera es el modo entrega: bitácora, las 4 respuestas y las 2 capturas (`sello-capitan-k8s` y `argocd-synced`) son obligatorias, y `repoURL` debe ser de tu Fork (`github.com/TU-USUARIO-GITHUB/`).
 
 4. **Sube tus cambios finales a tu Fork y abre el Pull Request** hacia `main` en `edwinbermudez91/Fundamentos-Kubernetes`:
 
@@ -542,8 +670,8 @@ helm uninstall kubecafe -n kubecafe-express
 5. **Comparte tu logro en LinkedIn** (puedes copiar y adaptar esta plantilla):
 
 > ☕ **¡Abrí mi propia sucursal Cloud Native en Kubernetes!**  
-> Completé el Proyecto Final **KubeCafé Express** del workshop **Fundamentos de Kubernetes (7 Semanas)** con **@Cloud Native Medellín**:  
-> ✅ 3 microservicios containerizados (`non-root` `UID 10001`, multi-stage)  
+> Completé el Proyecto Final **KubeCafé Express** del workshop **Fundamentos de Kubernetes (7 Semanas)** con **@Cloud Native Colombia (Armenia, Bogota, Cali, Medellin)**<br>
+> ✅ 3 microservicios containerizados (`UID 10001`, compilación en varias etapas para Caja)<br>
 > ✅ PostgreSQL en `StatefulSet` con `StorageClass` dinámico y `initContainer`  
 > ✅ Zero Trust con `NetworkPolicy`, `readOnlyRootFilesystem`, `PDB` y `/metrics` Prometheus  
 > ✅ Aprovisionado con **Helm** y **GitOps en Argo CD (`Auto-Sync` + `Self-Heal`)** desde mi Fork  
@@ -551,6 +679,8 @@ helm uninstall kubecafe -n kubecafe-express
 > #Kubernetes #DevOps #CloudNative #ArgoCD #Helm #Docker #SRE
 
 ---
+
+<a id="troubleshooting"></a>
 
 ## 🛟 Troubleshooting Rápido
 
@@ -561,6 +691,15 @@ helm uninstall kubecafe -n kubecafe-express
 | `pod/kubecafe-caja` espera en `Init:0/1` | PostgreSQL aún está inicializando la BD | Espera ~20s o revisa `kubectl logs kubecafe-bodega-db-0 -n kubecafe-express` |
 | No abre `http://$NODE_IP:30080` en macOS/Windows | Docker Desktop no rutea directamente la IP interna del nodo Kind | Usa `kubectl port-forward svc/kubecafe-mostrador 8080:80 -n kubecafe-express` y abre `http://localhost:8080` |
 | Pod `intruso` sí conecta al puerto `5432` | Tu clúster Kind usa `kindnet` (no soporta `NetworkPolicy`) | Usa el clúster con **Cilium** de `semana-01-arquitectura/0.prepara-tu-laboratorio` |
-| `verificar-proyecto-final.sh` dice `Falta PyYAML` | Python local no tiene el paquete `pyyaml` | Instala con `pip3 install pyyaml` (o en Ubuntu/Debian `sudo apt install python3-yaml`) |
+| `verificar-proyecto-final.sh` dice `Falta PyYAML` | Python local no tiene el paquete `pyyaml` | Desde la raíz, usa el entorno de los prerrequisitos y ejecuta `.venv/bin/python -m pip install PyYAML Pillow jsonschema` |
+| `no matches for kind "ServiceMonitor"` | Activaste `monitoring.serviceMonitor.enabled: true` antes de instalar Prometheus | Déjalo comentado en `mi-sucursal.yaml` (o usa `--set monitoring.serviceMonitor.enabled=false`) hasta completar [**`observability/install-monitoring.md`**](./observability/install-monitoring.md) |
 | Argo CD muestra `ComparisonError` | No hiciste `git push` de `mi-sucursal.yaml` a tu Fork o la rama no es `main` | Verifica `repoURL` y `targetRevision` en `argocd-application.yaml` y haz `git push` |
 | Argo CD queda `OutOfSync` tras Misión 3 | Quedaron anotaciones del release manual de Helm | Ejecuta `helm uninstall kubecafe -n kubecafe-express` y vuelve a hacer **Sync** en Argo CD |
+
+---
+
+<div align="center">
+
+⬅️ [Anterior: Semana 06](../semana-06-helm/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md)
+
+</div>

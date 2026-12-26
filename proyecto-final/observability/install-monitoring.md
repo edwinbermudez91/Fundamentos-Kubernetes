@@ -1,5 +1,7 @@
 # 📊 Guía Paso a Paso: Observabilidad con Prometheus y Grafana
 
+> 🧭 **Navegación:** ⬅️ [Volver a Bonus Observabilidad (Proyecto Final)](../README.md#bonus-obs) · 🗺️ [Ruta del Proyecto](../README.md#ruta-misiones) · 🏠 [Inicio](../../README.md)
+
 Tu microservicio **Caja** ya expone métricas en formato Prometheus en `/metrics` (`kubecafe_db_up`, `kubecafe_baristas_active`, `kubecafe_orders_total`), y el Helm Chart de `kubecafe-express` incluye un **`ServiceMonitor`** listo para activarse.
 
 En esta guía instalarás **`kube-prometheus-stack`** (Prometheus + Grafana) mediante **Helm** en el namespace `monitoring` y conectarás las métricas en tiempo real de tu sucursal KubeCafé Express.
@@ -20,6 +22,10 @@ kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f 
 helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
   --namespace monitoring \
   --set alertmanager.enabled=false \
+  --set kubeControllerManager.enabled=false \
+  --set kubeEtcd.enabled=false \
+  --set kubeProxy.enabled=false \
+  --set kubeScheduler.enabled=false \
   --set prometheus.service.type=NodePort \
   --set prometheus.service.nodePort=30090 \
   --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
@@ -32,8 +38,9 @@ kubectl wait --for=condition=Available deployment/monitoring-grafana -n monitori
 kubectl get pods,svc -n monitoring
 ```
 
-> 💡 **¿Por qué `serviceMonitorSelectorNilUsesHelmValues=false`?**  
-> Por defecto, Prometheus solo descubre `ServiceMonitor`s que tengan la etiqueta `release: monitoring`. Con este flag en `false`, descubre automáticamente el `kubecafe-caja-monitor` creado por tu chart `kubecafe`.
+> 💡 **¿Por qué esos flags?**  
+> - `serviceMonitorSelectorNilUsesHelmValues=false` permite descubrir automáticamente `kubecafe-caja-monitor` aunque no tenga la etiqueta `release: monitoring`.  
+> - Desactivar `kubeControllerManager`, `kubeEtcd`, `kubeProxy` y `kubeScheduler` evita falsos `DOWN` (`connection refused`) en **Status → Targets**, ya que en Kind / iximiuz Labs el Control Plane enlaza sus métricas solo en `127.0.0.1`.
 
 ---
 
@@ -88,6 +95,24 @@ echo "📊 Grafana:    http://$NODE_IP:30300 (usuario: admin / pass: KubeCafe202
 
 ---
 
+## 4️⃣ Dashboard de KubeCafé en Grafana
+
+Para cargar el [dashboard](dashboard.json) en la instalación de esta guía, ejecuta
+desde la raíz del repositorio con el recolector de dashboards de Grafana habilitado.
+
+```bash
+kubectl -n monitoring create configmap kubecafe-dashboard \
+  --from-file=proyecto-final/observability/dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n monitoring label configmap kubecafe-dashboard grafana_dashboard=1 --overwrite
+```
+
+En Grafana busca **KubeCafé Express**. El primer panel muestra el mínimo de
+`kubecafe_db_up` entre las instancias de Caja. Un valor de 1 indica que todas las
+instancias que reportan datos tienen conexión. El segundo muestra los pedidos por estado.
+Usa el máximo por estado para evitar contar dos veces los pedidos de la misma base.
+
+---
+
 ## ⬅️ Siguiente paso: Volver al Proyecto Final (Misión 6)
 
-- [**Volver a Misión 6 en `proyecto-final/README.md`**](../README.md#certificado-bitácora-validador-bonus-y-pr-60-xp)
+- [**Volver a Misión 6 en `proyecto-final/README.md`**](../README.md#mision-6)
