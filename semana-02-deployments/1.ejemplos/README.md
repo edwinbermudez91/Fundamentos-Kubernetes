@@ -50,6 +50,11 @@ flowchart TD
     style S2_P1 fill:#16a34a,color:#fff
     style S2_P2 fill:#16a34a,color:#fff
     style S2_P3 fill:#16a34a,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
 ```
 
 ### Paso 1: Aplica el Deployment básico
@@ -132,6 +137,9 @@ flowchart TD
     style S2_RU fill:#2563eb,color:#fff
     style S2_V1 fill:#d97706,color:#fff
     style S2_V2 fill:#16a34a,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
 ```
 
 Aplica el Deployment con estrategia `RollingUpdate`:

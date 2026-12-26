@@ -61,6 +61,11 @@ flowchart TB
     style L2 fill:#3B0764,stroke:#C084FC,stroke-width:2px,color:#F3E8FF
     style O2 fill:#1E3A8A,stroke:#38BDF8,stroke-width:2px,color:#FFFFFF
     style U2 fill:#064E3B,stroke:#10B981,stroke-width:2px,color:#ECFDF5
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
 ```
 
 > [!NOTE]

@@ -25,6 +25,10 @@ flowchart TD
     style S0_L4_E fill:#dc2626,color:#fff
     style S0_L4_NV fill:#16a34a,color:#fff
     style S0_L4_BM fill:#7c3aed,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
 ```
 
 ---

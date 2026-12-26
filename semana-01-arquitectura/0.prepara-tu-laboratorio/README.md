@@ -25,10 +25,10 @@ flowchart LR
     style D fill:#0F172A,stroke:#10B981,color:#F8FAFC
     style E fill:#0F172A,stroke:#F97316,color:#F8FAFC
 
-    linkStyle 0 stroke:#A855F7,stroke-width:2px
-    linkStyle 1 stroke:#38BDF8,stroke-width:2px
+    linkStyle 0 stroke:#A855F7,stroke-width:2.5px
+    linkStyle 1 stroke:#38BDF8,stroke-width:2.5px
     linkStyle 2 stroke:#10B981,stroke-width:2.5px
-    linkStyle 3 stroke:#F97316,stroke-width:2px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
 ```
 
 ---

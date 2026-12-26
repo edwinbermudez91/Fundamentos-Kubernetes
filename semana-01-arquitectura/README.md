@@ -92,6 +92,13 @@ flowchart TD
 
     style Gerencia fill:#fff8e1,stroke:#f57f17,stroke-width:2px,color:#000
     style Mesa1 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
+    linkStyle 5 stroke:#22D3EE,stroke-width:2.5px
 ```
 
 ---

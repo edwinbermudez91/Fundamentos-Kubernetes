@@ -59,6 +59,12 @@ flowchart TD
     style PVC fill:#7c3aed,color:#fff
     style PV fill:#2563eb,color:#fff
     style SC fill:#475569,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#10B981,stroke-width:2.5px
+    linkStyle 3 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 4 stroke:#F97316,stroke-width:2.5px
 ```
 
 - **`ConfigMap`:** El tablero de precios y configuración no sensible. Puedes cambiar el menú sin reconstruir la imagen Docker.

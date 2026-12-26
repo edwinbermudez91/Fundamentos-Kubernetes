@@ -72,6 +72,14 @@ flowchart LR
     style P3 fill:#16a34a,color:#fff
     style P4 fill:#16a34a,color:#fff
     style TEST fill:#d97706,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
+    linkStyle 5 stroke:#22D3EE,stroke-width:2.5px
+    linkStyle 6 stroke:#EC4899,stroke-width:2.5px
 ```
 
 - **ClusterIP (`cocina-svc`):** El mesero interno que solo atiende pedidos entre las áreas de KubeCafé. Nadie desde la calle puede hablarle directo.

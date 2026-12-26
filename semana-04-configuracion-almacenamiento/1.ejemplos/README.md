@@ -122,6 +122,10 @@ flowchart TD
     style L2_CONF fill:#7c3aed,color:#fff
     style L2_POD fill:#16a34a,color:#fff
     style L2_SVC fill:#2563eb,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
 ```
 
 ### Paso 1: Despliega Nginx con ambos `ConfigMaps` y el `Service NodePort`
@@ -248,6 +252,12 @@ flowchart TD
     style L3_FE fill:#2563eb,color:#fff
     style L3_BE fill:#16a34a,color:#fff
     style L3_DB fill:#7c3aed,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#EF4444,stroke-width:2.5px
+    linkStyle 2 stroke:#10B981,stroke-width:2.5px
+    linkStyle 3 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 4 stroke:#F97316,stroke-width:2.5px
 ```
 
 ### Paso 1: Despliega la app de 3 capas con el `Secret`
@@ -385,6 +395,9 @@ flowchart TD
     style L4_POD fill:#16a34a,color:#fff
     style L4_ED fill:#d97706,color:#fff
     style L4_HP fill:#0284c7,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
 ```
 
 ### Paso 1: Crea el Pod, mira en qué nodo quedó y revisa sus volúmenes (`describe` + `exec`)
@@ -680,6 +693,9 @@ flowchart TD
     style L6_POD fill:#16a34a,color:#fff
     style L6_PVC fill:#7c3aed,color:#fff
     style L6_PV fill:#2563eb,color:#fff
+
+    linkStyle 0 stroke:#EF4444,stroke-width:2.5px
+    linkStyle 1 stroke:#38BDF8,stroke-width:2.5px
 ```
 
 ### Paso 1: Crea el `PV`, el `PVC` y el Pod que los usa
@@ -744,6 +760,11 @@ flowchart TD
     style L7_P2 fill:#16a34a,color:#fff
     style L7_PVC fill:#7c3aed,color:#fff
     style L7_SC fill:#475569,color:#fff
+
+    linkStyle 0 stroke:#EF4444,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 3 stroke:#10B981,stroke-width:2.5px
 ```
 
 ### Paso 1: Verifica (o instala) el `StorageClass` de tu clúster y despliega la app

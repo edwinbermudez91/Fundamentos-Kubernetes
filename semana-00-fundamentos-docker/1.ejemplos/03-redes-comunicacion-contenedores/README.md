@@ -38,6 +38,9 @@ graph TD
         App1 -. "❌ Conectar a http://localhost:8080\n(Busca dentro de sí mismo y falla)" .-> LH1
         App1 == "✅ Conectar a http://greca-central:8080\n(Docker resuelve la IP vía DNS en red-cafetera)" ==> App2
     end
+
+    linkStyle 0 stroke:#EF4444,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
 ```
 
 Cada contenedor tiene su propio **Network Namespace** (su propia interfaz loopback `127.0.0.1`, su propia tabla de enrutamiento y sus propias IPs). `localhost` dentro de un contenedor **SOLO** se refiere a sí mismo.

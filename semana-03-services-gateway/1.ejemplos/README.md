@@ -233,6 +233,10 @@ flowchart TD
     style S3_L5_FE fill:#2563eb,color:#fff
     style S3_L5_BE fill:#0284c7,color:#fff
     style S3_L5_PODS fill:#16a34a,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
 ```
 
 Este ejercicio conecta una arquitectura real de 2 capas:
@@ -283,6 +287,9 @@ flowchart TD
     style S3_L6_SVC fill:#2563eb,color:#fff
     style S3_L6_V1 fill:#16a34a,color:#fff
     style S3_L6_V2 fill:#d97706,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
 ```
 
 No siempre necesitas un Gateway o Service Mesh para hacer pruebas **Canary**: un simple `Service` cuyo `selector` (`app: barista`) coincida con **dos Deployments** (`barista-v1` con 3 réplicas y `barista-v2-canary` con 1 réplica) repartirá el tráfico proporcionalmente según el número de Pods (`75%` vs `25%`).
@@ -327,6 +334,12 @@ flowchart TD
     style S3_L7_L2 fill:#7c3aed,color:#fff
     style S3_L7_P1 fill:#16a34a,color:#fff
     style S3_L7_P2 fill:#16a34a,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
 ```
 
 En un clúster propio o en **iximiuz Kubernetes Cluster Playground** (red `172.16.0.0/24` sobre `eth0`), un `Service` de tipo `LoadBalancer` queda en `<pending>` a menos que un controlador asigne IPs. **Cilium** puede asignar IPs de un rango y anunciarlas en la red local.
@@ -424,6 +437,12 @@ flowchart TD
     style S3_L8_SVC2 fill:#0284c7,color:#fff
     style S3_L8_P1 fill:#16a34a,color:#fff
     style S3_L8_P2 fill:#16a34a,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
 ```
 
 Este laboratorio utiliza **Cilium** (el CNI del clúster) como controlador nativo de **Gateway API** (`gatewayClassName: cilium`).
@@ -541,6 +560,11 @@ flowchart TD
     style S3_L9_UI fill:#0284c7,color:#fff
     style S3_L9_V1 fill:#16a34a,color:#fff
     style S3_L9_V2 fill:#d97706,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
 ```
 
 A diferencia del **Laboratorio 6** (donde el porcentaje dependía del número de Pods), con **Gateway API** puedes controlar el porcentaje exacto (`weight: 80` / `weight: 20`) sin importar cuántas réplicas tenga cada Deployment.
@@ -581,6 +605,11 @@ flowchart TD
     style S3_L10_FE fill:#0284c7,color:#fff
     style S3_L10_LLM1 fill:#16a34a,color:#fff
     style S3_L10_LLM2 fill:#7c3aed,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
 ```
 
 En este laboratorio montas un **AI Gateway** en Kubernetes: un único punto de entrada (`Gateway` + `HTTPRoute`) donde un mismo **Frontend web** (`ia-frontend-svc`) consume **dos backends de IA distintos** en el puerto estándar de Ollama (`:11434`):
@@ -641,6 +670,12 @@ flowchart TD
     style SVC fill:#0284c7,color:#fff
     style OLLAMA fill:#16a34a,color:#fff
     style CRDS fill:#7c3aed,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
 ```
 
 - **¿Por qué no hay errores de CORS?** Porque tanto la página web (`/chat`) como la API de IA (`/v1/chat/completions`) entran por el mismo `kubecafe-gateway` (`http://$GW_IP`).

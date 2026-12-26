@@ -134,7 +134,7 @@ flowchart TB
     style INTRUSO fill:#dc2626,color:#fff
 
     linkStyle default stroke:#16a34a,stroke-width:2.5px
-    linkStyle 17 stroke:#dc2626,stroke-width:3px
+    linkStyle 17 stroke:#dc2626,stroke-width:2.5px
 ```
 
 </details>

@@ -69,6 +69,15 @@ graph TB
         DE --> KERNEL["Kernel Compartido del Sistema Operativo (Linux)"]
         KERNEL --> HOST2["Infraestructura"]
     end
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
+    linkStyle 5 stroke:#22D3EE,stroke-width:2.5px
+    linkStyle 6 stroke:#EC4899,stroke-width:2.5px
+    linkStyle 7 stroke:#38BDF8,stroke-width:2.5px
 ```
 
 * **Máquina Virtual:** Incluye un sistema operativo entero dentro de otro. Tarda minutos en encender y consume gigabytes de RAM.
@@ -91,6 +100,12 @@ flowchart LR
     style IMG fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
     style CONT fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#000
     style K8S fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
 ```
 
 1. **`Dockerfile`:** Archivo de texto plano con instrucciones para construir la imagen.

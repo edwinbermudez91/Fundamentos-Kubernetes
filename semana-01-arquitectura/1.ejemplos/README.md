@@ -56,6 +56,10 @@ flowchart LR
         D1["👤 Ingeniero"] -->|"Escribe estado deseado"| Y["📄 archivo.yaml (Orden)"]
         Y -->|"k apply -f archivo.yaml\n(Qué bandeja final quiero)"| API2["🛎️ kube-apiserver (Caja)"]
     end
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
 ```
 
 | Característica | ⚡ Modo Imperativo / Interactivo | 📜 Modo Declarativo |
@@ -252,6 +256,10 @@ graph LR
         V -->|"Lee y sirve"| C1["☕ Principal: servidor-web (Nginx :80)"]
     end
     U["👤 Cliente / Navegador"] -->|"Puerto 8080"| C1
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
 ```
 
 > Dos contenedores en el mismo Pod comparten **IP/red** (`localhost`), **almacenamiento** (`emptyDir`) y **ciclo de vida** (nacen y mueren juntos en el mismo nodo).
@@ -359,6 +367,9 @@ flowchart TD
     style S1_INIT fill:#d97706,color:#fff
     style S1_VOL fill:#7c3aed,color:#fff
     style S1_MAIN fill:#16a34a,color:#fff
+
+    linkStyle 0 stroke:#10B981,stroke-width:2.5px
+    linkStyle 1 stroke:#38BDF8,stroke-width:2.5px
 ```
 
 **1. Aplicar y observar la transición `Init:0/1` → `Running`**
@@ -459,6 +470,11 @@ flowchart LR
         P["🌡️ readinessProbe & livenessProbe\n(GET / :11434)"] -.->|"Vigila salud"| API
         R["⚖️ Limits: 2Gi RAM / 2 CPU"] -.->|"Protege al Nodo"| API
     end
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
 ```
 
 **1. Desplegar el Pod y descargar el micro-modelo**
@@ -522,6 +538,11 @@ flowchart LR
     end
     U["👨‍💻 Tú (Terminal / Navegador)"] -->|"port-forward :9113/metrics"| E
     U -->|"stern / kubectl logs"| S
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
 ```
 
 **1. (Opcional) Activar `metrics-server` en Kind para usar `kubectl top`**

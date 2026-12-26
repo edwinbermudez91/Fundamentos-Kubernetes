@@ -49,6 +49,12 @@ flowchart LR
     style L4 fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000
     style L5 fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px,color:#000
     style L6 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
 ```
 
 1. **[01-servidor-web-html](./01-servidor-web-html/README.md):** Tu primer contenedor web funcional. Aprende por qué Nginx necesita correr en primer plano para mantener vivo el contenedor y cómo servir archivos estáticos con imágenes ultra ligeras.
