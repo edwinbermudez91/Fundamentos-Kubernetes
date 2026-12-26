@@ -80,32 +80,20 @@ helm repo update
 
 #### 2. Instalar Headlamp en `kube-system` como `NodePort`
 ```bash
-helm install headlamp headlamp/headlamp --namespace kube-system --set service.type=NodePort
+helm install headlamp headlamp/headlamp --version 0.46.0 --namespace kube-system --set service.type=NodePort --set clusterRoleBinding.clusterRoleName=view
 ```
 
 > [!NOTE]
 > **¿Qué hace `--set service.type=NodePort`?**  
 > Por defecto, los servicios en Kubernetes se crean como `ClusterIP` (accesibles solo internamente). Al definir `service.type=NodePort`, Kubernetes reserva un puerto de alto rango (entre `30000` y `32767`) en cada nodo del clúster para que podamos acceder a la consola desde el navegador.
 
-#### 3. Crear el Secret con el Token de Administrador
-Headlamp necesita un token con permisos para leer los recursos del clúster. El chart de Helm crea automáticamente el `ServiceAccount` llamado `headlamp` en `kube-system`; creamos un `Secret` asociado a él para generar el token:
+#### 3. Comprobar que Headlamp está listo
 
 ```bash
-kubectl apply -f - <<EOF
-apiVersion: v1
-kind: Secret
-metadata:
-  name: headlamp-admin
-  namespace: kube-system
-  annotations:
-    kubernetes.io/service-account.name: headlamp
-type: kubernetes.io/service-account-token
-EOF
+kubectl -n kube-system rollout status deployment/headlamp --timeout=180s
 ```
 
-> [!IMPORTANT]
-> **¿Por qué creamos este Secret manualmente?**  
-> Desde Kubernetes 1.24+, los `ServiceAccounts` no generan tokens permanentes en un Secret estático de forma automática por seguridad. La anotación `kubernetes.io/service-account.name: headlamp` le ordena al Control Plane generar y almacenar un token JWT persistente vinculado al usuario de servicio de Headlamp.
+El chart asigna el rol `view` a la cuenta de servicio con los parámetros del paso 2. Si usaste el instalador v1.1, puedes pasar directamente al túnel indicado al final de la instalación.
 
 #### 4. Validar el puerto asignado al NodePort y la IP del Nodo
 Para conectarte a través de NodePort necesitas dos datos: el **puerto** y la **IP del nodo**.
@@ -129,10 +117,13 @@ Para conectarte a través de NodePort necesitas dos datos: el **puerto** y la **
    
    *(También puedes consultarla directamente con Docker: `docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' cnm-lab-control-plane`)*
 
-#### 5. Obtener y decodificar el token de acceso
-Kubernetes guarda los secretos en Base64. Extráelo y decodifícalo en tu terminal:
+#### 5. Solicitar un token temporal de lectura
+
+Comprueba el contexto antes de solicitar acceso. Cuando caduque, repite el comando. Evita compartir la salida.
+
 ```bash
-kubectl get secret headlamp-admin -n kube-system -o jsonpath='{.data.token}' | base64 --decode
+kubectl config current-context
+kubectl -n kube-system create token headlamp --duration=2h
 ```
 
 > [!TIP]
@@ -189,7 +180,7 @@ Si tienes Docker instalado y prefieres no instalar aplicaciones en tu sistema ni
 
 ### Acceder y autenticarte:
 1. Abre tu navegador en **[http://localhost:8080](http://localhost:8080)**.
-2. Inicia sesión cargando tu archivo de configuración o utilizando el token de administrador generado en la Opción 2.
+2. Inicia sesión cargando tu archivo de configuración o utilizando el token temporal de lectura generado en la Opción 2.
 
 ---
 

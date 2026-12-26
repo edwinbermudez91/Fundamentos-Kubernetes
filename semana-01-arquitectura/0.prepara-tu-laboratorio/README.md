@@ -31,14 +31,22 @@
 ¿Quieres tener todo el laboratorio listo en minutos sin crear archivos YAML ni correr comando por comando? El asistente interactivo [`setup-lab.sh`](./setup-lab.sh) crea tu clúster Kind, instala Cilium, Gateway API, LoadBalancer, `metrics-server` y Headlamp automáticamente.
 
 ### 📦 ¿Qué necesitas tener instalado antes de ejecutar el script?
-Asegúrate de contar con estas **4 herramientas** (si te falta alguna, instálala primero en la [Opción 2 Manual](#-opción-2-instalación-manual-paso-a-paso) de abajo):
+Asegúrate de contar con estas herramientas (si te falta alguna, instálala primero en la [Opción 2 Manual](#-opción-2-instalación-manual-paso-a-paso) de abajo):
 
 | Herramienta | ¿Para qué la usa el script? | Verifica que esté lista |
 | :--- | :--- | :--- |
 | **Docker** (corriendo) | Motor donde corren los nodos de Kind (mín. 4 GB RAM, 2 vCPUs). | `docker info >/dev/null && echo "OK"` |
 | **Kind** | Crea, lista, recrea o elimina el clúster Kubernetes local. | `kind version` |
-| **kubectl** | Instala CRDs, parcha `metrics-server`, crea el Secret y consulta nodos/servicios. | `kubectl version --client` |
+| **kubectl** | Instala CRDs, parcha `metrics-server`, solicita tokens temporales y consulta nodos/servicios. | `kubectl version --client` |
 | **Helm** | Despliega **Cilium CNI** y la consola visual **Headlamp**. | `helm version` |
+| **curl** | Descarga Gateway API y metrics-server cuando los seleccionas. | `curl --version` |
+| **Python 3** | Solo para LoadBalancer. Calcula el rango IPv4 con la biblioteca estándar. | `python3 --version` |
+
+### Cambios en v1.1
+
+El asistente usa Kubernetes 1.36.4 con la imagen de Kind fijada por digest, Cilium 1.20.5, Gateway API v1.6.3, metrics-server v0.9.2 y Headlamp 0.46.0. Consulta el [perfil actual](../../COMPATIBILIDAD.md) para elegir las herramientas locales.
+
+Antes de recrear, descarga los archivos necesarios y conserva el nombre del clúster. Para borrar o recrear escribe `ELIMINAR nombre` cuando lo pida. Cualquier otra respuesta cancela el borrado. La recreación elimina las cargas y datos del clúster anterior.
 
 ### ▶️ Cómo ejecutar el script
 
@@ -66,9 +74,11 @@ Puedes presionar **Enter** en cualquier pregunta para aceptar el valor recomenda
 | **¿Instalar Cilium CNI + Gateway API?** | `S` (Sí) | Deshabilita `kindnet`, instala los **7 CRDs de Gateway API v1.6.3** y despliega **Cilium** con `kubeProxyReplacement=true` y `gatewayAPI.enabled=true`. |
 | **¿Configurar LoadBalancer (`IPPool` + `L2`)?** | `S` (Sí) | Inspecciona la subred de Docker (`docker network inspect kind`), te propone un rango automático (ej. `172.18.255.200–172.18.255.240`) o te deja escribir el tuyo, y aplica `CiliumLoadBalancerIPPool` + `CiliumL2AnnouncementPolicy`. |
 | **¿Instalar `metrics-server`?** | `S` (Sí) | Despliega `metrics-server` parchado con `--kubelet-insecure-tls` para que funcione `kubectl top nodes/pods` en Kind. |
-| **¿Instalar consola visual Headlamp?** | `S` (Sí) | Instala **Headlamp** via Helm expuesto como **`LoadBalancer`** (sin `NodePort` extra si Cilium LB está activo) o `NodePort`, crea el `Secret` `headlamp-admin` e imprime la URL y el **token JWT de conexión** al final. |
+| **¿Instalar consola visual Headlamp?** | `S` (Sí) | Instala **Headlamp** via Helm expuesto como **`LoadBalancer`** (sin `NodePort` extra si Cilium LB está activo) o `NodePort`. La cuenta de servicio usa el rol de lectura `view`. |
 
-> 💡 **Resultado esperado al finalizar:** Verás `🎉 ¡Clúster 'kubecafe' listo para KubeCafé!`, la tabla de nodos en estado **`Ready`**, el servicio `headlamp` en `kube-system` y tu **token JWT** listo para copiar.
+**Cómo comprobar el resultado**. El asistente espera a los nodos y CoreDNS. Según tus respuestas, comprueba Cilium, la aceptación de la GatewayClass, las métricas, el despliegue de Headlamp y su IP externa si usa LoadBalancer. Si falla, revisa la fase indicada y los eventos antes de recrear el clúster.
+
+Para abrir Headlamp, usa los dos comandos que imprime el asistente. Deja el túnel activo en una terminal y solicita el token en otra. Abre [localhost:8080](http://localhost:8080) y pega el token. Solicita otro cuando caduque. Evita incluirlo en capturas o entregas.
 
 > [!TIP]
 > **🍏 Si usas macOS con Docker Desktop y quieres abrir la IP del LoadBalancer (`http://172.18.x.x`) directo en tu navegador:**  
@@ -661,26 +671,17 @@ Lee automáticamente tu archivo `~/.kube/config` sin necesidad de crear recursos
    ```bash
    helm repo add headlamp https://kubernetes-sigs.github.io/headlamp/
    helm repo update
-   helm install headlamp headlamp/headlamp --namespace kube-system --set service.type=NodePort
+   helm install headlamp headlamp/headlamp --version 0.46.0 --namespace kube-system --set service.type=NodePort --set clusterRoleBinding.clusterRoleName=view
    ```
 
-2. **Crear el Secret para generar el Token de Administrador:**
+2. **Esperar a que Headlamp esté disponible**
    ```bash
-   kubectl apply -f - <<EOF
-   apiVersion: v1
-   kind: Secret
-   metadata:
-     name: headlamp-admin
-     namespace: kube-system
-     annotations:
-       kubernetes.io/service-account.name: headlamp
-   type: kubernetes.io/service-account-token
-   EOF
+   kubectl -n kube-system rollout status deployment/headlamp --timeout=180s
    ```
 
-3. **Obtener y copiar tu Token de acceso:**
+3. **Solicitar un token temporal de lectura**
    ```bash
-   kubectl get secret headlamp-admin -n kube-system -o jsonpath='{.data.token}' | base64 --decode ; echo
+   kubectl -n kube-system create token headlamp --duration=2h
    ```
 
 4. **Abrir la consola en tu navegador:**
