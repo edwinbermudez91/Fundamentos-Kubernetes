@@ -551,7 +551,9 @@ menu() {
   fi
 
   case ${choice:-1} in
-    0) exit 0 ;;
+    0)
+      if [[ "${KUBECAFE_IN_MENU:-0}" == 1 ]]; then exit 10; fi
+      exit 0 ;;
     1) ACTION=create ;;
     2) ACTION=status ;;
     3) ACTION=doctor ;;
@@ -1369,7 +1371,33 @@ client_info="$(kubectl version --client)"
 helm_info="$(helm version --short)"
 
 EXISTING_CLUSTERS="$(run_kind get clusters)"
-if [[ "$ACTION" == menu ]]; then menu; fi
+if [[ "$ACTION" == menu ]]; then
+  if [[ -t 0 && -t 1 && "${KUBECAFE_IN_MENU:-0}" != 1 ]]; then
+    SCRIPT_SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
+    while true; do
+      rc=0
+      KUBECAFE_IN_MENU=1 KUBECAFE_NO_UPDATE_CHECK=1 bash "$SCRIPT_SELF" menu || rc=$?
+      if [[ "$rc" == 10 ]]; then
+        break
+      fi
+      printf '\n  %s%s%s\n' "$muted" "$(repeat_char '─' 48)" "$reset"
+      if [[ "$rc" == 0 ]]; then
+        printf '  %s✓%s  Operación finalizada.\n' "$good" "$reset"
+      else
+        printf '  %s⚠%s  La operación terminó con errores.\n' "$warning" "$reset"
+      fi
+      ans=""
+      read -r -p "  ${bold}Pulsa Enter para volver al menú (o q para salir) ›${reset} " ans || break
+      case "$ans" in
+        q|Q|0|salir|exit) break ;;
+      esac
+      EXISTING_CLUSTERS="$(run_kind get clusters)"
+      printf '\n'
+    done
+    exit 0
+  fi
+  menu
+fi
 [[ "$CLUSTER_NAME" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]] || fail "Nombre inválido."
 EXISTS=N
 if grep -Fxq -- "$CLUSTER_NAME" <<< "$EXISTING_CLUSTERS"; then EXISTS=S; fi
