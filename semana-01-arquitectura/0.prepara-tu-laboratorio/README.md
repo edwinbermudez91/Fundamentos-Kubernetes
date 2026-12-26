@@ -67,76 +67,105 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 
 Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](https://github.com/charmbracelet/gum), podrás navegar con **flechas `↑↓ + Enter`**; si no, usa el menú numerado nativo en Bash). Usa `NO_COLOR=1 ./setup-lab.sh` para desactivar colores.
 
-#### 1. Perfiles de clúster (`create` / `recreate`)
+#### 1. ¿Qué hace cada opción del menú (`0–12`)?
+
+| Opción | Sección | Qué realiza | ¿Modifica el clúster? | Equivalente CLI |
+| :-: | :--- | :--- | :-: | :--- |
+| **`[ 1]`** | Clúster y operación | Crea un clúster Kind con el perfil que elijas (`basico`, `completo` o `personalizado`). Pide el nombre (por defecto `kubecafe`). | Sí (crea) | `./setup-lab.sh create --profile completo` |
+| **`[ 2]`** | Clúster y operación | Muestra los nodos (`-o wide`) y los `Deployment`, `DaemonSet` y `Service` de `kube-system`. | No (solo lectura) | `./setup-lab.sh status --name NOMBRE` |
+| **`[ 3]`** | Clúster y operación | Revisa herramientas locales, API, nodos, CoreDNS, Cilium, LoadBalancer, `metrics-server`, Headlamp y los extras v1.4, y sugiere reparaciones. | No (solo lectura) | `./setup-lab.sh doctor --name NOMBRE` |
+| **`[ 4]`** | Clúster y operación | Ejecuta `doctor` y lanza un Pod temporal `busybox` para probar resolución DNS (`kubernetes.default.svc.cluster.local`). Se limpia solo al terminar. | Temporal | `./setup-lab.sh verify --name NOMBRE` |
+| **`[ 5]`** | Clúster y operación | Despliega un componente base o extra v1.4 en un clúster existente (si ya funciona, no lo toca). | Sí (instala) | `./setup-lab.sh install --component COMP` |
+| **`[ 6]`** | Clúster y operación | Reinstala o corrige un componente dañado o faltante (`cilium`, `loadbalancer`, `metrics-server`, `headlamp` o extras v1.4). | Sí (repara) | `./setup-lab.sh repair --component COMP` |
+| **`[ 7]`** | Clúster y operación | Muestra la URL/IP de **Headlamp**, el comando de `port-forward` y cómo generar un token temporal de solo lectura. | No (solo lectura) | `./setup-lab.sh headlamp --name NOMBRE` |
+| **`[ 8]`** | Clúster y operación | Exporta un informe de diagnóstico saneado (**sin nombres de clúster, IPs, rutas ni tokens**) listo para pedir ayuda (`chmod 600`). | No (solo lectura) | `./setup-lab.sh export-diagnostics` |
+| **`[ 9]`** | Aprendizaje por semanas | Instala únicamente los componentes necesarios para la semana seleccionada (`00`–`06` o `final`). | Sí (prepara) | `./setup-lab.sh prepare --week 03` |
+| **`[10]`** | Aprendizaje por semanas | Valida los requisitos de la semana elegida usando recursos temporales que se eliminan al finalizar. | Temporal | `./setup-lab.sh verify --week 03` |
+| **`[11]`** | Zona de riesgo | Descarga primero las dependencias, pide escribir **`ELIMINAR nombre`**, borra el clúster elegido y lo vuelve a crear con el nuevo perfil. | **Sí (borra datos)** | `./setup-lab.sh recreate --name NOMBRE` |
+| **`[12]`** | Zona de riesgo | Lista los clústeres Kind detectados, pide escribir **`ELIMINAR nombre`** y elimina el clúster seleccionado. | **Sí (borra datos)** | `./setup-lab.sh delete --name NOMBRE` |
+| **`[ 0]`** | — | Sale del asistente sin realizar cambios. | No | — |
+
+> [!TIP]
+> **Selector automático de clústeres:** en todas las acciones sobre clústeres existentes (incluidas **`[11]` Recrear** y **`[12]` Eliminar**), el script **lista tus clústeres Kind detectados** para que elijas por número o flechas sin riesgo de escribir un nombre equivocado.  
+> En modo CLI el nombre por defecto es `kubecafe`; usa `--name OTRO` para elegir otro y `--dry-run` para simular cualquier comando sin aplicar cambios.
+
+#### 2. Perfiles de clúster (`create` / `recreate`)
 
 | Perfil | Workers | Qué incluye | Ideal si… |
 | :--- | :-: | :--- | :--- |
-| **`basico`** | `0` | Red de Kind + `metrics-server` | Tu equipo tiene **4 GB de RAM** o estás empezando |
+| **`basico`** | `0` | Red nativa de Kind + `metrics-server` | Tu equipo tiene **4 GB de RAM** o estás empezando |
 | **`completo`** *(default)* | `2` | Cilium, Gateway API, LoadBalancer, `metrics-server` y Headlamp | Quieres todo el curso (**semanas 00–06**) |
-| **`personalizado`** | Elegibles | Eliges cada componente con preguntas o banderas (`--no-lb`, `--workers 1`, etc.) | Quieres ajustar CPU/RAM a medida |
+| **`personalizado`** | Elegibles | Eliges cada componente con preguntas o banderas (`--workers 1`, `--no-lb`, `--no-cilium`, `--no-metrics`, `--no-headlamp`, `--lb-start`/`--lb-stop`) | Quieres ajustar CPU, RAM o rango IPv4 a medida |
 
-#### 2. Comandos principales
-
-| Comando | Qué hace |
-| :--- | :--- |
-| `./setup-lab.sh` | Abre el menú interactivo (opciones `0–12`). |
-| `./setup-lab.sh create --profile completo` | Crea el clúster (`--dry-run` simula sin cambiar nada). |
-| `./setup-lab.sh prepare --week 03` | Instala **solo** lo necesario para esa semana (`00`–`06` o `final`). |
-| `./setup-lab.sh verify --week 03` | Ejecuta pruebas funcionales con limpieza automática al terminar. |
-| `./setup-lab.sh install --component grafana` | Instala un componente adicional (o lo repara con `repair`). |
-| `./setup-lab.sh status` | Muestra nodos, servicios y cargas de `kube-system`. |
-| `./setup-lab.sh doctor` *(o `diagnostico`)* | Revisa API, nodos, CoreDNS y componentes sin modificar nada. |
-| `./setup-lab.sh export-diagnostics` | Genera un informe saneado (**sin nombres de clúster, IPs, rutas ni credenciales**). |
-| `./setup-lab.sh headlamp` | Muestra los comandos para abrir Headlamp y pedir un token temporal. |
-| `./setup-lab.sh recreate` / `delete` | Recrean o borran el clúster (piden escribir **`ELIMINAR nombre`**). |
-
-> **Nombre del clúster:** por defecto es `kubecafe`; usa `--name OTRO` en cualquier comando para manejar varios laboratorios. Si usas `--dry-run`, ves el plan sin tocar tu equipo.
-
-#### 3. Preparación y verificación por semanas
+#### 3. Preparación y verificación por semanas (`prepare` / `verify`)
 
 ```bash
 ./setup-lab.sh prepare --week 03
 ./setup-lab.sh verify --week 03
 ```
 
-| Semana | Qué prepara y verifica |
-| :-: | :--- |
-| **`00` · Docker** | Docker Engine, BuildKit, red bridge y persistencia en volumen (limpieza automática) |
-| **`01` · Arquitectura** | Nodos Ready, CoreDNS, Headlamp y resolución DNS desde un Pod temporal |
-| **`02` · Deployments** | Nodos Ready, `metrics-server` y CoreDNS |
-| **`03` · Networking** | Cilium CNI, CRDs de Gateway API, `LoadBalancer` IPPool y CoreDNS |
-| **`04` · Storage** | `StorageClass` por defecto y creación/borrado de PVC temporal |
-| **`05` · Seguridad** | Cilium (`NetworkPolicy`), `metrics-server` y RBAC (`auth can-i`) |
-| **`06` · Helm** | Helm CLI + `helm lint` y `helm template` sobre `kubecafe-chart` |
-| **`final`** | Prometheus, Grafana, Argo CD, Harbor y Trivy Operator |
+| Semana | Qué prepara (`prepare`) | Qué valida (`verify`) |
+| :-: | :--- | :--- |
+| **`00` · Docker** | Verifica Docker Engine (sin exigir clúster Kind) | BuildKit, red bridge temporal y persistencia en volumen (con limpieza automática) |
+| **`01` · Arquitectura** | Instala/verifica Headlamp (si aplica) | Nodos Ready, CoreDNS, Headlamp y resolución DNS desde un Pod temporal |
+| **`02` · Deployments** | Instala/verifica `metrics-server` | Nodos Ready, `metrics-server` (`kubectl top`) y CoreDNS |
+| **`03` · Networking** | Instala/verifica Cilium + Gateway API + LoadBalancer | Cilium CNI, CRDs de Gateway API, `CiliumLoadBalancerIPPool` y CoreDNS |
+| **`04` · Storage** | Verifica soporte de almacenamiento dinámico | `StorageClass` por defecto y creación/borrado de un PVC temporal |
+| **`05` · Seguridad** | Verifica Cilium y `metrics-server` | Cilium (`NetworkPolicy`), `metrics-server` y RBAC (`auth can-i`) |
+| **`06` · Helm** | Verifica Helm CLI (sin exigir clúster Kind) | Helm CLI, `helm lint` y `helm template` sobre `kubecafe-chart` |
+| **`final`** | Instala **Prometheus, Grafana, Argo CD, Harbor y Trivy Operator** | Salud de los 5 componentes adicionales del Proyecto Final |
 
-#### 4. Componentes instalables y reparables
+#### 4. Detalle de componentes instalables y reparables (`install` / `repair`)
 
 ```bash
+# Componentes base (curso semanas 01–06)
+./setup-lab.sh install --component cilium
+./setup-lab.sh install --component loadbalancer
+./setup-lab.sh install --component metrics-server
+./setup-lab.sh install --component headlamp
+
+# Componentes adicionales v1.4 (Observabilidad, GitOps y Seguridad)
 ./setup-lab.sh install --component prometheus
+./setup-lab.sh install --component grafana
 ./setup-lab.sh install --component argocd
 ./setup-lab.sh install --component harbor
 ./setup-lab.sh install --component trivy
-./setup-lab.sh repair  --component metrics-server
+
+# Reparar cualquiera si falla
+./setup-lab.sh repair --component metrics-server
 ```
 
-| Componente | Namespace | Qué instala / para qué sirve | Versión / Repo relacionado |
+**Componentes base del curso:**
+
+| Componente | Namespace | Qué instala y para qué sirve | Detalles / Notas |
 | :--- | :--- | :--- | :--- |
-| **`cilium`** | `kube-system` | CNI eBPF + Gateway API CRDs + `NetworkPolicy` | v1.20.5 · Gateway API v1.6.3 |
-| **`loadbalancer`** | `kube-system` | `CiliumLoadBalancerIPPool` + `L2AnnouncementPolicy` *(requiere Cilium)* | Incluido en Cilium |
-| **`metrics-server`** | `kube-system` | Habilita `kubectl top nodes` / `pods` en Kind | v0.9.2 |
-| **`headlamp`** | `kube-system` | Consola web visual con rol de lectura `view` | v0.46.0 |
-| **`prometheus`** | `monitoring` | Recolección de métricas (`kube-prometheus-stack`, sin Alertmanager) | [Labs Observabilidad](https://github.com/edwinbermudez91/labs-observabilidad) |
-| **`grafana`** | `monitoring` | Dashboards (`NodePort :30300`, comparte release con Prometheus) | [Labs Observabilidad](https://github.com/edwinbermudez91/labs-observabilidad) |
-| **`argocd`** | `argocd` | GitOps continuo sobre tu Fork de GitHub | [Argo CD CAPA](https://github.com/edwinbermudez91/argocd) |
-| **`harbor`** | `harbor` | Registry OCI privado (`NodePort :30002`, Trivy integrado) | [Proyecto Final](../../proyecto-final/registry/install-harbor.md) |
-| **`trivy`** | `trivy-system` | `trivy-operator` acotado a `default` (bajo consumo de RAM) | [Blindando Kubernetes](https://github.com/edwinbermudez91/blindando-kubernetes) |
+| **`cilium`** | `kube-system` | Reemplaza la red por defecto por **Cilium CNI (eBPF)** e instala los CRDs de **Gateway API** (`GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, `ReferenceGrant`, `BackendTLSPolicy`, `TLSRoute`). | v1.20.5 · Gateway API v1.6.3. Cambiar de CNI exige recrear el clúster. |
+| **`loadbalancer`** | `kube-system` | Calcula un rango IPv4 libre en la red Docker `kind` y crea `CiliumLoadBalancerIPPool` (`kubecafe-docker-pool`) y `CiliumL2AnnouncementPolicy` (`kubecafe-l2-policy`). | Requiere **Cilium**. Puedes fijar el rango con `--lb-start` y `--lb-stop`. |
+| **`metrics-server`** | `kube-system` | Instala **Metrics Server** con `--kubelet-insecure-tls` (necesario en Kind) para habilitar `kubectl top nodes` / `pods` y HPA. | v0.9.2 · 1 réplica para ahorrar memoria. |
+| **`headlamp`** | `kube-system` | Despliega la consola visual **Headlamp** (`LoadBalancer` si hay Cilium LB, si no `NodePort`) con acceso de solo lectura (`ClusterRole/view`). | v0.46.0 · Incluye el rol adicional de solo lectura **`kubecafe-headlamp-readonly-extras`** para ver **Gateway API**, **CRDs** y recursos de **Cilium** sin permisos de escritura. |
+
+**Componentes adicionales v1.4 (Proyecto Final y repositorios complementarios):**
+
+| Componente | Namespace | Acceso / Puerto | Qué instala y qué debes saber | Repositorio / Guía |
+| :--- | :--- | :--- | :--- | :--- |
+| **`prometheus`** | `monitoring` | Interno en clúster (`kube-prometheus-stack`) | Instala la pila **Prometheus** mediante Helm (`alertmanager.enabled=false` para reducir consumo de RAM) y habilita el descubrimiento de `ServiceMonitor` en cualquier namespace. | [Labs Observabilidad](https://github.com/edwinbermudez91/labs-observabilidad) |
+| **`grafana`** | `monitoring` | **`NodePort :30300`** *(o `port-forward`)* | Comparte el mismo release Helm **`kube-prometheus-stack`** con `prometheus`. Configura la contraseña inicial desde **`$GRAFANA_PASSWORD`** (por defecto `KubeCafe2026!`). | [Labs Observabilidad](https://github.com/edwinbermudez91/labs-observabilidad) |
+| **`argocd`** | `argocd` | `deployment/argocd-server` *(vía `port-forward`)* | Despliega los manifiestos oficiales estables de **Argo CD** (`--server-side`) para practicar **GitOps** sincronizando aplicaciones desde tu Fork de GitHub. | [Argo CD CAPA](https://github.com/edwinbermudez91/argocd) |
+| **`harbor`** | `harbor` | **`NodePort :30002`** (`http://harbor.local:30002`) | Instala **Harbor Registry** privado vía Helm con **Trivy integrado** para escanear imágenes (`trivy.enabled=true`). Usa TLS deshabilitado en local y contraseña desde **`$HARBOR_PASSWORD`** (por defecto `Harbor12345`). | [Instalar Harbor](../../proyecto-final/registry/install-harbor.md) |
+| **`trivy`** | `trivy-system` | CRD `VulnerabilityReport` vía `kubectl` | Instala **Trivy Operator** (Aqua Security) **acotado al namespace `default`** (`targetNamespaces="default"`) y con `ignoreUnfixed=true` para detectar vulnerabilidades sin saturar la RAM del equipo. | [Blindando Kubernetes](https://github.com/edwinbermudez91/blindando-kubernetes) |
+
+> [!NOTE]
+> **Variables de entorno opcionales:**
+> - `GRAFANA_PASSWORD` — contraseña admin de Grafana al instalar `prometheus`/`grafana`.
+> - `HARBOR_PASSWORD` — contraseña admin de Harbor al instalar `harbor`.
+> - `NO_COLOR=1` — desactiva colores ANSI y el modo Gum.
+> - `--output RUTA` — indica dónde guardar el informe de `export-diagnostics`.
 
 > **Conservación de prácticas:** repetir `create` valida tu perfil sin borrar recursos. El ConfigMap `kube-system/kubecafe-lab` guarda lo esperado. Los registros locales se guardan en `${XDG_STATE_HOME:-$HOME/.local/state}/kubecafe`; para compartir ayuda usa siempre **`./setup-lab.sh export-diagnostics`**.
 
 #### 5. Acceso a Headlamp
 
-Ejecuta `./setup-lab.sh headlamp` y sigue los 2 comandos que imprime (túnel en una terminal y token temporal en otra). Abre [http://localhost:8080](http://localhost:8080) y pega el token *(no lo compartas en capturas ni PRs)*.
+Ejecuta `./setup-lab.sh headlamp` (u opción **`[7]`**) y sigue los 2 comandos que imprime: túnel en una terminal y token temporal en otra. Abre [http://localhost:8080](http://localhost:8080) *(o la IP de LoadBalancer si usas `docker-mac-net-connect` / OrbStack / Linux)* y pega el token *(no lo compartas en capturas ni PRs)*.
 
 > [!TIP]
 > **🍏 macOS con Docker Desktop:** si quieres abrir la IP del `LoadBalancer` (`http://172.18.x.x`) directo en tu navegador, instala **`docker-mac-net-connect`** (o usa OrbStack / `port-forward`):

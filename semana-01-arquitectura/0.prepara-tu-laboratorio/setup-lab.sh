@@ -228,17 +228,38 @@ ask_yes_no() {
 
 usage() {
   cat <<HELP
-KubeCafé Lab Manager v$SCRIPT_VERSION · sin argumentos abre el menú
-  setup-lab.sh create|recreate [--profile basico|completo|personalizado]
-      [--workers N] [--cilium|--no-cilium] [--lb|--no-lb]
-      [--metrics|--no-metrics] [--headlamp|--no-headlamp]
-      [--lb-start IPv4 --lb-stop IPv4]
-  setup-lab.sh prepare --week 00|01|02|03|04|05|06|final
-  setup-lab.sh verify  [--week 00|01|02|03|04|05|06|final]
-  setup-lab.sh install|repair --component metrics-server|headlamp|cilium|loadbalancer|prometheus|grafana|argocd|harbor|trivy
-  setup-lab.sh status|doctor|diagnostico|export-diagnostics|headlamp|delete
-  Opciones comunes: --name NOMBRE (kubecafe), --output RUTA (export-diagnostics), --dry-run, --help
-  Los borrados requieren confirmación escrita. doctor y export-diagnostics solo consultan.
+KubeCafé Lab Manager v$SCRIPT_VERSION · sin argumentos abre el menú interactivo
+
+Comandos principales:
+  create | recreate   Crea o recrea el clúster Kind (requiere confirmación al recrear).
+                      Opciones: --profile basico|completo|personalizado
+                                --workers N | --cilium|--no-cilium | --lb|--no-lb
+                                --metrics|--no-metrics | --headlamp|--no-headlamp
+                                --lb-start IPv4 --lb-stop IPv4
+  prepare --week W    Prepara solo lo necesario para la semana W (00..06 o final).
+  verify  [--week W]  Valida DNS y salud del clúster, o los requisitos de la semana W.
+  install --component C  Instala un componente si no está sano.
+  repair  --component C  Reinstala o corrige un componente.
+  status              Muestra nodos y cargas/servicios en kube-system.
+  doctor|diagnostico  Revisa herramientas, nodos y componentes (solo lectura).
+  export-diagnostics  Genera un informe saneado sin IPs, rutas ni credenciales.
+  headlamp            Muestra cómo abrir Headlamp y generar un token temporal.
+  delete              Elimina un clúster (pide escribir: ELIMINAR <nombre>).
+
+Componentes válidos (--component):
+  Base (curso):   cilium, loadbalancer, metrics-server, headlamp
+  Extras (v1.4):  prometheus, grafana (NodePort :30300, namespace monitoring)
+                  argocd (namespace argocd)
+                  harbor (NodePort :30002, namespace harbor, incluye Trivy)
+                  trivy  (trivy-operator en trivy-system, acotado a default)
+
+Opciones comunes:
+  --name NOMBRE   Nombre del clúster (por defecto: kubecafe).
+  --output RUTA   Archivo de salida para export-diagnostics.
+  --dry-run       Simula la operación sin aplicar cambios.
+  --help | -h     Muestra esta ayuda.
+
+Variables opcionales: GRAFANA_PASSWORD, HARBOR_PASSWORD, NO_COLOR=1
 HELP
 }
 
@@ -888,6 +909,9 @@ install_v14_component() {
         --namespace "$TRIVY_NS" \
         --set targetNamespaces="default" \
         --set trivy.ignoreUnfixed=true \
+        --set nodeCollector.tolerations[0].key="node-role.kubernetes.io/control-plane" \
+        --set nodeCollector.tolerations[0].operator="Exists" \
+        --set nodeCollector.tolerations[0].effect="NoSchedule" \
         --wait --timeout=300s
       echo "  ${good}✓${reset} Trivy Operator instalado en '$TRIVY_NS' (escaneará namespace 'default')."
       ;;
