@@ -2,33 +2,55 @@
 
 > 🧭 **Navegación:** ↩️ [Elegir opción](./README.md) · 🏠 [Inicio](../../README.md) · [Ver Opción 2: Instalación Manual ➡️](./guia-instalacion-manual.md)
 
-¿Quieres tener todo el laboratorio listo en minutos sin crear archivos YAML ni correr comando por comando? El asistente interactivo [`setup-lab.sh`](./setup-lab.sh) crea tu clúster Kind, instala Cilium, Gateway API, LoadBalancer, `metrics-server` y Headlamp automáticamente.
+![KubeCafé Lab Manager](https://img.shields.io/badge/Versión-v1.6-06B6D4?style=flat-square&logo=gnubash&logoColor=white)
+![Autor](https://img.shields.io/badge/EHBC_Tecnología-@edwinbermudez91-F97316?style=flat-square)
+![Compatibilidad](https://img.shields.io/badge/Compatible-v1.2_a_v1.6-10B981?style=flat-square)
 
-### 📦 ¿Qué necesitas tener instalado antes de ejecutar el script?
-Asegúrate de contar con estas herramientas (si te falta alguna, instálala primero en la [Opción 2 Manual](./guia-instalacion-manual.md) de abajo):
+**KubeCafé Lab Manager** ([`setup-lab.sh`](./setup-lab.sh)) es el asistente interactivo del curso en un **único archivo Bash**. Crea tu clúster local Kind, permite elegir **CNI (`Cilium`, `Calico` o `kindnet`)**, selecciona entre las **últimas 3 versiones**, prepara y valida cada **semana (`00`–`06` y `final`)**, y gestiona consolas y herramientas adicionales con tablas claras en terminal.
 
-| Herramienta | ¿Para qué la usa el script? | Verifica que esté lista |
+---
+
+## 📑 Índice Rápido
+
+- [1. Prerrequisitos](#-1-prerrequisitos)
+- [2. Cómo ejecutarlo](#-2-cómo-ejecutarlo)
+- [3. Vista previa del menú interactivo (`0–16`)](#-3-vista-previa-del-menú-interactivo-016)
+- [4. Qué hace cada opción del menú](#-4-qué-hace-cada-opción-del-menú)
+- [5. Perfiles de clúster y elección de CNI](#-5-perfiles-de-clúster-y-elección-de-cni)
+- [6. Selector de últimas 3 versiones](#-6-selector-de-últimas-3-versiones)
+- [7. Asistente por semanas (`[9]`–`[12]`)](#-7-asistente-por-semanas-912)
+- [8. Componentes base y extras (`v1.4+`)](#-8-componentes-base-y-extras-v14)
+- [9. Tablas de `status`, `doctor` y `access` (ejemplos reales)](#-9-tablas-de-status-doctor-y-access-ejemplos-reales)
+- [10. Preferencias persistentes (`config`) y caché offline](#-10-preferencias-persistentes-config-y-caché-offline)
+- [11. Recetas listas para copiar y pegar](#-11-recetas-listas-para-copiar-y-pegar)
+- [12. Solución rápida de problemas](#-12-solución-rápida-de-problemas)
+
+---
+
+## 📦 1. Prerrequisitos
+
+Si te falta alguna herramienta, instálala primero en la **[🛠️ Guía Manual](./guia-instalacion-manual.md)**.
+
+| Herramienta | ¿Para qué la usa el script? | Comprueba que esté lista |
 | :--- | :--- | :--- |
-| **Docker** (corriendo) | Motor donde corren los nodos de Kind (mín. 4 GB RAM, 2 vCPUs). | `docker info >/dev/null && echo "OK"` |
-| **Kind** | Crea, lista, recrea o elimina el clúster Kubernetes local. | `kind version` |
-| **kubectl** | Instala CRDs, parcha `metrics-server`, solicita tokens temporales y consulta nodos/servicios. | `kubectl version --client` |
-| **Helm** | Despliega **Cilium CNI** y la consola visual **Headlamp**. | `helm version` |
-| **curl** | Descarga Gateway API y metrics-server cuando los seleccionas. | `curl --version` |
-| **Python 3** | Solo para LoadBalancer. Calcula el rango IPv4 con la biblioteca estándar. | `python3 --version` |
+| **Docker** *(corriendo)* | Motor donde corren los nodos de Kind (mín. 4 GB RAM, 2 vCPUs). | `docker info >/dev/null && echo "OK"` |
+| **Kind** | Crea, lista, recrea y elimina el clúster local. | `kind version` |
+| **kubectl** | Aplica manifiestos, CRDs, tokens, RBAC y consultas de estado. | `kubectl version --client` |
+| **Helm** | Despliega **Cilium**, **Headlamp**, **Prometheus/Grafana**, **Harbor** y **Trivy**. | `helm version` |
+| **curl** | Descarga CRDs de Gateway API, Calico y `metrics-server`. | `curl --version` |
+| **Python 3** | Solo para LoadBalancer: calcula un rango IPv4 libre en la red `kind`. | `python3 --version` |
+| **Gum** *(opcional)* | Habilita navegación con flechas `↑↓ + Enter` en el menú. | `gum --version` |
 
-### Versiones de referencia
+> **Versiones de referencia del curso:** Kubernetes **`v1.36.4`** (imagen fijada por *digest*), Cilium **`1.20.5`**, Calico **`v3.33.1`**, Gateway API **`v1.6.3`**, `metrics-server` **`v0.9.2`** y Headlamp **`0.46.0`**. Consulta también [COMPATIBILIDAD.md](../../COMPATIBILIDAD.md).
 
-El asistente usa Kubernetes 1.36.4 con la imagen de Kind fijada por digest, Cilium 1.20.5, Gateway API v1.6.3, metrics-server v0.9.2 y Headlamp 0.46.0. Consulta el [perfil actual](../../COMPATIBILIDAD.md) para elegir las herramientas locales.
+---
 
-Antes de recrear, descarga los archivos necesarios y conserva el nombre del clúster. Para borrar o recrear escribe `ELIMINAR nombre` cuando lo pida. Por ejemplo, para un clúster llamado `kubecafe`, escribe exactamente `ELIMINAR kubecafe`. Si falta el nombre o la frase no coincide, la terminal te permite reintentar. Pulsa **Enter** sin escribir nada para cancelar. Con entrada redirigida, una confirmación incorrecta cancela la operación. La recreación elimina las cargas y datos del clúster anterior.
-
-### ▶️ Cómo ejecutar el script
+## ▶️ 2. Cómo ejecutarlo
 
 **Opción A — Enlace directo (sin clonar el repositorio):**
 ```bash
 curl -fsSL https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh -o /tmp/setup-lab.sh && bash /tmp/setup-lab.sh
 ```
-*(Se descarga a `/tmp/setup-lab.sh` y se ejecuta con `bash` para que las preguntas interactivas funcionen correctamente).*
 
 **Opción B — Desde el repositorio clonado:**
 ```bash
@@ -37,175 +59,316 @@ cd Fundamentos-Kubernetes
 bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 ```
 
-### ☕ Administrar el laboratorio con `setup-lab.sh` v1.6
-
-Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](https://github.com/charmbracelet/gum), podrás navegar con **flechas `↑↓ + Enter`**; si no, usa el menú numerado nativo en Bash). Usa `NO_COLOR=1 ./setup-lab.sh` para desactivar colores.
-
-#### 1. ¿Qué hace cada opción del menú (`0–16`)?
-
-| Opción | Sección | Qué realiza | ¿Modifica el clúster? | Equivalente CLI |
-| :-: | :--- | :--- | :-: | :--- |
-| **`[ 1]`** | Clúster y operación | Crea un clúster Kind con el perfil que elijas (`basico`, `completo` o `personalizado`). Pide el nombre (por defecto `kubecafe`). | Sí (crea) | `./setup-lab.sh create --profile completo` |
-| **`[ 2]`** | Clúster y operación | Muestra la tabla alineada de nodos (`Estado`, `Rol`, `Versión`), el CNI activo y el estado de todos los componentes del curso. | No (solo lectura) | `./setup-lab.sh status --name NOMBRE` |
-| **`[ 3]`** | Clúster y operación | Revisa herramientas locales, API, nodos, CoreDNS, Cilium, LoadBalancer, `metrics-server`, Headlamp y los extras v1.4, y sugiere reparaciones. | No (solo lectura) | `./setup-lab.sh doctor --name NOMBRE` |
-| **`[ 4]`** | Clúster y operación | Ejecuta `doctor` y lanza un Pod temporal `busybox` para probar resolución DNS (`kubernetes.default.svc.cluster.local`). Se limpia solo al terminar. | Temporal | `./setup-lab.sh verify --name NOMBRE` |
-| **`[ 5]`** | Clúster y operación | Despliega un componente base o extra v1.4 en un clúster existente (si ya funciona, no lo toca). | Sí (instala) | `./setup-lab.sh install --component COMP` |
-| **`[ 6]`** | Clúster y operación | Reinstala o corrige un componente dañado o faltante (`cilium`, `loadbalancer`, `metrics-server`, `headlamp` o extras v1.4). | Sí (repara) | `./setup-lab.sh repair --component COMP` |
-| **`[ 7]`** | Clúster y operación | Muestra URLs, túneles `port-forward` y comandos de acceso/password para **Headlamp**, **Grafana (`:30300`)**, **Argo CD** y **Harbor (`:30002`)** según estén instalados. | No (solo lectura) | `./setup-lab.sh access --name NOMBRE` |
-| **`[ 8]`** | Clúster y operación | Exporta un informe de diagnóstico saneado (**sin nombres de clúster, IPs, rutas ni tokens**), incluyendo CNI activo y versiones (`chmod 600`). | No (solo lectura) | `./setup-lab.sh export-diagnostics` |
-| **`[ 9]`** | Aprendizaje por semanas | Instala únicamente los componentes necesarios para la semana seleccionada (`00`–`06` o `final`). | Sí (prepara) | `./setup-lab.sh prepare --week 03` |
-| **`[10]`** | Aprendizaje por semanas | Valida los requisitos de la semana elegida usando recursos temporales que se eliminan al finalizar. | Temporal | `./setup-lab.sh verify --week 03` |
-| **`[11]`** | Aprendizaje por semanas | Limpia recursos temporales de prueba de una semana (`kc-dns-*`, `kubecafe-check-*`, `kc-pvc-*` y redes/volúmenes `kc-*` de Docker). | Sí (solo temporales) | `./setup-lab.sh clean --week 00` |
-| **`[12]`** | Aprendizaje por semanas | Muestra la ruta local, el enlace a GitHub y el reto roto de la semana elegida (`00`–`06` o `final`). | No (solo lectura) | `./setup-lab.sh guide --week 03` |
-| **`[13]`** | Mantenimiento y riesgo | Desinstala un componente (`headlamp`, `metrics-server`, `prometheus`, `grafana`, `argocd`, `harbor` o `trivy`) para liberar RAM sin borrar el clúster. | Sí (quita componente) | `./setup-lab.sh uninstall --component COMP` |
-| **`[14]`** | Mantenimiento y riesgo | Descarga primero las dependencias, pide escribir **`ELIMINAR nombre`**, borra el clúster elegido y lo vuelve a crear con el nuevo perfil. | **Sí (borra datos)** | `./setup-lab.sh recreate --name NOMBRE` |
-| **`[15]`** | Mantenimiento y riesgo | Lista los clústeres Kind detectados, pide escribir **`ELIMINAR nombre`** y elimina el clúster seleccionado. | **Sí (borra datos)** | `./setup-lab.sh delete --name NOMBRE` |
-| **`[16]`** | Mantenimiento y riesgo | Consulta, modifica o restablece tus preferencias locales (`cluster`, `profile`, `cni`, `cache_dir`) en `~/.config/kubecafe/config`. | No (solo config local) | `./setup-lab.sh config` |
-| **`[ 0]`** | — | Sale del asistente sin realizar cambios. | No | — |
-
 > [!TIP]
-> **Selector automático de clústeres:** en todas las acciones sobre clústeres existentes (incluidas **`[11]` Recrear** y **`[12]` Eliminar**), el script **lista tus clústeres Kind detectados** para que elijas por número o flechas sin riesgo de escribir un nombre equivocado.  
-> En modo CLI el nombre por defecto es `kubecafe`; usa `--name OTRO` para elegir otro y `--dry-run` para simular cualquier comando sin aplicar cambios.
+> **Autocompletado en tu terminal:** añade `eval "$(bash setup-lab.sh completion zsh)"` en `~/.zshrc` (o `bash` en `~/.bashrc`). Funciona incluso con Docker apagado.
 
-#### 2. Perfiles de clúster (`create` / `recreate`)
+---
 
-| Perfil | Workers | Qué incluye | Ideal si… |
-| :--- | :-: | :--- | :--- |
-| **`basico`** | `0` | Red nativa de Kind + `metrics-server` | Tu equipo tiene **4 GB de RAM** o estás empezando |
-| **`completo`** *(default)* | `2` | Cilium, Gateway API, LoadBalancer, `metrics-server` y Headlamp | Quieres todo el curso (**semanas 00–06**) |
-| **`personalizado`** | Elegibles | Eliges cada componente con preguntas o banderas (`--workers 1`, `--no-lb`, `--no-cilium`, `--no-metrics`, `--no-headlamp`, `--lb-start`/`--lb-stop`) | Quieres ajustar CPU, RAM o rango IPv4 a medida |
+## 🖥️ 3. Vista previa del menú interactivo (`0–16`)
 
-#### 3. ¿Cómo funciona el asistente por semanas? (`[9]`–`[12]`)
+```text
+  ╭────────────────────────────────────────────────────────────────╮
+  │  ☕ KubeCafé Lab Manager  v1.6                                 │
+  │  EHBC Tecnología · @edwinbermudez91                            │
+  │  Cloud Native Medellín · macOS · Docker Desktop                │
+  ╰────────────────────────────────────────────────────────────────╯
+  ✓  Docker disponible · 10 CPU · 7934 MiB RAM
+  UI: menú numerado (instala gum para navegación con flechas)
+
+  ▸ Clústeres Kind detectados ───────────────────────────────────
+  ● kubecafe
+
+  ▸ Clúster y operación ─────────────────────────────────────────
+  [ 1] 🚀 Crear laboratorio           [ 2] 📊 Consultar estado
+  [ 3] 🩺 Diagnóstico (doctor)        [ 4] 🌐 Verificar DNS y red
+  [ 5] 🧩 Instalar componente         [ 6] 🔧 Reparar componente
+  [ 7] 💻 Accesos y consolas          [ 8] 📄 Exportar diagnóstico
+
+  ▸ Aprendizaje por semanas ─────────────────────────────────────
+  [ 9] 📚 Preparar semana             [10] 🧪 Verificar semana
+  [11] 🧹 Limpiar semana              [12] 📖 Abrir guía / reto
+
+  ▸ Mantenimiento y zona de riesgo ──────────────────────────────
+  [13] ➖ Desinstalar componente      [14] 🔄 Recrear clúster
+  [15] 🔥 Eliminar clúster            [16] 🔧 Preferencias (config)
+
+  ────────────────────────────────────────────────────────────────
+  [ 0] 🚪 Salir
+```
+
+> [!NOTE]
+> - En **todos los submenús** tienes **`[ 0] ← Volver al menú principal`** (también acepta `b`, `volver` o `atras`).
+> - Al finalizar cualquier acción, pulsa **`Enter`** para volver al menú o **`q`** para salir.
+> - Para **borrar o recrear** (`[14]`/`[15]`), debes escribir exactamente **`ELIMINAR <nombre>`**. Pulsa `Enter` vacío para cancelar.
+
+---
+
+## 📋 4. Qué hace cada opción del menú
+
+| Opción | Categoría | Qué realiza | ¿Modifica el clúster? | Equivalente CLI |
+| :-: | :--- | :--- | :-: | :--- |
+| **`[ 1]`** | Operación | Crea un clúster Kind (`completo` por defecto). Si el nombre ya existe, avisa sin fallar. | Sí (crea) | `bash setup-lab.sh create --profile completo` |
+| **`[ 2]`** | Operación | Tabla alineada de **nodos** (`Estado`, `Rol`, `Versión`), CNI activo y estado de componentes. | No | `bash setup-lab.sh status --name NOMBRE` |
+| **`[ 3]`** | Operación | Tabla de diagnóstico con herramientas, CNI, versiones y **acción sugerida** por componente. | No | `bash setup-lab.sh doctor --name NOMBRE` |
+| **`[ 4]`** | Operación | Ejecuta `doctor` + Pod temporal `busybox` para probar resolución DNS (autolimpieza). | Temporal | `bash setup-lab.sh verify --name NOMBRE` |
+| **`[ 5]`** | Operación | Lista todos los componentes en **verde** (`● instalado`), **rojo** (`○ disponible`) o **bloqueado** si el CNI es incompatible. | Sí (instala) | `bash setup-lab.sh install --component COMP` |
+| **`[ 6]`** | Operación | Reinstala o repara un componente faltante o dañado. | Sí (repara) | `bash setup-lab.sh repair --component COMP` |
+| **`[ 7]`** | Operación | Tabla unificada de URLs, `LoadBalancer`/`NodePort`, túneles y comandos de **tokens/contraseñas**. | No | `bash setup-lab.sh access --name NOMBRE` |
+| **`[ 8]`** | Operación | Genera informe saneado (`chmod 600`) **sin nombres de clúster, IPs, rutas ni tokens**. | No | `bash setup-lab.sh export-diagnostics` |
+| **`[ 9]`** | Semanas | Revisa requisitos de la semana (`00`–`06` o `final`) e instala **solo lo que falte**. | Sí (si falta) | `bash setup-lab.sh prepare --week 03` |
+| **`[10]`** | Semanas | Prueba funcionalmente la semana con recursos temporales autolimpiables. | Temporal | `bash setup-lab.sh verify --week 03` |
+| **`[11]`** | Semanas | Limpia recursos temporales (`kc-dns-*`, `kubecafe-check-*`, `kc-pvc-*`, Docker `kc-*`). | Solo temp. | `bash setup-lab.sh clean --week 00` |
+| **`[12]`** | Semanas | Muestra tema, enlace a GitHub, ruta local y reto roto (opcional abrir en navegador). | No | `bash setup-lab.sh guide --week 03` |
+| **`[13]`** | Mantenimiento | Muestra **solo los componentes instalados** y desinstala el elegido esperando la baja del namespace. | Sí (quita) | `bash setup-lab.sh uninstall --component COMP` |
+| **`[14]`** | Riesgo | Descarga dependencias primero, confirma **`ELIMINAR nombre`**, borra y recrea el clúster. | **Sí (borra)** | `bash setup-lab.sh recreate --name NOMBRE` |
+| **`[15]`** | Riesgo | Lista los clústeres Kind detectados, confirma **`ELIMINAR nombre`** y lo elimina. | **Sí (borra)** | `bash setup-lab.sh delete --name NOMBRE` |
+| **`[16]`** | Mantenimiento | Consulta, edita o restablece `~/.config/kubecafe/config`. | Config local | `bash setup-lab.sh config` |
+| **`[ 0]`** | — | Sale del asistente limpiamente. | No | — |
+
+---
+
+## 🧩 5. Perfiles de clúster y elección de CNI
+
+### Perfiles (`--profile`)
+
+| Perfil | Workers | CNI por defecto | Qué incluye | Ideal si… |
+| :--- | :-: | :-: | :--- | :--- |
+| **`completo`** *(default)* | `2` | `cilium` | Cilium, Gateway API, LoadBalancer, `metrics-server` y Headlamp | Quieres todo el curso (**semanas 00–06**) |
+| **`basico`** | `0` | `kindnet` | Red nativa de Kind + `metrics-server` | Tu equipo tiene **4 GB de RAM** |
+| **`personalizado`** | Elegibles | A elección | Eliges workers, CNI, LB, `metrics-server`, Headlamp y versiones | Ajustas recursos o pruebas **Calico** |
+
+### Opciones de CNI (`--cni`)
+
+| CNI | Red / Capacidades | LoadBalancer (Cilium L2) | Gateway API CRDs | `NetworkPolicy` | Headlamp |
+| :--- | :--- | :-: | :-: | :-: | :--- |
+| **`cilium`** *(default)* | eBPF (`kubeProxyReplacement=true`) | ✅ Sí | ✅ Sí | ✅ Sí | `LoadBalancer` *(si LB activo)* |
+| **`calico`** | `calico-node` (`192.168.0.0/16`) | ❌ Omitido automáticamente | ❌ No | ✅ Sí | `NodePort` |
+| **`kindnet`** | Red nativa de Kind | ❌ Omitido | ❌ No | ❌ Limitado | `NodePort` |
+
+> Cambiar de CNI exige recrear el clúster (`[14]` o `recreate --cni ...`). Si intentas instalar `calico` teniendo `cilium` activo, el menú lo marca como **`⊘ bloqueado (CNI actual: cilium)`** y explica cómo cambiarlo.
+
+---
+
+## 🔢 6. Selector de últimas 3 versiones
+
+En **`personalizado`** o al elegir **`[5] Instalar componente`**, responde **`n`** a *`¿Usar las versiones recomendadas del curso? [S/n]`* para elegir entre las **últimas 3 versiones reales verificadas** (o una manual).
+
+| Producto | Bandera CLI | `[1]` Recomendada | `[2]` Alternativa | `[3]` Previa |
+| :--- | :--- | :--- | :--- | :--- |
+| **Kubernetes (Kind)** | `--k8s-version` | `v1.36.4` *(digest)* | `v1.35.8` | `v1.34.11` |
+| **Cilium** | `--cilium-version` | `1.20.5` | `1.20.4` | `1.20.3` |
+| **Calico** | `--calico-version` | `v3.33.1` | `v3.32.4` | `v3.32.3` |
+| **Gateway API** | `--gateway-version` | `v1.6.3` | `v1.7.0` | `v1.7.1` |
+| **metrics-server** | `--metrics-version` | `v0.9.2` | `v0.9.1` | `v0.9.0` |
+| **Headlamp** | `--headlamp-version` | `0.46.0` | `0.45.0` | `0.44.0` |
+| **Prometheus / Grafana** | `--prometheus-version` | `94.2.0` | `94.1.0` | `94.0.0` |
+| **Argo CD** | `--argocd-version` | `v3.6.7` | `v3.5.13` | `v3.4.19` |
+| **Harbor (chart)** | `--harbor-version` | `1.20.0` | `1.19.5` | `1.18.6` |
+| **Trivy Operator (chart)** | `--trivy-version` | `0.39.0` | `0.38.1` | `0.37.0` |
+
+---
+
+## 📚 7. Asistente por semanas (`[9]`–`[12]`)
 
 El flujo semanal te permite alistar, comprobar y limpiar **solo lo que necesitas para cada clase** sin reinstalar todo el laboratorio:
 
-1. **`[ 9]` Preparar (`prepare --week W`):** revisa los requisitos de la semana. Si ya están instalados y sanos (por ejemplo, si creaste el clúster con perfil `completo`), muestra `✓` en cada uno sin reinstalarlos; si falta alguno (p. ej. `headlamp`, `metrics-server`, `loadbalancer` o los extras de `final`), **lo instala automáticamente**.
-2. **`[10]` Verificar (`verify --week W`):** ejecuta pruebas reales de esa semana (red/volumen temporal en Docker, resolución DNS desde un Pod, PVC temporal, `helm lint`, etc.) y **limpia los recursos temporales** al terminar.
-3. **`[12]` Guía / reto (`guide --week W`):** muestra el tema, la ruta local, el enlace a GitHub y el reto roto de esa semana (con opción de abrirlo en el navegador).
-4. **`[11]` Limpiar (`clean --week W`):** borra únicamente los recursos temporales de prueba (`kc-dns-*`, `kubecafe-check-*`, `kc-pvc-*` y redes/volúmenes `kc-*` de Docker) **sin tocar tu clúster ni tus prácticas**.
-
-```bash
-bash setup-lab.sh prepare --week 03
-bash setup-lab.sh verify  --week 03
-bash setup-lab.sh guide   --week 03
-bash setup-lab.sh clean   --week 03
-```
+1. **`[ 9]` Preparar (`prepare --week W`):** revisa los requisitos. Si ya están sanos, muestra `✓` en cada uno; si falta alguno, **lo instala automáticamente**.
+2. **`[10]` Verificar (`verify --week W`):** ejecuta pruebas reales de la semana y **limpia los recursos temporales** al terminar.
+3. **`[12]` Guía / reto (`guide --week W`):** muestra tema, enlace a GitHub, ruta local y reto roto.
+4. **`[11]` Limpiar (`clean --week W`):** borra únicamente los recursos temporales (`kc-dns-*`, `kubecafe-check-*`, `kc-pvc-*`, Docker `kc-*`).
 
 | Semana | `[9]` Qué prepara (`prepare`) | `[10]` Qué valida (`verify`) | `[11]` Qué limpia (`clean`) |
 | :-: | :--- | :--- | :--- |
 | **`00` · Docker** | Verifica Docker Engine y BuildKit *(no requiere Kind)* | Red bridge, volumen temporal y persistencia de datos | Redes/volúmenes Docker `kc-net-*` y `kc-vol-*` |
-| **`01` · Arquitectura** | Comprueba nodos, CoreDNS e instala **Headlamp** si falta | Nodos Ready, CoreDNS, Headlamp y resolución DNS desde Pod temporal | Pods temporales `kc-dns-*` y `kubecafe-check-*` |
+| **`01` · Arquitectura** | Comprueba nodos, CoreDNS e instala **Headlamp** si falta | Nodos Ready, CoreDNS, Headlamp y DNS desde Pod temporal | Pods `kc-dns-*` y `kubecafe-check-*` |
 | **`02` · Deployments** | Comprueba nodos e instala **`metrics-server`** si falta | Nodos Ready, `metrics-server` (`kubectl top`) y CoreDNS | Pods temporales en `default` |
-| **`03` · Networking** | Con **Cilium**: verifica/repara Cilium + Gateway API y configura **LoadBalancer**. Con **Calico**: informa que LB/GatewayClass requieren Cilium | **Cilium**: CNI, CRDs Gateway API, IPPool y CoreDNS. **Calico**: CNI Calico y CoreDNS | Pods temporales en `default` |
-| **`04` · Storage** | Verifica que exista una **`StorageClass`** y nodos Ready | `StorageClass` por defecto y creación/borrado de un PVC temporal | PVCs temporales `kc-pvc-*` |
-| **`05` · Seguridad** | Verifica CNI compatible con `NetworkPolicy` (**Cilium o Calico**) e instala `metrics-server` si falta | CNI (`NetworkPolicy`), `metrics-server` y RBAC (`auth can-i`) | Pods temporales en `default` |
+| **`03` · Networking** | **Cilium**: verifica CNI, Gateway API y LB. **Calico**: informa que LB/GatewayClass requieren Cilium | **Cilium**: CNI, CRDs Gateway API, IPPool y CoreDNS. **Calico**: CNI y CoreDNS | Pods temporales en `default` |
+| **`04` · Storage** | Verifica que exista una **`StorageClass`** y nodos Ready | `StorageClass` por defecto y PVC temporal | PVCs `kc-pvc-*` |
+| **`05` · Seguridad** | Verifica CNI compatible (**Cilium o Calico**) y `metrics-server` | CNI (`NetworkPolicy`), `metrics-server` y RBAC (`auth can-i`) | Pods temporales en `default` |
 | **`06` · Helm** | Verifica **Helm CLI** *(no requiere Kind)* | Helm CLI, `helm lint` y `helm template` sobre `kubecafe-chart` | Sin recursos temporales locales |
-| **`final`** | Instala **Prometheus/Grafana, Argo CD, Harbor y Trivy Operator** si faltan | Salud de los 5 componentes adicionales del Proyecto Final | Pods/PVCs temporales en `default` |
+| **`final`** | Instala **Prometheus/Grafana, Argo CD, Harbor y Trivy** si faltan | Salud de los 5 componentes adicionales del Proyecto Final | Pods/PVCs temporales en `default` |
 
-#### 4. Detalle de componentes instalables y reparables (`install` / `repair`)
+---
 
-```bash
-# Componentes base (curso semanas 01–06)
-./setup-lab.sh install --component cilium
-./setup-lab.sh install --component loadbalancer
-./setup-lab.sh install --component metrics-server
-./setup-lab.sh install --component headlamp
+## 🔧 8. Componentes base y extras (`v1.4+`)
 
-# Componentes adicionales v1.4 (Observabilidad, GitOps y Seguridad)
-./setup-lab.sh install --component prometheus
-./setup-lab.sh install --component grafana
-./setup-lab.sh install --component argocd
-./setup-lab.sh install --component harbor
-./setup-lab.sh install --component trivy
+### Base del curso (`kube-system`)
 
-# Reparar cualquiera si falla
-./setup-lab.sh repair --component metrics-server
-```
+| Componente | Qué instala y para qué sirve | Detalles |
+| :--- | :--- | :--- |
+| **`cilium`** | CNI eBPF + CRDs de **Gateway API** (`GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, `ReferenceGrant`, `BackendTLSPolicy`, `TLSRoute`). | v1.20.5 · Gateway API v1.6.3 |
+| **`loadbalancer`** | Calcula un rango IPv4 libre en Docker `kind` y crea `CiliumLoadBalancerIPPool` y `CiliumL2AnnouncementPolicy`. | Requiere `--cni cilium` (`--lb-start` / `--lb-stop` opcionales) |
+| **`metrics-server`** | Habilita `kubectl top nodes` / `pods` y HPA en Kind (`--kubelet-insecure-tls`). | v0.9.2 · 1 réplica |
+| **`headlamp`** | Consola web visual con acceso **`cluster-admin`** para el laboratorio local (`LoadBalancer` si hay LB, si no `NodePort`). | v0.46.0 · ⚠️ No usar `cluster-admin` en producción |
 
-**Componentes base del curso:**
+### Extras del Proyecto Final y repositorios complementarios
 
-| Componente | Namespace | Qué instala y para qué sirve | Detalles / Notas |
-| :--- | :--- | :--- | :--- |
-| **`cilium`** | `kube-system` | Reemplaza la red por defecto por **Cilium CNI (eBPF)** e instala los CRDs de **Gateway API** (`GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, `ReferenceGrant`, `BackendTLSPolicy`, `TLSRoute`). | v1.20.5 · Gateway API v1.6.3. Activable con `--cni cilium` (por defecto). Cambiar de CNI exige recrear el clúster. |
-| **`calico`** | `kube-system` | Alternativa de red **Calico CNI** (`calico-node` + `calico-kube-controllers`) con soporte nativo de **`NetworkPolicy`**. **No habilita** LoadBalancer (Cilium L2) ni CRDs de Gateway API. | v3.33.1 (`podSubnet: 192.168.0.0/16`). Activable con `--cni calico`. Headlamp queda como `NodePort`. |
-| **`loadbalancer`** | `kube-system` | Calcula un rango IPv4 libre en la red Docker `kind` y crea `CiliumLoadBalancerIPPool` (`kubecafe-docker-pool`) y `CiliumL2AnnouncementPolicy` (`kubecafe-l2-policy`). | Requiere **Cilium**. Puedes fijar el rango con `--lb-start` y `--lb-stop`. |
-| **`metrics-server`** | `kube-system` | Instala **Metrics Server** con `--kubelet-insecure-tls` (necesario en Kind) para habilitar `kubectl top nodes` / `pods` y HPA. | v0.9.2 · 1 réplica para ahorrar memoria. |
-| **`headlamp`** | `kube-system` | Despliega la consola visual **Headlamp** (`LoadBalancer` si hay Cilium LB, si no `NodePort`) con acceso **`cluster-admin`** para el laboratorio local. | v0.46.0 · Solo para laboratorio local en Kind; no uses `cluster-admin` en clústeres compartidos o de producción. |
-
-**Componentes adicionales v1.4 (Proyecto Final y repositorios complementarios):**
-
-| Componente | Namespace | Acceso / Puerto | Qué instala y qué debes saber | Repositorio / Guía |
+| Componente | Namespace | Exposición automática *(con LB / sin LB)* | Qué instala y detalles | Guía / Repo |
 | :--- | :--- | :--- | :--- | :--- |
-| **`prometheus`** | `monitoring` | Interno en clúster (`kube-prometheus-stack`) | Instala la pila **Prometheus** mediante Helm (`alertmanager.enabled=false` para reducir consumo de RAM) y habilita el descubrimiento de `ServiceMonitor` en cualquier namespace. | [Labs Observabilidad](https://github.com/edwinbermudez91/labs-observabilidad) |
-| **`grafana`** | `monitoring` | **`NodePort :30300`** *(o `port-forward`)* | Comparte el mismo release Helm **`kube-prometheus-stack`** con `prometheus`. Configura la contraseña inicial desde **`$GRAFANA_PASSWORD`** (por defecto `KubeCafe2026!`). | [Labs Observabilidad](https://github.com/edwinbermudez91/labs-observabilidad) |
-| **`argocd`** | `argocd` | `deployment/argocd-server` *(vía `port-forward`)* | Despliega los manifiestos oficiales estables de **Argo CD** (`--server-side`) para practicar **GitOps** sincronizando aplicaciones desde tu Fork de GitHub. | [Argo CD CAPA](https://github.com/edwinbermudez91/argocd) |
-| **`harbor`** | `harbor` | **`NodePort :30002`** (`http://harbor.local:30002`) | Instala **Harbor Registry** privado vía Helm con **Trivy integrado** para escanear imágenes (`trivy.enabled=true`). Usa TLS deshabilitado en local y contraseña desde **`$HARBOR_PASSWORD`** (por defecto `Harbor12345`). | [Instalar Harbor](../../proyecto-final/registry/install-harbor.md) |
-| **`trivy`** | `trivy-system` | CRD `VulnerabilityReport` vía `kubectl` | Instala **Trivy Operator** (Aqua Security) **acotado al namespace `default`** (`targetNamespaces="default"`) y con `ignoreUnfixed=true` para detectar vulnerabilidades sin saturar la RAM del equipo. | [Blindando Kubernetes](https://github.com/edwinbermudez91/blindando-kubernetes) |
+| **`prometheus`** | `monitoring` | Interno en clúster | `kube-prometheus-stack` sin Alertmanager (ahorra RAM) y `ServiceMonitor` abierto a todos los namespaces. | [Labs Observabilidad](https://github.com/edwinbermudez91/labs-observabilidad) |
+| **`grafana`** | `monitoring` | **`LoadBalancer`** / `NodePort :30300` | Comparte release con `prometheus`. Password inicial en **`$GRAFANA_PASSWORD`** (default `KubeCafe2026!`). | [Labs Observabilidad](https://github.com/edwinbermudez91/labs-observabilidad) |
+| **`argocd`** | `argocd` | **`LoadBalancer`** / `ClusterIP` | Manifiestos oficiales estables (`--server-side`) para GitOps desde tu Fork. | [Argo CD CAPA](https://github.com/edwinbermudez91/argocd) |
+| **`harbor`** | `harbor` | **`LoadBalancer`** / `NodePort :30002` | Registry OCI privado con **Trivy integrado** (`trivy.enabled=true`). Password en **`$HARBOR_PASSWORD`** (default `Harbor12345`). | [Instalar Harbor](../../proyecto-final/registry/install-harbor.md) |
+| **`trivy`** | `trivy-system` | CRD `VulnerabilityReport` | `trivy-operator` acotado a `default` (`ignoreUnfixed=true`) y con *toleration* de `nodeCollector` para el control-plane. | [Blindando Kubernetes](https://github.com/edwinbermudez91/blindando-kubernetes) |
 
-> [!NOTE]
-> **Selector de versiones (últimas 3 curadas + manual):**
-> En modo interactivo (`personalizado` o `[5] Instalar componente`), puedes elegir entre **3 versiones probadas** (con `[1]` recomendada del curso por defecto) o escribir una manual. También puedes fijarlas por CLI:
->
-> | Producto | Bandera CLI | `[1]` Recomendada | `[2]` Alternativa | `[3]` Previa |
-> | :--- | :--- | :--- | :--- | :--- |
-> | **Kubernetes (Kind)** | `--k8s-version` | `v1.36.4` | `v1.35.8` | `v1.34.11` |
-> | **Cilium** | `--cilium-version` | `1.20.5` | `1.20.4` | `1.20.3` |
-| **Calico** | `--calico-version` | `v3.33.1` | `v3.32.4` | `v3.32.3` |
-> | **Gateway API** | `--gateway-version` | `v1.6.3` | `v1.7.0` | `v1.7.1` |
-> | **metrics-server** | `--metrics-version` | `v0.9.2` | `v0.9.1` | `v0.9.0` |
-> | **Headlamp** | `--headlamp-version` | `0.46.0` | `0.45.0` | `0.44.0` |
-> | **Prometheus / Grafana** | `--prometheus-version` | `94.2.0` | `94.1.0` | `94.0.0` |
-> | **Argo CD** | `--argocd-version` | `v3.6.7` | `v3.5.13` | `v3.4.19` |
-> | **Harbor (chart)** | `--harbor-version` | `1.20.0` | `1.19.5` | `1.18.6` |
-> | **Trivy Operator (chart)** | `--trivy-version` | `0.39.0` | `0.38.1` | `0.37.0` |
+---
 
-> [!NOTE]
-> **Variables de entorno, caché y autocompletado:**
-> - `GRAFANA_PASSWORD` — contraseña admin de Grafana al instalar `prometheus`/`grafana`.
-> - `HARBOR_PASSWORD` — contraseña admin de Harbor al instalar `harbor`.
-> - `NO_COLOR=1` — desactiva colores ANSI y el modo Gum.
-> - `KUBECAFE_NO_UPDATE_CHECK=1` — omite la comprobación silenciosa de nueva versión al abrir el menú.
-> - `--output RUTA` — indica dónde guardar el informe de `export-diagnostics`.
-> - `--cache-dir DIR` *(o `KUBECAFE_CACHE_DIR`)* — guarda/reutiliza manifiestos y charts descargados (modo offline/talleres).
-> - Autocompletado en terminal: `eval "$(./setup-lab.sh completion zsh)"` *(o `bash`)*.
+## 📊 9. Tablas de `status`, `doctor` y `access` (ejemplos reales)
 
-#### 6. Preferencias persistentes (`config`)
+<details open>
+<summary><img src="../../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>Ejemplo: <code>[7] access</code> — Consolas, IPs LoadBalancer y credenciales</b></summary>
+<br>
 
-Guarda tus opciones habituales en **`~/.config/kubecafe/config`** (100% opcional; cualquier bandera CLI tiene prioridad sobre el archivo):
+```text
+  ▸ Consolas y accesos disponibles
+  ┌──────────────────┬───────────────┬──────────────────┬────────────────────────────┐
+  │ Consola          │ Namespace     │ Tipo             │ URL / Acceso               │
+  ├──────────────────┼───────────────┼──────────────────┼────────────────────────────┤
+  │ Headlamp         │ kube-system   │ LoadBalancer     │ http://172.18.255.200      │
+  │ Harbor Registry  │ harbor        │ LoadBalancer     │ http://172.18.255.201      │
+  └──────────────────┴───────────────┴──────────────────┴────────────────────────────┘
+
+  ▸ Comandos rápidos
+  ▸ Headlamp (cluster-admin · acceso completo local)
+    Túnel : kubectl --context kind-kubecafe -n kube-system port-forward svc/headlamp 8080:80
+    Token : kubectl --context kind-kubecafe -n kube-system create token headlamp --duration=2h
+
+  ▸ Harbor Registry (usuario: admin)
+    Túnel : kubectl --context kind-kubecafe -n harbor port-forward svc/harbor 30002:80
+    Pass  : kubectl --context kind-kubecafe -n harbor get secret harbor-core -o jsonpath='{.data.HARBOR_ADMIN_PASSWORD}' | base64 -d; echo
+```
+</details>
+
+<details>
+<summary><img src="../../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>Ejemplo: <code>[2] status</code> — Nodos y estado de componentes</b></summary>
+<br>
+
+```text
+  ▸ Nodos del clúster (kubecafe · CNI: cilium) ──────────────────
+  ┌──────────────────────────┬────────────┬────────────────┬──────────────┐
+  │ Nodo                     │ Estado     │ Rol            │ Versión      │
+  ├──────────────────────────┼────────────┼────────────────┼──────────────┤
+  │ kubecafe-control-plane   │ Ready      │ control-plane  │ v1.36.4      │
+  │ kubecafe-worker          │ Ready      │ worker         │ v1.36.4      │
+  │ kubecafe-worker2         │ Ready      │ worker         │ v1.36.4      │
+  └──────────────────────────┴────────────┴────────────────┴──────────────┘
+
+  ▸ Componentes del curso ───────────────────────────────────────
+  metrics-server    ● OK  (ns kube-system)
+  headlamp          ● OK  (ns kube-system)
+  cilium            ● OK  (ns kube-system)
+  calico            ○ -   (ns kube-system)
+  loadbalancer      ● OK  (ns kube-system)
+  prometheus        ● OK  (ns monitoring)
+  grafana           ● OK  (ns monitoring)
+  argocd            ● OK  (ns argocd)
+  harbor            ● OK  (ns harbor)
+  trivy             ● OK  (ns trivy-system)
+```
+</details>
+
+<details>
+<summary><img src="../../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>Ejemplo: <code>[3] doctor</code> — Diagnóstico con versiones y acciones sugeridas</b></summary>
+<br>
+
+```text
+  Clúster         kind-kubecafe
+  CNI / K8s       cilium · v1.36.4
+  Versiones       Cilium 1.20.5 · GW v1.6.3 · HL 0.46.0
+
+  ┌──────────────────┬───────────────┬─────────────┬────────────────────────────┐
+  │ Componente       │ Namespace     │ Estado      │ Acción sugerida            │
+  ├──────────────────┼───────────────┼─────────────┼────────────────────────────┤
+  │ nodes            │ kube-system   │ OK          │ Sin accion                 │
+  │ coredns          │ kube-system   │ OK          │ Sin accion                 │
+  │ cilium           │ kube-system   │ OK          │ Sin accion                 │
+  │ loadbalancer     │ kube-system   │ OK          │ Sin accion                 │
+  └──────────────────┴───────────────┴─────────────┴────────────────────────────┘
+  ████████████████████████████ 100%  diagnóstico (2s)
+```
+</details>
+
+---
+
+## ⚙️ 10. Preferencias persistentes (`config`) y caché offline
+
+### Archivo `~/.config/kubecafe/config` (`[16]`)
+Es **100% opcional** y las banderas CLI siempre tienen prioridad.
 
 ```bash
-# Ver configuración actual
+# Ver configuración actual (no requiere Docker)
 bash setup-lab.sh config
 
-# Cambiar valores por defecto
+# Guardar tus preferencias habituales
 bash setup-lab.sh config --set-name mi-lab --set-profile completo --set-cni calico
 bash setup-lab.sh config --set-cache-dir "$HOME/.cache/kubecafe"
 
-# Volver a los valores por defecto del curso
+# Restablecer a los valores por defecto del curso
 bash setup-lab.sh config --reset
 ```
 
-| Clave | Qué controla | Valor por defecto |
+| Clave | Qué controla | Default |
 | :--- | :--- | :--- |
-| **`cluster`** | Nombre por defecto del clúster (sin escribir `--name`) | `kubecafe` |
+| **`cluster`** | Nombre por defecto del clúster (sin `--name`) | `kubecafe` |
 | **`profile`** | Perfil por defecto (`basico`, `completo`, `personalizado`) | `completo` |
 | **`cni`** | CNI por defecto (`cilium`, `calico`, `kindnet`) | `cilium` |
-| **`cache_dir`** | Carpeta local para reutilizar manifiestos y charts de Helm | *(sin caché)* |
+| **`cache_dir`** | Carpeta local para reutilizar manifiestos y charts `.tgz` | *(sin caché)* |
 
-> **Conservación de prácticas:** repetir `create` valida tu perfil sin borrar recursos. El ConfigMap `kube-system/kubecafe-lab` guarda lo esperado. Los registros locales se guardan en `${XDG_STATE_HOME:-$HOME/.local/state}/kubecafe`; para compartir ayuda usa siempre **`./setup-lab.sh export-diagnostics`**.
+### Variables de entorno opcionales
 
-#### 5. Acceso a Headlamp
+| Variable | Uso |
+| :--- | :--- |
+| `GRAFANA_PASSWORD` | Contraseña inicial de admin en Grafana |
+| `HARBOR_PASSWORD` | Contraseña inicial de admin en Harbor |
+| `KUBECAFE_CACHE_DIR` | Equivalente a `--cache-dir DIR` (modo offline/talleres) |
+| `NO_COLOR=1` | Desactiva colores ANSI y el modo Gum |
+| `KUBECAFE_NO_UPDATE_CHECK=1` | Omite la comprobación silenciosa de nueva versión |
 
-Ejecuta `./setup-lab.sh headlamp` (u opción **`[7]`**) y sigue los 2 comandos que imprime: túnel en una terminal y token temporal en otra. Abre [http://localhost:8080](http://localhost:8080) *(o la IP de LoadBalancer si usas `docker-mac-net-connect` / OrbStack / Linux)* y pega el token *(no lo compartas en capturas ni PRs)*.
+---
 
-> [!TIP]
-> **🍏 macOS con Docker Desktop:** si quieres abrir la IP del `LoadBalancer` (`http://172.18.x.x`) directo en tu navegador, instala **`docker-mac-net-connect`** (o usa OrbStack / `port-forward`):
-> ```bash
-> brew install chipmk/tap/docker-mac-net-connect
-> sudo brew services restart chipmk/tap/docker-mac-net-connect
-> ```
+## 🧪 11. Recetas listas para copiar y pegar
+
+```bash
+# 💻 Equipo con poca RAM (4 GB)
+bash setup-lab.sh create --profile basico
+
+# 🚀 Curso completo (Cilium + Gateway API + LoadBalancer + Headlamp admin)
+bash setup-lab.sh create --profile completo
+
+# 🐯 Clúster con Calico (NetworkPolicy, sin LoadBalancer de Cilium)
+bash setup-lab.sh create --name lab-calico --cni calico
+
+# 🔢 Probar otra versión de Kubernetes y Cilium (simulado con --dry-run)
+bash setup-lab.sh create --k8s-version v1.35.8 --cilium-version 1.20.4 --dry-run
+
+# 📦 Reutilizar descargas en talleres con internet lento
+bash setup-lab.sh create --cache-dir "$HOME/.cache/kubecafe"
+
+# 🧹 Liberar RAM quitando Harbor o Trivy sin borrar el clúster
+bash setup-lab.sh uninstall --name kubecafe --component harbor
+bash setup-lab.sh uninstall --name kubecafe --component trivy
+
+# 📄 Generar informe saneado para pedir ayuda (sin IPs ni tokens)
+bash setup-lab.sh export-diagnostics --name kubecafe
+```
+
+---
+
+## 🛟 12. Solución rápida de problemas
+
+| Síntoma | Causa | Solución |
+| :--- | :--- | :--- |
+| `Inicia Docker y revisa docker context show.` | Docker Desktop o daemon apagado | Abre Docker Desktop y espera a *Engine running*. |
+| `No se puede instalar 'calico' porque ya usa CNI 'cilium'` | No se mezclan dos CNIs en el mismo clúster | Usa `[14] Recrear clúster` o `create --name otro --cni calico`. |
+| Namespace en `Terminating` al reinstalar | Borrado previo aún en curso | `v1.5+` ya espera automáticamente (`--wait=true`); reintenta cuando termine. |
+| En **macOS** no abre `http://172.18.255.200` directo | Docker Desktop no enruta la red `kind` al host | Usa el comando `port-forward` de `[7] access` o instala `docker-mac-net-connect`: |
+
+```bash
+# Opcional en macOS (enrutar IPs de LoadBalancer 172.18.x.x al navegador)
+brew install chipmk/tap/docker-mac-net-connect
+sudo brew services restart chipmk/tap/docker-mac-net-connect
+```
 
 ---
 
 > 🧭 **Navegación:** ↩️ [Elegir opción](./README.md) · 🏠 [Inicio](../../README.md) · [Ver Opción 2: Instalación Manual ➡️](./guia-instalacion-manual.md)
-
