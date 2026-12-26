@@ -86,11 +86,22 @@ feature() {
 }
 
 # Selector interactivo: usa Gum (flechas) si está disponible o menú numerado en Bash.
+# Dentro del menú principal (KUBECAFE_IN_MENU=1), añade siempre [0] ← Volver al menú principal.
 pick_item() {
   local title="$1"; shift
   local items=("$@")
+  local allow_back="${KUBECAFE_IN_MENU:-0}"
+  local back_label="← Volver al menú principal"
   if [[ "$HAS_GUM" == S ]]; then
-    gum choose --header "  $title" --cursor "❯ " --cursor.foreground "#06B6D4" "${items[@]}"
+    local g_items=("${items[@]}")
+    if [[ "$allow_back" == 1 ]]; then g_items+=("$back_label"); fi
+    local picked
+    picked="$(gum choose --header "  $title" --cursor "❯ " --cursor.foreground "#06B6D4" "${g_items[@]}")" || { echo "__KUBECAFE_BACK__"; return 0; }
+    if [[ "$allow_back" == 1 && "$picked" == "$back_label" ]]; then
+      echo "__KUBECAFE_BACK__"
+      return 0
+    fi
+    echo "$picked"
   else
     section "$title" "$purple" >&2
     local i=1
@@ -98,15 +109,26 @@ pick_item() {
       option "$i" "$item" "$purple" >&2
       i=$((i+1))
     done
+    if [[ "$allow_back" == 1 ]]; then
+      option 0 "$back_label" "$muted" >&2
+    fi
     local sel
     printf '\n' >&2
-    read -r -p "  ${bold}Elige una opción [1] ›${reset} " sel
+    read -r -p "  ${bold}Elige una opción [1] ›${reset} " sel || { if [[ "$allow_back" == 1 ]]; then echo "__KUBECAFE_BACK__"; return 0; fi; fail "Entrada cancelada."; }
     sel="${sel:-1}"
+    if [[ "$allow_back" == 1 && ( "$sel" == 0 || "$sel" == b || "$sel" == B || "$sel" == volver || "$sel" == atras ) ]]; then
+      echo "__KUBECAFE_BACK__"
+      return 0
+    fi
     if [[ ! "$sel" =~ ^[0-9]+$ ]] || (( sel < 1 || sel > ${#items[@]} )); then
       fail "Opción inválida."
     fi
     echo "${items[$((sel-1))]}"
   fi
+}
+
+check_back() {
+  if [[ "$1" == "__KUBECAFE_BACK__" ]]; then exit 11; fi
 }
 
 progress_bar() {
@@ -218,6 +240,7 @@ pick_version() {
     "$v2 · Alternativa reciente" \
     "$v3 · Previa compatible" \
     "Otra versión (manual)")"
+  if [[ "$choice" == "__KUBECAFE_BACK__" ]]; then echo "__KUBECAFE_BACK__"; return 0; fi
   if [[ "$choice" == "Otra versión (manual)" ]]; then
     read -r -p "  ${bold}Versión de $label [$v1] ›${reset} " ver
     ver="${ver:-$v1}"
@@ -582,6 +605,7 @@ menu() {
       "05 · RBAC, NetworkPolicy y Probes" \
       "06 · Helm Charts y Helm Test" \
       "final · Prometheus, Grafana, Argo CD, Harbor y Trivy")"
+    check_back "$w_pick"
     WEEK="$(normalize_week "${w_pick%% *}")"
   fi
 
@@ -608,32 +632,96 @@ menu() {
       recreate) cluster_title="Selecciona el clúster a recrear" ;;
     esac
     CLUSTER_NAME="$(pick_item "$cluster_title" "${clusters[@]}")"
+    check_back "$CLUSTER_NAME"
   fi
 
   if [[ "$ACTION" == install || "$ACTION" == repair || "$ACTION" == uninstall ]]; then
-    local c_pick
-    if [[ "$ACTION" == uninstall ]]; then
-      c_pick="$(pick_item "Selecciona un componente a desinstalar" \
-        "headlamp" "metrics-server" "prometheus" "grafana" "argocd" "harbor" "trivy")"
-    else
-      c_pick="$(pick_item "Selecciona un componente" \
-        "metrics-server" "headlamp" "cilium" "calico" "loadbalancer" \
-        "prometheus" "grafana" "argocd" "harbor" "trivy")"
+    local tmp_kc="" c_pick="" comp_list=() comp_items=() comp st ns_label
+    if [[ -n "$EXISTING_CLUSTERS" ]] && grep -Fxq -- "$CLUSTER_NAME" <<< "$EXISTING_CLUSTERS"; then
+      tmp_kc="$(mktemp "${TMPDIR:-/tmp}/kubecafe-probe.XXXXXXXX")"
+      if ! run_kind get kubeconfig --name "$CLUSTER_NAME" > "$tmp_kc" 2>/dev/null; then
+        rm -f "$tmp_kc"
+        tmp_kc=""
+      fi
     fi
-    COMPONENT="$c_pick"
+
+    _comp_installed() {
+      local c="$1"
+      [[ -n "$tmp_kc" ]] || return 1
+      case "$c" in
+        metrics-server) kubectl --kubeconfig "$tmp_kc" -n kube-system get deployment metrics-server >/dev/null 2>&1 ;;
+        headlamp)       kubectl --kubeconfig "$tmp_kc" -n kube-system get deployment headlamp >/dev/null 2>&1 ;;
+        cilium)         kubectl --kubeconfig "$tmp_kc" -n kube-system get daemonset cilium >/dev/null 2>&1 ;;
+        calico)         kubectl --kubeconfig "$tmp_kc" -n kube-system get daemonset calico-node >/dev/null 2>&1 ;;
+        loadbalancer)   kubectl --kubeconfig "$tmp_kc" get ciliumloadbalancerippool kubecafe-docker-pool >/dev/null 2>&1 ;;
+        prometheus)     kubectl --kubeconfig "$tmp_kc" -n "$PROMETHEUS_NS" get pods -l app.kubernetes.io/name=prometheus --no-headers 2>/dev/null | grep -q . ;;
+        grafana)        kubectl --kubeconfig "$tmp_kc" -n "$PROMETHEUS_NS" get deployment "${PROMETHEUS_RELEASE}-grafana" >/dev/null 2>&1 ;;
+        argocd)         kubectl --kubeconfig "$tmp_kc" -n "$ARGOCD_NS" get deployment argocd-server >/dev/null 2>&1 ;;
+        harbor)         kubectl --kubeconfig "$tmp_kc" -n "$HARBOR_NS" get deployment harbor-core >/dev/null 2>&1 ;;
+        trivy)          kubectl --kubeconfig "$tmp_kc" -n "$TRIVY_NS" get deployment trivy-operator >/dev/null 2>&1 ;;
+        *) return 1 ;;
+      esac
+    }
+
+    _comp_ns() {
+      case "$1" in
+        metrics-server|headlamp|cilium|calico|loadbalancer) echo "kube-system" ;;
+        prometheus|grafana) echo "$PROMETHEUS_NS" ;;
+        argocd) echo "$ARGOCD_NS" ;;
+        harbor) echo "$HARBOR_NS" ;;
+        trivy) echo "$TRIVY_NS" ;;
+      esac
+    }
+
+    if [[ "$ACTION" == uninstall ]]; then
+      comp_list=(headlamp metrics-server prometheus grafana argocd harbor trivy)
+      for comp in "${comp_list[@]}"; do
+        if _comp_installed "$comp"; then
+          ns_label="$(_comp_ns "$comp")"
+          comp_items+=("$(printf '%-15s ·  %s● instalado%s (ns %s)' "$comp" "$good" "$reset" "$ns_label")")
+        fi
+      done
+      if [[ -n "$tmp_kc" ]]; then rm -f "$tmp_kc"; fi
+      if (( ${#comp_items[@]} == 0 )); then
+        echo ""
+        echo "  ℹ️  No hay componentes desinstalables instalados en '$CLUSTER_NAME'."
+        exit 0
+      fi
+      c_pick="$(pick_item "Selecciona un componente a desinstalar" "${comp_items[@]}")"
+    else
+      comp_list=(metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy)
+      for comp in "${comp_list[@]}"; do
+        ns_label="$(_comp_ns "$comp")"
+        if _comp_installed "$comp"; then
+          st="${good}● instalado${reset}"
+        else
+          st="${bad}○ disponible${reset}"
+        fi
+        comp_items+=("$(printf '%-15s ·  %s (ns %s)' "$comp" "$st" "$ns_label")")
+      done
+      if [[ -n "$tmp_kc" ]]; then rm -f "$tmp_kc"; fi
+      if [[ "$ACTION" == repair ]]; then
+        c_pick="$(pick_item "Selecciona un componente a reparar" "${comp_items[@]}")"
+      else
+        c_pick="$(pick_item "Selecciona un componente a instalar" "${comp_items[@]}")"
+      fi
+    fi
+    check_back "$c_pick"
+    COMPONENT="${c_pick%% *}"
     if [[ "$ACTION" == install && "$COMPONENT" != loadbalancer ]]; then
       local use_default
       use_default="$(ask_yes_no "  ¿Usar la versión recomendada del curso? [S/n]: ")"
       if [[ "$use_default" == N ]]; then
+        local v_pick=""
         case "$COMPONENT" in
-          cilium) CILIUM_VERSION="$(pick_version "Cilium" "1.20.5" "1.20.4" "1.20.3")" ;;
-          calico) CALICO_VERSION="$(pick_version "Calico" "v3.33.1" "v3.32.4" "v3.32.3")" ;;
-          metrics-server) METRICS_VERSION="$(pick_version "metrics-server" "v0.9.2" "v0.9.1" "v0.9.0")" ;;
-          headlamp) HEADLAMP_VERSION="$(pick_version "Headlamp" "0.46.0" "0.45.0" "0.44.0")" ;;
-          prometheus|grafana) PROMETHEUS_VERSION="$(pick_version "kube-prometheus-stack" "94.2.0" "94.1.0" "94.0.0")" ;;
-          argocd) ARGOCD_VERSION="$(pick_version "Argo CD" "v3.6.7" "v3.5.13" "v3.4.19")" ;;
-          harbor) HARBOR_VERSION="$(pick_version "Harbor" "1.20.0" "1.19.5" "1.18.6")" ;;
-          trivy) TRIVY_VERSION="$(pick_version "Trivy Operator" "0.39.0" "0.38.1" "0.37.0")" ;;
+          cilium) v_pick="$(pick_version "Cilium" "1.20.5" "1.20.4" "1.20.3")"; check_back "$v_pick"; CILIUM_VERSION="$v_pick" ;;
+          calico) v_pick="$(pick_version "Calico" "v3.33.1" "v3.32.4" "v3.32.3")"; check_back "$v_pick"; CALICO_VERSION="$v_pick" ;;
+          metrics-server) v_pick="$(pick_version "metrics-server" "v0.9.2" "v0.9.1" "v0.9.0")"; check_back "$v_pick"; METRICS_VERSION="$v_pick" ;;
+          headlamp) v_pick="$(pick_version "Headlamp" "0.46.0" "0.45.0" "0.44.0")"; check_back "$v_pick"; HEADLAMP_VERSION="$v_pick" ;;
+          prometheus|grafana) v_pick="$(pick_version "kube-prometheus-stack" "94.2.0" "94.1.0" "94.0.0")"; check_back "$v_pick"; PROMETHEUS_VERSION="$v_pick" ;;
+          argocd) v_pick="$(pick_version "Argo CD" "v3.6.7" "v3.5.13" "v3.4.19")"; check_back "$v_pick"; ARGOCD_VERSION="$v_pick" ;;
+          harbor) v_pick="$(pick_version "Harbor" "1.20.0" "1.19.5" "1.18.6")"; check_back "$v_pick"; HARBOR_VERSION="$v_pick" ;;
+          trivy) v_pick="$(pick_version "Trivy Operator" "0.39.0" "0.38.1" "0.37.0")"; check_back "$v_pick"; TRIVY_VERSION="$v_pick" ;;
         esac
         CUSTOM_VERSIONS=S
       fi
@@ -646,6 +734,7 @@ menu() {
       "basico · un nodo y métricas" \
       "completo · tres nodos y todos los componentes" \
       "personalizado · elige cada componente")"
+    check_back "$p_pick"
     PROFILE="${p_pick%% *}"
   fi
 }
@@ -669,6 +758,7 @@ profile() {
             "cilium · Recomendada (Gateway API + LoadBalancer)" \
             "calico · Alternativa (NetworkPolicy, sin LoadBalancer Cilium)" \
             "kindnet · Red nativa de Kind (ligera)")"
+          check_back "$cni_pick"
           CNI="${cni_pick%% *}"
         fi
         if [[ "$CNI" == cilium || "$INSTALL_CILIUM" == S ]]; then
@@ -1184,53 +1274,93 @@ EOF
   echo "  ${good}🎉 Semana $w lista para la clase.${reset}"
 }
 
+ensure_namespace() {
+  local ns="$1" phase
+  phase="$(kubectl get ns "$ns" -o jsonpath='{.status.phase}' 2>/dev/null || true)"
+  if [[ "$phase" == Terminating ]]; then
+    echo "  ⏳ Esperando a que termine de eliminarse el namespace '$ns'..."
+    kubectl wait --for=delete "ns/$ns" --timeout=180s
+  fi
+  kubectl create namespace "$ns" --dry-run=client -o yaml | kubectl apply -f -
+}
+
+delete_namespace_wait() {
+  local ns="$1"
+  if kubectl get ns "$ns" >/dev/null 2>&1; then
+    echo "  ⏳ Eliminando namespace '$ns' (esperando finalización)..."
+    kubectl delete ns "$ns" --ignore-not-found --wait=true --timeout=180s || \
+      kubectl wait --for=delete "ns/$ns" --timeout=180s || true
+  fi
+}
+
 install_v14_component() {
   local comp="$1"
   case "$comp" in
     prometheus|grafana)
       PHASE="instalar Prometheus y Grafana (kube-prometheus-stack)"
-      kubectl create namespace "$PROMETHEUS_NS" --dry-run=client -o yaml | kubectl apply -f -
+      ensure_namespace "$PROMETHEUS_NS"
       helm repo add prometheus-community https://prometheus-community.github.io/helm-charts >/dev/null 2>&1 || true
       helm repo update prometheus-community >/dev/null
+      local g_args=()
+      if [[ "$INSTALL_LB" == S ]]; then
+        g_args+=(--set grafana.service.type=LoadBalancer)
+      else
+        g_args+=(--set grafana.service.type=NodePort --set grafana.service.nodePort=30300)
+      fi
       helm upgrade --install "$PROMETHEUS_RELEASE" prometheus-community/kube-prometheus-stack \
         --version "$PROMETHEUS_VERSION" \
         --namespace "$PROMETHEUS_NS" \
         --set alertmanager.enabled=false \
         --set grafana.adminPassword="${GRAFANA_PASSWORD:-KubeCafe2026!}" \
         --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
-        --set grafana.service.type=NodePort \
-        --set grafana.service.nodePort=30300 \
+        "${g_args[@]}" \
         --wait --timeout=300s
-      echo "  ${good}✓${reset} Prometheus y Grafana ($PROMETHEUS_VERSION) instalados en namespace '$PROMETHEUS_NS' (Grafana NodePort :30300)."
+      if [[ "$INSTALL_LB" == S ]]; then
+        echo "  ${good}✓${reset} Prometheus y Grafana ($PROMETHEUS_VERSION) instalados en '$PROMETHEUS_NS' (Grafana LoadBalancer)."
+      else
+        echo "  ${good}✓${reset} Prometheus y Grafana ($PROMETHEUS_VERSION) instalados en '$PROMETHEUS_NS' (Grafana NodePort :30300)."
+      fi
       ;;
     argocd)
       PHASE="instalar Argo CD"
       local argo_ref="$ARGOCD_VERSION"
-      kubectl create namespace "$ARGOCD_NS" --dry-run=client -o yaml | kubectl apply -f -
+      ensure_namespace "$ARGOCD_NS"
       kubectl apply --server-side --force-conflicts -n "$ARGOCD_NS" -f "https://raw.githubusercontent.com/argoproj/argo-cd/${argo_ref}/manifests/install.yaml"
       kubectl -n "$ARGOCD_NS" rollout status deployment/argocd-server --timeout=300s
-      echo "  ${good}✓${reset} Argo CD ($argo_ref) instalado en namespace '$ARGOCD_NS'."
+      if [[ "$INSTALL_LB" == S ]]; then
+        kubectl -n "$ARGOCD_NS" patch svc argocd-server --type=merge -p '{"spec":{"type":"LoadBalancer"}}'
+        echo "  ${good}✓${reset} Argo CD ($argo_ref) instalado en '$ARGOCD_NS' (LoadBalancer)."
+      else
+        echo "  ${good}✓${reset} Argo CD ($argo_ref) instalado en '$ARGOCD_NS' (ClusterIP)."
+      fi
       ;;
     harbor)
       PHASE="instalar Harbor Registry"
-      kubectl create namespace "$HARBOR_NS" --dry-run=client -o yaml | kubectl apply -f -
+      ensure_namespace "$HARBOR_NS"
       helm repo add harbor https://helm.goharbor.io >/dev/null 2>&1 || true
       helm repo update harbor >/dev/null
+      local h_args=()
+      if [[ "$INSTALL_LB" == S ]]; then
+        h_args+=(--set expose.type=loadBalancer --set expose.tls.enabled=false)
+      else
+        h_args+=(--set expose.type=nodePort --set expose.tls.enabled=false --set expose.nodePort.ports.http.nodePort=30002 --set externalURL="http://harbor.local:30002")
+      fi
       helm upgrade --install harbor harbor/harbor \
         --version "$HARBOR_VERSION" \
         --namespace "$HARBOR_NS" \
-        --set expose.type=nodePort \
-        --set expose.tls.enabled=false \
-        --set expose.nodePort.ports.http.nodePort=30002 \
-        --set externalURL="http://harbor.local:30002" \
+        "${h_args[@]}" \
         --set harborAdminPassword="${HARBOR_PASSWORD:-Harbor12345}" \
         --set trivy.enabled=true \
         --wait --timeout=420s
-      echo "  ${good}✓${reset} Harbor ($HARBOR_VERSION) instalado en namespace '$HARBOR_NS' (NodePort :30002)."
+      if [[ "$INSTALL_LB" == S ]]; then
+        echo "  ${good}✓${reset} Harbor ($HARBOR_VERSION) instalado en '$HARBOR_NS' (LoadBalancer)."
+      else
+        echo "  ${good}✓${reset} Harbor ($HARBOR_VERSION) instalado en '$HARBOR_NS' (NodePort :30002)."
+      fi
       ;;
     trivy)
       PHASE="instalar Trivy Operator (acotado al namespace default)"
-      kubectl create namespace "$TRIVY_NS" --dry-run=client -o yaml | kubectl apply -f -
+      ensure_namespace "$TRIVY_NS"
       helm repo add aqua https://aquasecurity.github.io/helm-charts/ >/dev/null 2>&1 || true
       helm repo update aqua >/dev/null
       helm upgrade --install trivy-operator aqua/trivy-operator \
@@ -1248,38 +1378,107 @@ install_v14_component() {
 }
 
 access() {
-  section "Consolas y accesos disponibles" "$accent"
+  local has_any=N
+  local rows=() cmds=()
+  local c1=16 c2=13 c3=16 c4=26
+  local sep_top sep_mid sep_bot
+  sep_top="  ${muted}┌$(repeat_char '─' $((c1+2)))┬$(repeat_char '─' $((c2+2)))┬$(repeat_char '─' $((c3+2)))┬$(repeat_char '─' $((c4+2)))┐${reset}"
+  sep_mid="  ${muted}├$(repeat_char '─' $((c1+2)))┼$(repeat_char '─' $((c2+2)))┼$(repeat_char '─' $((c3+2)))┼$(repeat_char '─' $((c4+2)))┤${reset}"
+  sep_bot="  ${muted}└$(repeat_char '─' $((c1+2)))┴$(repeat_char '─' $((c2+2)))┴$(repeat_char '─' $((c3+2)))┴$(repeat_char '─' $((c4+2)))┘${reset}"
+
   if [[ "$INSTALL_HEADLAMP" == S ]]; then
-    echo "  ${bold}Headlamp${reset} (solo lectura · incluye Gateway API y CRDs)"
-    kubectl -n kube-system get svc headlamp 2>/dev/null || true
-    echo "  Túnel: kubectl --context kind-$CLUSTER_NAME -n kube-system port-forward svc/headlamp 8080:80"
-    echo "  Token: kubectl --context kind-$CLUSTER_NAME -n kube-system create token headlamp --duration=2h"
-    echo "  URL:   http://localhost:8080"
-    echo ""
+    has_any=S
+    local hl_type hl_ip hl_url
+    hl_type="$(kubectl -n kube-system get svc headlamp -o jsonpath='{.spec.type}' 2>/dev/null || echo 'ClusterIP')"
+    hl_ip="$(kubectl -n kube-system get svc headlamp -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)"
+    if [[ -n "$hl_ip" ]]; then
+      hl_url="http://${hl_ip}"
+    else
+      hl_url="http://localhost:8080"
+    fi
+    rows+=("Headlamp|kube-system|${hl_type}|${hl_url}")
+    cmds+=("  ${bold}▸ Headlamp${reset} ${muted}(solo lectura · Gateway API y CRDs)${reset}
+    Túnel : kubectl --context kind-$CLUSTER_NAME -n kube-system port-forward svc/headlamp 8080:80
+    Token : kubectl --context kind-$CLUSTER_NAME -n kube-system create token headlamp --duration=2h")
   fi
+
   if healthy grafana >/dev/null 2>&1; then
-    echo "  ${bold}Grafana${reset} (namespace: $PROMETHEUS_NS · NodePort :30300)"
-    echo "  Túnel: kubectl --context kind-$CLUSTER_NAME -n $PROMETHEUS_NS port-forward svc/${PROMETHEUS_RELEASE}-grafana 3000:80"
-    echo "  URL:   http://localhost:3000"
-    echo "  Pass:  kubectl --context kind-$CLUSTER_NAME -n $PROMETHEUS_NS get secret ${PROMETHEUS_RELEASE}-grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo"
-    echo ""
+    has_any=S
+    local g_type g_ip g_url
+    g_type="$(kubectl -n "$PROMETHEUS_NS" get svc "${PROMETHEUS_RELEASE}-grafana" -o jsonpath='{.spec.type}' 2>/dev/null || echo 'ClusterIP')"
+    g_ip="$(kubectl -n "$PROMETHEUS_NS" get svc "${PROMETHEUS_RELEASE}-grafana" -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)"
+    if [[ -n "$g_ip" ]]; then
+      g_url="http://${g_ip}"
+    elif [[ "$g_type" == NodePort ]]; then
+      g_type="NodePort :30300"
+      g_url="http://localhost:3000"
+    else
+      g_url="http://localhost:3000"
+    fi
+    rows+=("Grafana|${PROMETHEUS_NS}|${g_type}|${g_url}")
+    cmds+=("  ${bold}▸ Grafana${reset} ${muted}(usuario: admin)${reset}
+    Túnel : kubectl --context kind-$CLUSTER_NAME -n $PROMETHEUS_NS port-forward svc/${PROMETHEUS_RELEASE}-grafana 3000:80
+    Pass  : kubectl --context kind-$CLUSTER_NAME -n $PROMETHEUS_NS get secret ${PROMETHEUS_RELEASE}-grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo")
   fi
+
   if healthy argocd >/dev/null 2>&1; then
-    echo "  ${bold}Argo CD${reset} (namespace: $ARGOCD_NS)"
-    echo "  Túnel: kubectl --context kind-$CLUSTER_NAME -n $ARGOCD_NS port-forward svc/argocd-server 8081:443"
-    echo "  URL:   https://localhost:8081"
-    echo "  Pass:  kubectl --context kind-$CLUSTER_NAME -n $ARGOCD_NS get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo"
-    echo ""
+    has_any=S
+    local a_type a_ip a_url
+    a_type="$(kubectl -n "$ARGOCD_NS" get svc argocd-server -o jsonpath='{.spec.type}' 2>/dev/null || echo 'ClusterIP')"
+    a_ip="$(kubectl -n "$ARGOCD_NS" get svc argocd-server -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)"
+    if [[ -n "$a_ip" ]]; then
+      a_url="https://${a_ip}"
+    else
+      a_url="https://localhost:8081"
+    fi
+    rows+=("Argo CD|${ARGOCD_NS}|${a_type}|${a_url}")
+    cmds+=("  ${bold}▸ Argo CD${reset} ${muted}(usuario: admin)${reset}
+    Túnel : kubectl --context kind-$CLUSTER_NAME -n $ARGOCD_NS port-forward svc/argocd-server 8081:443
+    Pass  : kubectl --context kind-$CLUSTER_NAME -n $ARGOCD_NS get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo")
   fi
+
   if healthy harbor >/dev/null 2>&1; then
-    echo "  ${bold}Harbor Registry${reset} (namespace: $HARBOR_NS · NodePort :30002)"
-    echo "  Túnel: kubectl --context kind-$CLUSTER_NAME -n $HARBOR_NS port-forward svc/harbor 30002:80"
-    echo "  URL:   http://harbor.local:30002 (usuario: admin)"
-    echo ""
+    has_any=S
+    local hb_type hb_ip hb_url
+    hb_type="$(kubectl -n "$HARBOR_NS" get svc harbor -o jsonpath='{.spec.type}' 2>/dev/null || echo 'ClusterIP')"
+    hb_ip="$(kubectl -n "$HARBOR_NS" get svc harbor -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)"
+    if [[ -n "$hb_ip" ]]; then
+      hb_url="http://${hb_ip}"
+    elif [[ "$hb_type" == NodePort ]]; then
+      hb_type="NodePort :30002"
+      hb_url="http://harbor.local:30002"
+    else
+      hb_url="http://localhost:30002"
+    fi
+    rows+=("Harbor Registry|${HARBOR_NS}|${hb_type}|${hb_url}")
+    cmds+=("  ${bold}▸ Harbor Registry${reset} ${muted}(usuario: admin)${reset}
+    Túnel : kubectl --context kind-$CLUSTER_NAME -n $HARBOR_NS port-forward svc/harbor 30002:80
+    Pass  : kubectl --context kind-$CLUSTER_NAME -n $HARBOR_NS get secret harbor-core -o jsonpath='{.data.HARBOR_ADMIN_PASSWORD}' | base64 -d; echo")
   fi
-  if [[ "$INSTALL_HEADLAMP" != S ]] && ! healthy grafana >/dev/null 2>&1 && ! healthy argocd >/dev/null 2>&1 && ! healthy harbor >/dev/null 2>&1; then
+
+  section "Consolas y accesos disponibles" "$accent"
+  if [[ "$has_any" == N ]]; then
     echo "  No hay consolas web instaladas todavía. Usa: ./setup-lab.sh install --component headlamp"
+    return 0
   fi
+
+  printf '%s\n' "$sep_top"
+  printf "  ${muted}│${reset} ${bold}%-${c1}s${reset} ${muted}│${reset} ${bold}%-${c2}s${reset} ${muted}│${reset} ${bold}%-${c3}s${reset} ${muted}│${reset} ${bold}%-${c4}s${reset} ${muted}│${reset}\n" \
+    "Consola" "Namespace" "Tipo" "URL / Acceso"
+  printf '%s\n' "$sep_mid"
+  local row name ns tipo url
+  for row in "${rows[@]}"; do
+    IFS='|' read -r name ns tipo url <<< "$row"
+    printf "  ${muted}│${reset} %-${c1}s ${muted}│${reset} %-${c2}s ${muted}│${reset} %-${c3}s ${muted}│${reset} %-${c4}s ${muted}│${reset}\n" \
+      "$name" "$ns" "$tipo" "$url"
+  done
+  printf '%s\n' "$sep_bot"
+
+  section "Comandos rápidos" "$muted"
+  local block
+  for block in "${cmds[@]}"; do
+    printf '%s\n\n' "$block"
+  done
 }
 
 uninstall_component() {
@@ -1301,15 +1500,15 @@ uninstall_component() {
       save_plan ;;
     prometheus|grafana)
       helm uninstall "$PROMETHEUS_RELEASE" -n "$PROMETHEUS_NS" 2>/dev/null || true
-      kubectl delete ns "$PROMETHEUS_NS" --ignore-not-found --wait=false >/dev/null 2>&1 || true ;;
+      delete_namespace_wait "$PROMETHEUS_NS" ;;
     argocd)
-      kubectl delete ns "$ARGOCD_NS" --ignore-not-found --wait=false >/dev/null 2>&1 || true ;;
+      delete_namespace_wait "$ARGOCD_NS" ;;
     harbor)
       helm uninstall harbor -n "$HARBOR_NS" 2>/dev/null || true
-      kubectl delete ns "$HARBOR_NS" --ignore-not-found --wait=false >/dev/null 2>&1 || true ;;
+      delete_namespace_wait "$HARBOR_NS" ;;
     trivy)
       helm uninstall trivy-operator -n "$TRIVY_NS" 2>/dev/null || true
-      kubectl delete ns "$TRIVY_NS" --ignore-not-found --wait=false >/dev/null 2>&1 || true ;;
+      delete_namespace_wait "$TRIVY_NS" ;;
     *) fail "Componente inválido para desinstalar: $comp." ;;
   esac
   echo "  ${good}✓${reset}  Componente '$comp' desinstalado ($(elapsed))."
@@ -1379,6 +1578,11 @@ if [[ "$ACTION" == menu ]]; then
       KUBECAFE_IN_MENU=1 KUBECAFE_NO_UPDATE_CHECK=1 bash "$SCRIPT_SELF" menu || rc=$?
       if [[ "$rc" == 10 ]]; then
         break
+      fi
+      if [[ "$rc" == 11 ]]; then
+        EXISTING_CLUSTERS="$(run_kind get clusters)"
+        printf '\n'
+        continue
       fi
       printf '\n  %s%s%s\n' "$muted" "$(repeat_char '─' 48)" "$reset"
       if [[ "$rc" == 0 ]]; then
