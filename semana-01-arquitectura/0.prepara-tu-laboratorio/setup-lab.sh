@@ -3,7 +3,7 @@
 # Crea un clúster Kind multi-nodo con Cilium CNI, Gateway API CRDs, metrics-server y LoadBalancer IPPool.
 set -Eeuo pipefail
 
-echo "☕ KubeCafé · Laboratorio local v1.1"
+echo "☕ KubeCafé · Laboratorio local v1.2"
 NODE_IMAGE=kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
 CILIUM_VERSION=1.20.5
 GATEWAY_VERSION=v1.6.3
@@ -11,7 +11,6 @@ METRICS_VERSION=v0.9.2
 HEADLAMP_VERSION=0.46.0
 PHASE="comprobar el entorno"
 CREATED=N
-RECREATE_TARGET=""
 
 fail() {
   echo "❌ Error al $PHASE. $*" >&2
@@ -35,20 +34,6 @@ confirm_delete() {
   fi
 }
 
-for cmd in docker kind kubectl helm; do
-  command -v "$cmd" >/dev/null || fail "Instala $cmd y comprueba el PATH."
-done
-export KIND_EXPERIMENTAL_PROVIDER=docker
-resources="$(docker info --format '{{.NCPU}} {{.MemTotal}}')" || fail "Inicia Docker y revisa docker context show."
-read -r cpu ram <<< "$resources"
-echo "Docker dispone de $cpu CPU y $((ram / 1048576)) MiB de RAM."
-if (( cpu < 2 || ram < 4000000000 )); then
-  echo "⚠️ Se recomiendan al menos 2 CPU y 4 GB de RAM. Elige 0 workers para reducir el consumo."
-fi
-kind version
-kubectl version --client
-helm version --short
-
 # Helper para preguntas Sí/No tolerante a mayúsculas, espacios y teclas repetidas (ej. SS, si, yes)
 ask_yes_no() {
   local prompt="$1"
@@ -69,161 +54,419 @@ ask_yes_no() {
   done
 }
 
-# 1.5 Detectar clústeres existentes y ofrecer eliminar o recrear
-EXISTING_CLUSTERS="$(kind get clusters)"
-if [[ -n "$EXISTING_CLUSTERS" ]]; then
-  echo ""
-  echo "📋 Clústeres Kind detectados actualmente:"
-  while IFS= read -r c; do
-    echo "   • $c"
-  done <<< "$EXISTING_CLUSTERS"
-  echo ""
-  echo "¿Qué deseas hacer?"
-  echo "  1) Crear un clúster nuevo (por defecto)"
-  echo "  2) Eliminar uno o todos los clústeres existentes"
-  echo "  3) Recrear un clúster existente (eliminar y volver a crear)"
-  while true; do
-    read -r -p "👉 Elige una opción [1]: " ACTION_CHOICE
-    ACTION_CHOICE="$(echo "${ACTION_CHOICE:-1}" | tr -d '[:space:]')"
-    [[ "$ACTION_CHOICE" =~ ^[123]$ ]] && break
-    echo "   ⚠️  Opción no válida. Elige 1, 2 o 3."
-  done
+usage() {
+  cat <<'HELP'
+KubeCafé 1.2 · sin argumentos abre el menú
+  setup-lab.sh create|recreate [--profile basico|completo|personalizado]
+      [--workers N] [--cilium|--no-cilium] [--lb|--no-lb]
+      [--metrics|--no-metrics] [--headlamp|--no-headlamp]
+      [--lb-start IPv4 --lb-stop IPv4]
+  setup-lab.sh status|doctor|diagnostico|verify|headlamp|delete
+  setup-lab.sh install|repair --component metrics-server|headlamp|cilium|loadbalancer
+  Opciones comunes: --name NOMBRE (kubecafe), --dry-run, --help
+  Los borrados requieren confirmación escrita. doctor solo consulta.
+HELP
+}
 
-  if [[ "$ACTION_CHOICE" == "2" ]]; then
-    while true; do
-      read -r -p "🗑️  Escribe el nombre del clúster a eliminar, o 'todos' para borrar todos: " DEL_TARGET
-      DEL_TARGET="$(echo "$DEL_TARGET" | tr -d '[:space:]')"
-      DEL_LOWER="$(echo "$DEL_TARGET" | tr '[:upper:]' '[:lower:]')"
-      if [[ "$DEL_LOWER" == "todos" || "$DEL_LOWER" == "all" ]]; then
-        confirm_delete todos
-        while IFS= read -r name; do
-          kind delete cluster --name "$name"
-        done <<< "$EXISTING_CLUSTERS"
-        echo "✅ Todos los clústeres Kind fueron eliminados."
-        exit 0
-      elif [[ -n "$DEL_TARGET" ]] && grep -Fxq -- "$DEL_TARGET" <<< "$EXISTING_CLUSTERS"; then
-        confirm_delete "$DEL_TARGET"
-        kind delete cluster --name "$DEL_TARGET"
-        echo "✅ Clúster '$DEL_TARGET' eliminado."
-        exit 0
-      else
-        echo "   ⚠️  No existe un clúster llamado '$DEL_TARGET'. Intenta de nuevo o escribe 'todos'."
-      fi
-    done
-  elif [[ "$ACTION_CHOICE" == "3" ]]; then
-    FIRST_CLUSTER="${EXISTING_CLUSTERS%%$'\n'*}"
-    while true; do
-      read -r -p "♻️  Nombre del clúster a recrear [$FIRST_CLUSTER]: " RECREATE_TARGET
-      RECREATE_TARGET="$(echo "${RECREATE_TARGET:-$FIRST_CLUSTER}" | tr -d '[:space:]')"
-      if grep -Fxq -- "$RECREATE_TARGET" <<< "$EXISTING_CLUSTERS"; then
-        break
-      else
-        echo "   ⚠️  No existe un clúster llamado '$RECREATE_TARGET'. Intenta de nuevo."
-      fi
-    done
+ACTION=${1:-menu}
+[[ $# == 0 ]] || shift
+CLUSTER_NAME=kubecafe
+COMPONENT=""
+PROFILE=""
+DRY=N
+INTERACTIVE=N
+LB_START="" LB_STOP=""
+WORKER_COUNT="" INSTALL_CILIUM="" INSTALL_LB="" INSTALL_METRICS="" INSTALL_HEADLAMP=""
+while (( $# )); do
+  case "$1" in
+    --help|-h) usage; exit 0 ;;
+    --dry-run) DRY=S ;;
+    --name|--component|--workers|--profile|--lb-start|--lb-stop)
+      [[ -n "${2:-}" && "$2" != --* ]] || fail "Falta el valor de $1."
+      case "$1" in
+        --name) CLUSTER_NAME=$2 ;;
+        --component) COMPONENT=$2 ;;
+        --workers) WORKER_COUNT=$2 ;;
+        --profile) PROFILE=$2 ;;
+        --lb-start) LB_START=$2 ;;
+        --lb-stop) LB_STOP=$2 ;;
+      esac
+      shift ;;
+    --cilium) INSTALL_CILIUM=S ;;
+    --no-cilium) INSTALL_CILIUM=N ;;
+    --lb) INSTALL_LB=S ;;
+    --no-lb) INSTALL_LB=N ;;
+    --metrics) INSTALL_METRICS=S ;;
+    --no-metrics) INSTALL_METRICS=N ;;
+    --headlamp) INSTALL_HEADLAMP=S ;;
+    --no-headlamp) INSTALL_HEADLAMP=N ;;
+    *) fail "Opción desconocida: $1. Consulta --help." ;;
+  esac
+  shift
+done
+case "$ACTION" in
+  --help|-h|help) usage; exit 0 ;;
+  diagnostico) ACTION=doctor ;;
+  menu|create|recreate|status|doctor|verify|headlamp|delete|install|repair) ;;
+  *) fail "Comando desconocido: $ACTION. Consulta --help." ;;
+esac
+
+menu() {
+  local choice name
+  INTERACTIVE=S
+  echo "Clústeres Kind disponibles:"
+  echo "${EXISTING_CLUSTERS:-Ninguno}"
+  echo "1) Crear    2) Estado     3) Diagnóstico (doctor)    4) Reparar"
+  echo "5) Instalar 6) Headlamp   7) Recrear                 8) Eliminar"
+  echo "9) Verificar                                         0) Salir"
+  read -r -p "Acción [1]: " choice
+  case ${choice:-1} in
+    0) exit 0 ;; 1) ACTION=create ;; 2) ACTION=status ;; 3) ACTION=doctor ;;
+    4) ACTION=repair ;; 5) ACTION=install ;; 6) ACTION=headlamp ;;
+    7) ACTION=recreate ;; 8) ACTION=delete ;; 9) ACTION=verify ;;
+    *) fail "Opción inválida." ;;
+  esac
+  read -r -p "Nombre del clúster [$CLUSTER_NAME]: " name
+  CLUSTER_NAME=${name:-$CLUSTER_NAME}
+  if [[ "$ACTION" == install || "$ACTION" == repair ]]; then
+    read -r -p "Componente (metrics-server, headlamp, cilium, loadbalancer): " COMPONENT
   fi
-fi
+  if [[ "$ACTION" == create || "$ACTION" == recreate ]]; then
+    read -r -p "Perfil: 1) básico 2) completo 3) personalizado [3]: " choice
+    case ${choice:-3} in
+      1) PROFILE=basico ;; 2) PROFILE=completo ;; 3) PROFILE=personalizado ;;
+      *) fail "Perfil inválido." ;;
+    esac
+  fi
+}
 
-# Al recrear se conserva el nombre y se aplaza el borrado.
-CLUSTER_NAME="$RECREATE_TARGET"
-while [[ -z "$CLUSTER_NAME" ]]; do
-  read -r -p "📛 Nombre del clúster Kind [kubecafe]: " name
-  name="$(echo "${name:-kubecafe}" | tr '[:upper:]' '[:lower:]')"
-  if [[ ! "$name" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
-    echo "Usa letras, números y guiones."
-  elif grep -Fxq -- "$name" <<< "$EXISTING_CLUSTERS"; then
-    echo "Ese nombre ya existe. Elige otro o vuelve al menú para recrear."
+profile() {
+  PROFILE=${PROFILE:-completo}
+  case "$PROFILE" in
+    basico)
+      WORKER_COUNT=${WORKER_COUNT:-0}
+      INSTALL_CILIUM=${INSTALL_CILIUM:-N}
+      INSTALL_HEADLAMP=${INSTALL_HEADLAMP:-N} ;;
+    completo) ;;
+    personalizado)
+      if [[ "$INTERACTIVE" == S ]]; then
+        read -r -p "Workers (0 = solo control plane) [2]: " WORKER_COUNT
+        INSTALL_CILIUM="$(ask_yes_no "¿Instalar Cilium y Gateway API? [S/n]: ")"
+        if [[ "$INSTALL_CILIUM" == S ]]; then
+          INSTALL_LB="$(ask_yes_no "¿Configurar LoadBalancer? [S/n]: ")"
+        fi
+        INSTALL_METRICS="$(ask_yes_no "¿Instalar metrics-server? [S/n]: ")"
+        INSTALL_HEADLAMP="$(ask_yes_no "¿Instalar Headlamp? [S/n]: ")"
+      fi ;;
+    *) fail "Perfil desconocido: $PROFILE." ;;
+  esac
+  WORKER_COUNT=${WORKER_COUNT:-2}
+  INSTALL_CILIUM=${INSTALL_CILIUM:-S}
+  INSTALL_LB=${INSTALL_LB:-$INSTALL_CILIUM}
+  INSTALL_METRICS=${INSTALL_METRICS:-S}
+  INSTALL_HEADLAMP=${INSTALL_HEADLAMP:-S}
+  [[ "$WORKER_COUNT" =~ ^(0|[1-9][0-9]*)$ ]] || fail "Los workers deben ser un entero no negativo."
+  [[ "$INSTALL_LB" == N || "$INSTALL_CILIUM" == S ]] || fail "LoadBalancer requiere Cilium."
+  if [[ -n "$LB_START$LB_STOP" ]]; then
+    [[ -n "$LB_START" && -n "$LB_STOP" && "$INSTALL_LB" == S ]] || fail "Indica ambos extremos y activa LoadBalancer."
+  fi
+  if (( WORKER_COUNT >= 2 && ram < 8000000000 )); then
+    echo "⚠️ Para este equipo considera --profile basico o --workers 0."
+  fi
+  echo "Perfil $PROFILE · workers=$WORKER_COUNT Cilium=$INSTALL_CILIUM LB=$INSTALL_LB métricas=$INSTALL_METRICS Headlamp=$INSTALL_HEADLAMP"
+}
+
+connect() {
+  PHASE="conectar a kind-$CLUSTER_NAME"
+  kind get kubeconfig --name "$CLUSTER_NAME" > "$WORK/kubeconfig"
+  export KUBECONFIG="$WORK/kubeconfig"
+  kubectl --request-timeout=10s get --raw=/readyz >/dev/null || fail "Revisa Docker y los nodos de Kind."
+  CREATED=S
+  PHASE="consultar el laboratorio"
+}
+
+# El ConfigMap describe lo esperado aunque desaparezca un Deployment.
+save_plan() {
+  kubectl -n kube-system create configmap kubecafe-lab \
+    --from-literal=workers="$WORKER_COUNT" --from-literal=cilium="$INSTALL_CILIUM" \
+    --from-literal=lb="$INSTALL_LB" --from-literal=metrics="$INSTALL_METRICS" \
+    --from-literal=headlamp="$INSTALL_HEADLAMP" --from-literal=start="$LB_START" \
+    --from-literal=stop="$LB_STOP" --dry-run=client -o yaml | kubectl apply -f -
+}
+
+present() {
+  if [[ -n "$(kubectl -n kube-system get "$1" --ignore-not-found -o name)" ]]; then echo S; else echo N; fi
+}
+
+load_plan() {
+  local plan
+  plan="$(kubectl -n kube-system get cm kubecafe-lab --ignore-not-found -o jsonpath='{.data.workers}|{.data.cilium}|{.data.lb}|{.data.metrics}|{.data.headlamp}|{.data.start}|{.data.stop}')"
+  if [[ -n "$plan" ]]; then
+    IFS='|' read -r WORKER_COUNT INSTALL_CILIUM INSTALL_LB INSTALL_METRICS INSTALL_HEADLAMP LB_START LB_STOP <<< "$plan"
+    [[ "$WORKER_COUNT" =~ ^(0|[1-9][0-9]*)$ && "$INSTALL_CILIUM$INSTALL_LB$INSTALL_METRICS$INSTALL_HEADLAMP" =~ ^[SN]{4}$ ]] || fail "Configuración kubecafe-lab inválida."
   else
-    CLUSTER_NAME="$name"
+    echo "Sin perfil guardado. Comprobando los componentes detectados."
+    WORKER_COUNT=$(kind get nodes --name "$CLUSTER_NAME" | grep -c worker || true)
+    INSTALL_CILIUM=$(present daemonset/cilium)
+    INSTALL_LB=N
+    if [[ "$INSTALL_CILIUM" == S ]]; then
+      INSTALL_LB=$(present ciliumloadbalancerippool/kubecafe-docker-pool)
+      if [[ "$INSTALL_LB" == S ]]; then
+        read -r LB_START LB_STOP <<< "$(kubectl get ciliumloadbalancerippool kubecafe-docker-pool --ignore-not-found -o jsonpath='{.spec.blocks[0].start}{" "}{.spec.blocks[0].stop}')"
+      fi
+    fi
+    INSTALL_METRICS=$(present deployment/metrics-server)
+    INSTALL_HEADLAMP=$(present deployment/headlamp)
   fi
-done
+}
 
-while true; do
-  read -r -p "🖥️  Número de nodos Worker (0 = solo control-plane) [2]: " WORKER_COUNT
-  WORKER_COUNT="$(echo "${WORKER_COUNT:-2}" | tr -d '[:space:]')"
-  if [[ "$WORKER_COUNT" =~ ^(0|[1-9][0-9]*)$ ]]; then
-    break
+ready() {
+  local values desired current
+  values=$(kubectl -n kube-system get "$1" --ignore-not-found -o jsonpath='{.spec.replicas}{.status.desiredNumberScheduled}{" "}{.status.readyReplicas}{.status.numberReady}' 2>/dev/null) || return 1
+  read -r desired current <<< "$values"
+  [[ "$desired" != 0 && -n "$desired" && "$desired" == "$current" ]]
+}
+
+healthy() {
+  case "$1" in
+    nodes)
+      local states
+      states=$(kubectl get nodes -o jsonpath='{range .items[*]}{.status.conditions[?(@.type=="Ready")].status}{" "}{end}') || return 1
+      [[ "$states" =~ ^(True[[:space:]])+$ && $(wc -w <<< "$states") -eq $((WORKER_COUNT + 1)) ]] ;;
+    coredns) ready deployment/coredns ;;
+    cilium) ready daemonset/cilium && ready deployment/cilium-operator &&
+      [[ "$(kubectl get gatewayclass cilium --ignore-not-found -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}' 2>/dev/null)" == True ]] ;;
+    loadbalancer)
+      kubectl get ciliuml2announcementpolicy kubecafe-l2-policy >/dev/null 2>&1 &&
+      [[ "$(kubectl get ciliumloadbalancerippool kubecafe-docker-pool --ignore-not-found -o jsonpath='{.status.conditions[?(@.type=="cilium.io/PoolConflict")].status}' 2>/dev/null)" == False ]] ;;
+    metrics-server) ready deployment/metrics-server && kubectl top nodes --request-timeout=10s >/dev/null ;;
+    headlamp) ready deployment/headlamp && kubectl -n kube-system get svc headlamp >/dev/null 2>&1 &&
+      { [[ "$INSTALL_LB" == N ]] || [[ -n "$(kubectl -n kube-system get svc headlamp -o jsonpath='{.status.loadBalancer.ingress[0].ip}')" ]]; } ;;
+  esac
+}
+
+diagnose() {
+  local item failures=0
+  local items=(nodes coredns)
+  [[ "$INSTALL_CILIUM" == N ]] || items+=(cilium)
+  [[ "$INSTALL_LB" == N ]] || items+=(loadbalancer)
+  [[ "$INSTALL_METRICS" == N ]] || items+=(metrics-server)
+  [[ "$INSTALL_HEADLAMP" == N ]] || items+=(headlamp)
+  PHASE="diagnosticar componentes"
+  echo "API disponible · kind-$CLUSTER_NAME"
+  for item in "${items[@]}"; do
+    if healthy "$item"; then
+      echo "✅ $item"
+    else
+      echo "❌ $item"
+      failures=$((failures+1))
+      case "$item" in
+        nodes|coredns) echo "Revisa kubectl --context kind-$CLUSTER_NAME get pods -A -o wide" ;;
+        *) echo "Prueba: ./setup-lab.sh repair --name $CLUSTER_NAME --component $item" ;;
+      esac
+    fi
+  done
+  if (( failures )); then
+    kubectl get events -A --field-selector=type=Warning | tail -5
+    exit 1
   fi
-  echo "   ⚠️  Ingresa un número entero válido (>= 0)."
+}
+
+access() {
+  kubectl -n kube-system get svc headlamp
+  echo "Abre http://localhost:8080 con el túnel activo:"
+  echo "kubectl --context kind-$CLUSTER_NAME -n kube-system port-forward svc/headlamp 8080:80"
+  echo "Solicita un token temporal de lectura en otra terminal:"
+  echo "kubectl --context kind-$CLUSTER_NAME -n kube-system create token headlamp --duration=2h"
+}
+for cmd in docker kind kubectl helm; do
+  command -v "$cmd" >/dev/null || fail "Instala $cmd y comprueba el PATH."
 done
-
-INSTALL_CILIUM="$(ask_yes_no "🐝 ¿Instalar Cilium CNI + Gateway API? [S/n]: " "S")"
-if [[ "$INSTALL_CILIUM" == "S" ]]; then
-  INSTALL_LB="$(ask_yes_no "⚖️  ¿Configurar Cilium LoadBalancer (IPPool + L2 basado en Docker)? [S/n]: " "S")"
-else
-  INSTALL_LB="N"
+export KIND_EXPERIMENTAL_PROVIDER=docker
+resources="$(docker info --format '{{.NCPU}} {{.MemTotal}}')" || fail "Inicia Docker y revisa docker context show."
+read -r cpu ram <<< "$resources"
+echo "Docker dispone de $cpu CPU y $((ram / 1048576)) MiB de RAM."
+if (( cpu < 2 || ram < 4000000000 )); then
+  echo "⚠️ Se recomiendan al menos 2 CPU y 4 GB de RAM. Elige 0 workers para reducir el consumo."
 fi
-INSTALL_METRICS="$(ask_yes_no "📊 ¿Instalar metrics-server (para kubectl top)? [S/n]: " "S")"
-INSTALL_HEADLAMP="$(ask_yes_no "🖥️  ¿Instalar consola visual Headlamp? [S/n]: " "S")"
+kind version
+kubectl version --client
+helm version --short
 
-# Descarga los componentes seleccionados antes de tocar el clúster anterior.
-PHASE="preparar las dependencias"
-if [[ "$INSTALL_CILIUM" == S || "$INSTALL_METRICS" == S ]]; then
-  command -v curl >/dev/null || fail "Instala curl para descargar los manifiestos."
+EXISTING_CLUSTERS="$(kind get clusters)"
+if [[ "$ACTION" == menu ]]; then menu; fi
+[[ "$CLUSTER_NAME" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]] || fail "Nombre inválido."
+EXISTS=N
+if grep -Fxq -- "$CLUSTER_NAME" <<< "$EXISTING_CLUSTERS"; then EXISTS=S; fi
+if [[ "$ACTION" != create && "$ACTION" != recreate && -n "$PROFILE$WORKER_COUNT$INSTALL_CILIUM$INSTALL_LB$INSTALL_METRICS$INSTALL_HEADLAMP$LB_START$LB_STOP" ]]; then
+  fail "Las opciones del perfil son exclusivas de create y recreate."
 fi
-echo "📦 Preparando las descargas antes de crear el clúster..."
+if [[ "$ACTION" != install && "$ACTION" != repair && -n "$COMPONENT" ]]; then
+  fail "--component requiere install o repair."
+fi
+echo "Acción: $ACTION · clúster: $CLUSTER_NAME"
+case "$ACTION" in
+  create|recreate) profile ;;
+  install|repair)
+    case "$COMPONENT" in
+      cilium|metrics-server|headlamp|loadbalancer) echo "Componente: $COMPONENT" ;;
+      *) fail "Selecciona --component metrics-server, headlamp, cilium o loadbalancer." ;;
+    esac ;;
+esac
+if [[ "$ACTION" != create && "$EXISTS" == N ]]; then fail "No existe $CLUSTER_NAME. Consulta kind get clusters."; fi
+if [[ "$DRY" == S ]]; then
+  echo "Simulación sin cambios. Clúster existente: $EXISTS"
+  case "$ACTION" in
+    create) if [[ "$EXISTS" == S ]]; then echo "Comparar el perfil sin reemplazar el clúster."; else echo "Crear $NODE_IMAGE y esperar a CoreDNS."; fi ;;
+    recreate|delete) echo "Requiere ELIMINAR $CLUSTER_NAME. Se perderán las cargas y los datos." ;;
+    install|repair) echo "Comprobar $COMPONENT y actuar solo si falta o presenta fallos." ;;
+    verify) echo "Validar componentes y resolver DNS desde un pod temporal." ;;
+  esac
+  exit 0
+fi
+
+umask 077
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/kubecafe.XXXXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
+LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kubecafe"
+mkdir -p "$LOG_DIR"
+LOG="$(mktemp "$LOG_DIR/$CLUSTER_NAME-$ACTION.XXXXXXXX")"
+echo "Registro: $LOG"
+exec > >(tee -a "$LOG") 2>&1
+echo "$(date -u) · $ACTION $CLUSTER_NAME $COMPONENT"
+
+if [[ "$ACTION" == delete ]]; then
+  confirm_delete "$CLUSTER_NAME"
+  kind delete cluster --name "$CLUSTER_NAME"
+  exit 0
+fi
+
+NEW=N
+if [[ "$ACTION" == recreate || "$EXISTS" == N ]]; then
+  NEW=S
+else
+  connect
+  requested="$WORKER_COUNT:$INSTALL_CILIUM:$INSTALL_LB:$INSTALL_METRICS:$INSTALL_HEADLAMP"
+  requested_start=$LB_START requested_stop=$LB_STOP
+  load_plan
+  case "$ACTION" in
+    status) kubectl get nodes -o wide; kubectl -n kube-system get deployment,daemonset,svc; exit 0 ;;
+    headlamp)
+      [[ "$INSTALL_HEADLAMP" == S ]] || fail "Usa install --component headlamp."
+      access; exit 0 ;;
+    doctor) diagnose; exit 0 ;;
+    verify)
+      diagnose
+      PHASE="verificar DNS desde un Pod temporal"
+      probe="kubecafe-check-$RANDOM-$$"
+      kubectl run "$probe" --image=busybox:1.37 --restart=Never --command -- nslookup kubernetes.default.svc.cluster.local
+      trap 'kubectl delete pod "$probe" --ignore-not-found --wait=false >/dev/null || true; rm -rf "$WORK"' EXIT
+      kubectl wait --for=jsonpath='{.status.phase}'=Succeeded "pod/$probe" --timeout=120s
+      kubectl logs "$probe"
+      exit 0 ;;
+    create)
+      if [[ "$requested" != "$WORKER_COUNT:$INSTALL_CILIUM:$INSTALL_LB:$INSTALL_METRICS:$INSTALL_HEADLAMP" ||
+            ( -n "$requested_start" && "$requested_start:$requested_stop" != "$LB_START:$LB_STOP" ) ]]; then
+        fail "Perfil diferente. Usa install para añadir componentes o recreate para cambiar la topología."
+      fi
+      echo "El clúster ya existe. Verificando sin modificarlo."
+      diagnose
+      exit 0 ;;
+  esac
+  case "$COMPONENT" in
+    cilium|loadbalancer)
+      [[ "$INSTALL_CILIUM" == S ]] || fail "Cambiar el CNI exige recrear el clúster. Se conserva el laboratorio."
+      if [[ "$COMPONENT" == loadbalancer ]]; then INSTALL_LB=S; fi ;;
+    metrics-server) INSTALL_METRICS=S ;;
+    headlamp) INSTALL_HEADLAMP=S ;;
+  esac
+  if healthy "$COMPONENT"; then
+    echo "$COMPONENT ya funciona. Sin cambios."
+    exit 0
+  fi
+fi
+
+# Separar el perfil deseado de los componentes que necesitan trabajo.
+DO_CILIUM=N DO_LB=N DO_METRICS=N DO_HEADLAMP=N
+if [[ "$NEW" == S ]]; then
+  DO_CILIUM=$INSTALL_CILIUM DO_LB=$INSTALL_LB DO_METRICS=$INSTALL_METRICS DO_HEADLAMP=$INSTALL_HEADLAMP
+else
+  case "$COMPONENT" in
+    metrics-server) DO_METRICS=S ;;
+    headlamp) DO_HEADLAMP=S ;;
+    cilium) DO_CILIUM=S ;;
+    loadbalancer)
+      DO_LB=S DO_CILIUM=S DO_HEADLAMP=$INSTALL_HEADLAMP ;;
+  esac
+fi
+# Descarga los componentes seleccionados antes de tocar el clúster anterior.
+PHASE="preparar las dependencias"
+if [[ "$DO_CILIUM" == S || "$DO_METRICS" == S ]]; then
+  command -v curl >/dev/null || fail "Instala curl para descargar los manifiestos."
+fi
+echo "📦 Verificando las descargas necesarias..."
 KIND_CFG="$WORK/kind.yaml"
 fetch() {
   curl -fsSL --retry 3 --connect-timeout 15 --max-time 120 "$1" -o "$2"
 }
-if [[ "$INSTALL_LB" == S ]]; then
+if [[ "$DO_LB" == S ]]; then
   python3 -c 'import ipaddress' || fail "Instala Python 3 para calcular el rango IPv4."
 fi
-if [[ "$INSTALL_CILIUM" == S ]]; then
+if [[ "$DO_CILIUM" == S ]]; then
   mkdir "$WORK/crds"
   for crd in gatewayclasses gateways httproutes referencegrants grpcroutes backendtlspolicies tlsroutes; do
     fetch "https://raw.githubusercontent.com/kubernetes-sigs/gateway-api/$GATEWAY_VERSION/config/crd/standard/gateway.networking.k8s.io_${crd}.yaml" "$WORK/crds/$crd.yaml"
   done
   helm pull cilium --repo https://helm.cilium.io/ --version "$CILIUM_VERSION" --destination "$WORK"
 fi
-if [[ "$INSTALL_METRICS" == S ]]; then
+if [[ "$DO_METRICS" == S ]]; then
   fetch "https://github.com/kubernetes-sigs/metrics-server/releases/download/$METRICS_VERSION/components.yaml" "$WORK/metrics.yaml"
 fi
-if [[ "$INSTALL_HEADLAMP" == S ]]; then
+if [[ "$DO_HEADLAMP" == S ]]; then
   helm pull headlamp --repo https://kubernetes-sigs.github.io/headlamp/ --version "$HEADLAMP_VERSION" --destination "$WORK"
 fi
-docker image inspect "$NODE_IMAGE" >/dev/null 2>&1 || docker pull "$NODE_IMAGE"
+if [[ "$NEW" == S ]]; then
+  docker image inspect "$NODE_IMAGE" >/dev/null 2>&1 || docker pull "$NODE_IMAGE"
 
-cat > "$KIND_CFG" <<EOF
+  cat > "$KIND_CFG" <<EOF
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 EOF
 
-if [[ "$INSTALL_CILIUM" == "S" ]]; then
-  cat >> "$KIND_CFG" <<EOF
+  if [[ "$INSTALL_CILIUM" == "S" ]]; then
+    cat >> "$KIND_CFG" <<EOF
 networking:
   disableDefaultCNI: true
   kubeProxyMode: "none"
 EOF
-fi
+  fi
 
-cat >> "$KIND_CFG" <<EOF
+  cat >> "$KIND_CFG" <<EOF
 nodes:
   - role: control-plane
 EOF
 
-for ((i = 1; i <= WORKER_COUNT; i++)); do
-  echo "  - role: worker" >> "$KIND_CFG"
-done
+  for ((i = 1; i <= WORKER_COUNT; i++)); do
+    echo "  - role: worker" >> "$KIND_CFG"
+  done
 
-echo ""
-if [[ -n "$RECREATE_TARGET" ]]; then
-  PHASE="recrear el clúster"
-  confirm_delete "$RECREATE_TARGET"
-  kind delete cluster --name "$RECREATE_TARGET"
+  echo ""
+  if [[ "$ACTION" == recreate ]]; then
+    PHASE="recrear el clúster"
+    confirm_delete "$CLUSTER_NAME"
+    kind delete cluster --name "$CLUSTER_NAME"
+  fi
+  PHASE="crear el clúster"
+  echo "🔨 Creando clúster Kind '$CLUSTER_NAME' (1 control-plane + $WORKER_COUNT worker(s))..."
+  kind create cluster --name "$CLUSTER_NAME" --config "$KIND_CFG" --image "$NODE_IMAGE"
+  connect
 fi
-PHASE="crear el clúster"
-echo "🔨 Creando clúster Kind '$CLUSTER_NAME' (1 control-plane + $WORKER_COUNT worker(s))..."
-kind create cluster --name "$CLUSTER_NAME" --config "$KIND_CFG" --image "$NODE_IMAGE"
-# Aislar kubectl y Helm del contexto activo en otras terminales.
-kind get kubeconfig --name "$CLUSTER_NAME" > "$WORK/kubeconfig"
-export KUBECONFIG="$WORK/kubeconfig"
-CREATED=S
+# Registrar la intención antes del despliegue para diagnosticar instalaciones interrumpidas.
+PHASE="guardar el perfil del laboratorio"
+save_plan
 
 # 4. Instalar Gateway API CRDs + Cilium
-if [[ "$INSTALL_CILIUM" == "S" ]]; then
+if [[ "$DO_CILIUM" == "S" ]]; then
   echo ""
   PHASE="instalar Gateway API y Cilium"
   kubectl apply --server-side -f "$WORK/crds"
@@ -247,22 +490,28 @@ if [[ "$INSTALL_CILIUM" == "S" ]]; then
   fi
   helm upgrade --install cilium "$WORK/cilium-$CILIUM_VERSION.tgz" "${CILIUM_ARGS[@]}"
 
+  if [[ "$NEW" == N ]]; then
+    replicas=2
+    if [[ "$WORKER_COUNT" == 0 ]]; then replicas=1; fi
+    kubectl -n kube-system scale deployment cilium-operator --replicas="$replicas"
+  fi
   echo "⏳ Esperando a que los nodos y Cilium estén Ready..."
   kubectl -n kube-system rollout status daemonset/cilium --timeout=300s
   kubectl -n kube-system rollout status deployment/cilium-operator --timeout=180s
 fi
 
-PHASE="validar los nodos y CoreDNS"
-kubectl wait --for=condition=Ready nodes --all --timeout=120s
+if [[ "$NEW" == S || "$DO_CILIUM" == S ]]; then
+  PHASE="validar los nodos y CoreDNS"
+  kubectl wait --for=condition=Ready nodes --all --timeout=120s
 
-kubectl -n kube-system rollout status deployment/coredns --timeout=180s
-if [[ "$INSTALL_CILIUM" == S ]]; then
-  PHASE="validar GatewayClass de Cilium"
-  kubectl wait --for=condition=Accepted gatewayclass/cilium --timeout=120s
+  kubectl -n kube-system rollout status deployment/coredns --timeout=180s
+  if [[ "$INSTALL_CILIUM" == S ]]; then
+    PHASE="validar GatewayClass de Cilium"
+    kubectl wait --for=condition=Accepted gatewayclass/cilium --timeout=120s
+  fi
 fi
-
 # 5. Usar el CIDR real y excluir direcciones ocupadas en la red de Docker.
-if [[ "$INSTALL_LB" == S ]]; then
+if [[ "$DO_LB" == S ]]; then
   PHASE="calcular el rango de LoadBalancer"
   docker network inspect kind > "$WORK/network.json"
   pool() {
@@ -306,14 +555,20 @@ PYTHON
   }
   defaults="$(pool)"
   read -r DOCKER_SUBNET DEFAULT_START DEFAULT_STOP <<< "$defaults"
-  echo "🌐 Subred Docker kind: $DOCKER_SUBNET"
-  while true; do
-    read -r -p "IP inicial [$DEFAULT_START]: " LB_START
-    read -r -p "IP final [$DEFAULT_STOP]: " LB_STOP
-    LB_START="${LB_START:-$DEFAULT_START}"
-    LB_STOP="${LB_STOP:-$DEFAULT_STOP}"
-    pool "$LB_START" "$LB_STOP" && break
-  done
+  if [[ -n "$LB_START" ]]; then
+    pool "$LB_START" "$LB_STOP"
+  elif [[ "$INTERACTIVE" == N ]]; then
+    LB_START=$DEFAULT_START LB_STOP=$DEFAULT_STOP
+  else
+    echo "🌐 Subred Docker kind: $DOCKER_SUBNET"
+    while true; do
+      read -r -p "IP inicial [$DEFAULT_START]: " LB_START
+      read -r -p "IP final [$DEFAULT_STOP]: " LB_STOP
+      LB_START="${LB_START:-$DEFAULT_START}"
+      LB_STOP="${LB_STOP:-$DEFAULT_STOP}"
+      pool "$LB_START" "$LB_STOP" && break
+    done
+  fi
 
   PHASE="aplicar el pool y la política L2"
   kubectl apply -f - <<EOF
@@ -336,21 +591,26 @@ spec:
   externalIPs: true
   loadBalancerIPs: true
 EOF
+  kubectl wait --for=condition=cilium.io/PoolConflict=False ciliumloadbalancerippool/kubecafe-docker-pool --timeout=60s
+  save_plan
   echo "✅ Pool LoadBalancer configurado: ${LB_START} - ${LB_STOP}"
 fi
 
 # 6. Instalar metrics-server (con --kubelet-insecure-tls para Kind)
-if [[ "$INSTALL_METRICS" == "S" ]]; then
+if [[ "$DO_METRICS" == "S" ]]; then
   echo ""
   echo "📊 Instalando metrics-server para Kind..."
   PHASE="instalar metrics-server"
   kubectl apply -f "$WORK/metrics.yaml"
-  kubectl -n kube-system patch deployment metrics-server --type='json' \
+  kubectl -n kube-system scale deployment metrics-server --replicas=1
+  if ! kubectl -n kube-system get deployment metrics-server -o jsonpath='{.spec.template.spec.containers[0].args}' | grep -F -- --kubelet-insecure-tls >/dev/null; then
+    kubectl -n kube-system patch deployment metrics-server --type='json' \
     -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+  fi
 fi
 
 # 7. Instalar Headlamp (LoadBalancer si Cilium LB está activo, o NodePort)
-if [[ "$INSTALL_HEADLAMP" == "S" ]]; then
+if [[ "$DO_HEADLAMP" == "S" ]]; then
   echo ""
   echo "🖥️  Instalando consola visual Headlamp..."
   PHASE="instalar Headlamp"
@@ -364,17 +624,18 @@ if [[ "$INSTALL_HEADLAMP" == "S" ]]; then
     --namespace kube-system \
     --set service.type="$HL_SVC_TYPE"
 
-  if [[ "$HL_SVC_TYPE" == LoadBalancer ]]; then
+  if [[ "$HL_SVC_TYPE" == LoadBalancer && -n "$(kubectl -n kube-system get svc headlamp -o jsonpath='{.spec.ports[0].nodePort}')" ]]; then
     kubectl patch svc headlamp -n kube-system --type=json \
       -p='[{"op":"replace","path":"/spec/allocateLoadBalancerNodePorts","value":false},{"op":"remove","path":"/spec/ports/0/nodePort"}]'
   fi
+  kubectl -n kube-system scale deployment headlamp --replicas=1
   kubectl -n kube-system rollout status deployment/headlamp --timeout=180s
   if [[ "$HL_SVC_TYPE" == LoadBalancer ]]; then
     kubectl -n kube-system wait svc/headlamp --for=jsonpath='{.status.loadBalancer.ingress[0].ip}' --timeout=120s
   fi
 fi
 
-if [[ "$INSTALL_METRICS" == S ]]; then
+if [[ "$DO_METRICS" == S ]]; then
   PHASE="validar metrics-server"
   kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
   kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=120s
@@ -385,13 +646,8 @@ if [[ "$INSTALL_METRICS" == S ]]; then
   done
 fi
 
-PHASE="resumir el laboratorio"
+PHASE="validar el laboratorio"
+diagnose
 kubectl get nodes -o wide
-if [[ "$INSTALL_HEADLAMP" == S ]]; then
-  kubectl get svc headlamp -n kube-system
-  echo "Para abrir http://localhost:8080 deja este túnel activo:"
-  echo "kubectl --context kind-$CLUSTER_NAME -n kube-system port-forward svc/headlamp 8080:80"
-  echo "En otra terminal, solicita un token temporal de lectura. No lo compartas:"
-  echo "kubectl --context kind-$CLUSTER_NAME -n kube-system create token headlamp --duration=2h"
-fi
+if [[ "$INSTALL_HEADLAMP" == S ]]; then access; fi
 echo "🎉 ¡Clúster '$CLUSTER_NAME' listo para KubeCafé!"
