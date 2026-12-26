@@ -139,7 +139,8 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 
 | Componente | Namespace | Qué instala y para qué sirve | Detalles / Notas |
 | :--- | :--- | :--- | :--- |
-| **`cilium`** | `kube-system` | Reemplaza la red por defecto por **Cilium CNI (eBPF)** e instala los CRDs de **Gateway API** (`GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, `ReferenceGrant`, `BackendTLSPolicy`, `TLSRoute`). | v1.20.5 · Gateway API v1.6.3. Cambiar de CNI exige recrear el clúster. |
+| **`cilium`** | `kube-system` | Reemplaza la red por defecto por **Cilium CNI (eBPF)** e instala los CRDs de **Gateway API** (`GatewayClass`, `Gateway`, `HTTPRoute`, `GRPCRoute`, `ReferenceGrant`, `BackendTLSPolicy`, `TLSRoute`). | v1.20.5 · Gateway API v1.6.3. Activable con `--cni cilium` (por defecto). Cambiar de CNI exige recrear el clúster. |
+| **`calico`** | `kube-system` | Alternativa de red **Calico CNI** (`calico-node` + `calico-kube-controllers`) con soporte nativo de **`NetworkPolicy`**. **No habilita** LoadBalancer (Cilium L2) ni CRDs de Gateway API. | v3.33.1 (`podSubnet: 192.168.0.0/16`). Activable con `--cni calico`. Headlamp queda como `NodePort`. |
 | **`loadbalancer`** | `kube-system` | Calcula un rango IPv4 libre en la red Docker `kind` y crea `CiliumLoadBalancerIPPool` (`kubecafe-docker-pool`) y `CiliumL2AnnouncementPolicy` (`kubecafe-l2-policy`). | Requiere **Cilium**. Puedes fijar el rango con `--lb-start` y `--lb-stop`. |
 | **`metrics-server`** | `kube-system` | Instala **Metrics Server** con `--kubelet-insecure-tls` (necesario en Kind) para habilitar `kubectl top nodes` / `pods` y HPA. | v0.9.2 · 1 réplica para ahorrar memoria. |
 | **`headlamp`** | `kube-system` | Despliega la consola visual **Headlamp** (`LoadBalancer` si hay Cilium LB, si no `NodePort`) con acceso de solo lectura (`ClusterRole/view`). | v0.46.0 · Incluye el rol adicional de solo lectura **`kubecafe-headlamp-readonly-extras`** para ver **Gateway API**, **CRDs** y recursos de **Cilium** sin permisos de escritura. |
@@ -153,6 +154,23 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 | **`argocd`** | `argocd` | `deployment/argocd-server` *(vía `port-forward`)* | Despliega los manifiestos oficiales estables de **Argo CD** (`--server-side`) para practicar **GitOps** sincronizando aplicaciones desde tu Fork de GitHub. | [Argo CD CAPA](https://github.com/edwinbermudez91/argocd) |
 | **`harbor`** | `harbor` | **`NodePort :30002`** (`http://harbor.local:30002`) | Instala **Harbor Registry** privado vía Helm con **Trivy integrado** para escanear imágenes (`trivy.enabled=true`). Usa TLS deshabilitado en local y contraseña desde **`$HARBOR_PASSWORD`** (por defecto `Harbor12345`). | [Instalar Harbor](../../proyecto-final/registry/install-harbor.md) |
 | **`trivy`** | `trivy-system` | CRD `VulnerabilityReport` vía `kubectl` | Instala **Trivy Operator** (Aqua Security) **acotado al namespace `default`** (`targetNamespaces="default"`) y con `ignoreUnfixed=true` para detectar vulnerabilidades sin saturar la RAM del equipo. | [Blindando Kubernetes](https://github.com/edwinbermudez91/blindando-kubernetes) |
+
+> [!NOTE]
+> **Selector de versiones (últimas 3 curadas + manual):**
+> En modo interactivo (`personalizado` o `[5] Instalar componente`), puedes elegir entre **3 versiones probadas** (con `[1]` recomendada del curso por defecto) o escribir una manual. También puedes fijarlas por CLI:
+>
+> | Producto | Bandera CLI | `[1]` Recomendada | `[2]` Alternativa | `[3]` Previa |
+> | :--- | :--- | :--- | :--- | :--- |
+> | **Kubernetes (Kind)** | `--k8s-version` | `v1.36.4` | `v1.35.8` | `v1.34.11` |
+> | **Cilium** | `--cilium-version` | `1.20.5` | `1.20.4` | `1.20.3` |
+| **Calico** | `--calico-version` | `v3.33.1` | `v3.32.4` | `v3.32.3` |
+> | **Gateway API** | `--gateway-version` | `v1.6.3` | `v1.7.0` | `v1.7.1` |
+> | **metrics-server** | `--metrics-version` | `v0.9.2` | `v0.9.1` | `v0.9.0` |
+> | **Headlamp** | `--headlamp-version` | `0.46.0` | `0.45.0` | `0.44.0` |
+> | **Prometheus / Grafana** | `--prometheus-version` | `94.2.0` | `94.1.0` | `94.0.0` |
+> | **Argo CD** | `--argocd-version` | `v3.6.7` | `v3.5.13` | `v3.4.19` |
+> | **Harbor (chart)** | `--harbor-version` | `1.20.0` | `1.19.5` | `1.18.6` |
+> | **Trivy Operator (chart)** | `--trivy-version` | `0.39.0` | `0.38.1` | `0.37.0` |
 
 > [!NOTE]
 > **Variables de entorno opcionales:**

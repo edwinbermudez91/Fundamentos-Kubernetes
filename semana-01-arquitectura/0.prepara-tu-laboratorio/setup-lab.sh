@@ -166,11 +166,20 @@ run_kind() {
   { kind "$@" 2>&1 1>&3 | sed -e '/^using docker due to KIND_EXPERIMENTAL_PROVIDER$/d' -e '/^No kind clusters found\.$/d' >&2; } 3>&1
 }
 
-NODE_IMAGE=kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+NODE_IMAGE_DEFAULT=kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
+NODE_IMAGE="$NODE_IMAGE_DEFAULT"
+K8S_VERSION_DEFAULT=v1.36.4
+K8S_VERSION="$K8S_VERSION_DEFAULT"
 CILIUM_VERSION=1.20.5
+CALICO_VERSION=v3.33.1
 GATEWAY_VERSION=v1.6.3
 METRICS_VERSION=v0.9.2
 HEADLAMP_VERSION=0.46.0
+PROMETHEUS_VERSION=94.2.0
+ARGOCD_VERSION=v3.6.7
+HARBOR_VERSION=1.20.0
+TRIVY_VERSION=0.39.0
+CUSTOM_VERSIONS=N
 PROMETHEUS_NS=monitoring
 PROMETHEUS_RELEASE=kube-prometheus-stack
 ARGOCD_NS=argocd
@@ -178,6 +187,46 @@ HARBOR_NS=harbor
 TRIVY_NS=trivy-system
 PHASE="comprobar el entorno"
 CREATED=N
+
+validate_version() {
+  local label="$1" val="$2"
+  if [[ "$val" == "stable" && "$label" == "Argo CD" ]]; then return 0; fi
+  if [[ ! "$val" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9._-]+)?$ ]]; then
+    fail "Versión inválida para $label: '$val'."
+  fi
+}
+
+apply_k8s_version() {
+  local ver="$1"
+  [[ "$ver" == v* ]] || ver="v$ver"
+  validate_version "Kubernetes" "$ver"
+  K8S_VERSION="$ver"
+  if [[ "$ver" == "$K8S_VERSION_DEFAULT" ]]; then
+    NODE_IMAGE="$NODE_IMAGE_DEFAULT"
+  else
+    NODE_IMAGE="kindest/node:$ver"
+    CUSTOM_VERSIONS=S
+  fi
+}
+
+# Selector de las últimas 3 versiones curadas (+ entrada manual opcional).
+pick_version() {
+  local label="$1" v1="$2" v2="$3" v3="$4"
+  local choice ver
+  choice="$(pick_item "Versión de $label" \
+    "$v1 · Recomendada (curso)" \
+    "$v2 · Alternativa reciente" \
+    "$v3 · Previa compatible" \
+    "Otra versión (manual)")"
+  if [[ "$choice" == "Otra versión (manual)" ]]; then
+    read -r -p "  ${bold}Versión de $label [$v1] ›${reset} " ver
+    ver="${ver:-$v1}"
+  else
+    ver="${choice%% *}"
+  fi
+  validate_version "$label" "$ver"
+  echo "$ver"
+}
 
 fail() {
   echo "❌ Error al $PHASE. $*" >&2
@@ -238,6 +287,7 @@ KubeCafé Lab Manager v$SCRIPT_VERSION · sin argumentos abre el menú interacti
 Comandos principales:
   create | recreate   Crea o recrea el clúster Kind (requiere confirmación al recrear).
                       Opciones: --profile basico|completo|personalizado
+                                --cni cilium|calico|kindnet
                                 --workers N | --cilium|--no-cilium | --lb|--no-lb
                                 --metrics|--no-metrics | --headlamp|--no-headlamp
                                 --lb-start IPv4 --lb-stop IPv4
@@ -252,11 +302,23 @@ Comandos principales:
   delete              Elimina un clúster (pide escribir: ELIMINAR <nombre>).
 
 Componentes válidos (--component):
-  Base (curso):   cilium, loadbalancer, metrics-server, headlamp
+  Base (curso):   cilium, calico, loadbalancer, metrics-server, headlamp
   Extras (v1.4):  prometheus, grafana (NodePort :30300, namespace monitoring)
                   argocd (namespace argocd)
                   harbor (NodePort :30002, namespace harbor, incluye Trivy)
                   trivy  (trivy-operator en trivy-system, acotado a default)
+
+Opciones de versión (opcionales · por defecto usa las recomendadas del curso):
+  --k8s-version V        Imagen de Kind (ej. v1.36.4, v1.35.8, v1.34.11).
+  --cilium-version V     Chart de Cilium (ej. 1.20.5, 1.20.4, 1.20.3).
+  --calico-version V     Manifiesto de Calico (ej. v3.33.1, v3.32.4, v3.32.3).
+  --gateway-version V    CRDs Gateway API (ej. v1.6.3, v1.7.0, v1.7.1).
+  --metrics-version V    metrics-server (ej. v0.9.2, v0.9.1, v0.9.0).
+  --headlamp-version V   Chart de Headlamp (ej. 0.46.0, 0.45.0, 0.44.0).
+  --prometheus-version V Chart kube-prometheus-stack (ej. 94.2.0, 94.1.0, 94.0.0).
+  --argocd-version V     Manifiesto Argo CD (ej. v3.6.7, v3.5.13, v3.4.19 o stable).
+  --harbor-version V     Chart de Harbor (ej. 1.20.0, 1.19.5, 1.18.6).
+  --trivy-version V      Chart trivy-operator (ej. 0.39.0, 0.38.1, 0.37.0).
 
 Opciones comunes:
   --name NOMBRE   Nombre del clúster (por defecto: kubecafe).
@@ -278,12 +340,15 @@ PROFILE=""
 DRY=N
 INTERACTIVE=N
 LB_START="" LB_STOP=""
+CNI=""
 WORKER_COUNT="" INSTALL_CILIUM="" INSTALL_LB="" INSTALL_METRICS="" INSTALL_HEADLAMP=""
 while (( $# )); do
   case "$1" in
     --help|-h) usage; exit 0 ;;
     --dry-run) DRY=S ;;
-    --name|--component|--week|--output|--workers|--profile|--lb-start|--lb-stop)
+    --name|--component|--week|--output|--workers|--profile|--cni|--lb-start|--lb-stop|\
+    --k8s-version|--cilium-version|--calico-version|--gateway-version|--metrics-version|--headlamp-version|\
+    --prometheus-version|--argocd-version|--harbor-version|--trivy-version)
       [[ -n "${2:-}" && "$2" != --* ]] || fail "Falta el valor de $1."
       case "$1" in
         --name) CLUSTER_NAME=$2 ;;
@@ -292,8 +357,19 @@ while (( $# )); do
         --output) OUTPUT_FILE=$2 ;;
         --workers) WORKER_COUNT=$2 ;;
         --profile) PROFILE=$2 ;;
+        --cni) CNI=$2 ;;
         --lb-start) LB_START=$2 ;;
         --lb-stop) LB_STOP=$2 ;;
+        --k8s-version) apply_k8s_version "$2" ;;
+        --cilium-version) validate_version "Cilium" "$2"; CILIUM_VERSION=$2; CUSTOM_VERSIONS=S ;;
+        --calico-version) validate_version "Calico" "$2"; CALICO_VERSION=$2; CUSTOM_VERSIONS=S ;;
+        --gateway-version) validate_version "Gateway API" "$2"; GATEWAY_VERSION=$2; CUSTOM_VERSIONS=S ;;
+        --metrics-version) validate_version "metrics-server" "$2"; METRICS_VERSION=$2; CUSTOM_VERSIONS=S ;;
+        --headlamp-version) validate_version "Headlamp" "$2"; HEADLAMP_VERSION=$2; CUSTOM_VERSIONS=S ;;
+        --prometheus-version) validate_version "Prometheus/Grafana" "$2"; PROMETHEUS_VERSION=$2; CUSTOM_VERSIONS=S ;;
+        --argocd-version) validate_version "Argo CD" "$2"; ARGOCD_VERSION=$2; CUSTOM_VERSIONS=S ;;
+        --harbor-version) validate_version "Harbor" "$2"; HARBOR_VERSION=$2; CUSTOM_VERSIONS=S ;;
+        --trivy-version) validate_version "Trivy Operator" "$2"; TRIVY_VERSION=$2; CUSTOM_VERSIONS=S ;;
       esac
       shift ;;
     --cilium) INSTALL_CILIUM=S ;;
@@ -442,9 +518,26 @@ menu() {
   if [[ "$ACTION" == install || "$ACTION" == repair ]]; then
     local c_pick
     c_pick="$(pick_item "Selecciona un componente" \
-      "metrics-server" "headlamp" "cilium" "loadbalancer" \
+      "metrics-server" "headlamp" "cilium" "calico" "loadbalancer" \
       "prometheus" "grafana" "argocd" "harbor" "trivy")"
     COMPONENT="$c_pick"
+    if [[ "$ACTION" == install && "$COMPONENT" != loadbalancer ]]; then
+      local use_default
+      use_default="$(ask_yes_no "  ¿Usar la versión recomendada del curso? [S/n]: ")"
+      if [[ "$use_default" == N ]]; then
+        case "$COMPONENT" in
+          cilium) CILIUM_VERSION="$(pick_version "Cilium" "1.20.5" "1.20.4" "1.20.3")" ;;
+          calico) CALICO_VERSION="$(pick_version "Calico" "v3.33.1" "v3.32.4" "v3.32.3")" ;;
+          metrics-server) METRICS_VERSION="$(pick_version "metrics-server" "v0.9.2" "v0.9.1" "v0.9.0")" ;;
+          headlamp) HEADLAMP_VERSION="$(pick_version "Headlamp" "0.46.0" "0.45.0" "0.44.0")" ;;
+          prometheus|grafana) PROMETHEUS_VERSION="$(pick_version "kube-prometheus-stack" "94.2.0" "94.1.0" "94.0.0")" ;;
+          argocd) ARGOCD_VERSION="$(pick_version "Argo CD" "v3.6.7" "v3.5.13" "v3.4.19")" ;;
+          harbor) HARBOR_VERSION="$(pick_version "Harbor" "1.20.0" "1.19.5" "1.18.6")" ;;
+          trivy) TRIVY_VERSION="$(pick_version "Trivy Operator" "0.39.0" "0.38.1" "0.37.0")" ;;
+        esac
+        CUSTOM_VERSIONS=S
+      fi
+    fi
   fi
 
   if [[ "$ACTION" == create || "$ACTION" == recreate ]]; then
@@ -462,28 +555,72 @@ profile() {
   case "$PROFILE" in
     basico)
       WORKER_COUNT=${WORKER_COUNT:-0}
+      if [[ -z "$CNI" && "$INSTALL_CILIUM" != S ]]; then CNI=kindnet; fi
       INSTALL_CILIUM=${INSTALL_CILIUM:-N}
       INSTALL_HEADLAMP=${INSTALL_HEADLAMP:-N} ;;
-    completo) ;;
+    completo)
+      if [[ -z "$CNI" && "$INSTALL_CILIUM" != N ]]; then CNI=cilium; fi ;;
     personalizado)
       if [[ "$INTERACTIVE" == S ]]; then
         read -r -p "Workers (0 = solo control plane) [2]: " WORKER_COUNT
-        INSTALL_CILIUM="$(ask_yes_no "¿Instalar Cilium y Gateway API? [S/n]: ")"
-        if [[ "$INSTALL_CILIUM" == S ]]; then
-          INSTALL_LB="$(ask_yes_no "¿Configurar LoadBalancer? [S/n]: ")"
+        if [[ -z "$CNI" && -z "$INSTALL_CILIUM" ]]; then
+          local cni_pick
+          cni_pick="$(pick_item "Selecciona el CNI (red del clúster)" \
+            "cilium · Recomendada (Gateway API + LoadBalancer)" \
+            "calico · Alternativa (NetworkPolicy, sin LoadBalancer Cilium)" \
+            "kindnet · Red nativa de Kind (ligera)")"
+          CNI="${cni_pick%% *}"
+        fi
+        if [[ "$CNI" == cilium || "$INSTALL_CILIUM" == S ]]; then
+          INSTALL_LB="$(ask_yes_no "¿Configurar LoadBalancer (Cilium L2)? [S/n]: ")"
         fi
         INSTALL_METRICS="$(ask_yes_no "¿Instalar metrics-server? [S/n]: ")"
         INSTALL_HEADLAMP="$(ask_yes_no "¿Instalar Headlamp? [S/n]: ")"
+        if [[ "$(ask_yes_no "¿Usar las versiones recomendadas del curso? [S/n]: ")" == N ]]; then
+          apply_k8s_version "$(pick_version "Kubernetes (Kind)" "v1.36.4" "v1.35.8" "v1.34.11")"
+          if [[ "$CNI" == cilium || "$INSTALL_CILIUM" == S ]]; then
+            CILIUM_VERSION="$(pick_version "Cilium" "1.20.5" "1.20.4" "1.20.3")"
+            GATEWAY_VERSION="$(pick_version "Gateway API" "v1.6.3" "v1.7.0" "v1.7.1")"
+          elif [[ "$CNI" == calico ]]; then
+            CALICO_VERSION="$(pick_version "Calico" "v3.33.1" "v3.32.4" "v3.32.3")"
+          fi
+          if [[ "$INSTALL_METRICS" == S ]]; then
+            METRICS_VERSION="$(pick_version "metrics-server" "v0.9.2" "v0.9.1" "v0.9.0")"
+          fi
+          if [[ "$INSTALL_HEADLAMP" == S ]]; then
+            HEADLAMP_VERSION="$(pick_version "Headlamp" "0.46.0" "0.45.0" "0.44.0")"
+          fi
+          CUSTOM_VERSIONS=S
+        fi
       fi ;;
     *) fail "Perfil desconocido: $PROFILE." ;;
   esac
+  # Compatibilidad con banderas --cilium / --no-cilium y normalización de CNI.
+  if [[ -z "$CNI" ]]; then
+    if [[ "$INSTALL_CILIUM" == N ]]; then
+      CNI=kindnet
+    else
+      CNI=cilium
+    fi
+  fi
+  case "$CNI" in
+    cilium) INSTALL_CILIUM=S ;;
+    calico)
+      [[ "$INSTALL_CILIUM" != S ]] || fail "No combines --cilium con --cni calico."
+      [[ "$INSTALL_LB" != S ]] || fail "LoadBalancer (Cilium L2) requiere --cni cilium."
+      INSTALL_CILIUM=N
+      INSTALL_LB=N ;;
+    kindnet)
+      [[ "$INSTALL_CILIUM" != S ]] || fail "No combines --cilium con --cni kindnet."
+      INSTALL_CILIUM=N ;;
+    *) fail "CNI inválido: $CNI. Usa cilium, calico o kindnet." ;;
+  esac
   WORKER_COUNT=${WORKER_COUNT:-2}
-  INSTALL_CILIUM=${INSTALL_CILIUM:-S}
   INSTALL_LB=${INSTALL_LB:-$INSTALL_CILIUM}
   INSTALL_METRICS=${INSTALL_METRICS:-S}
   INSTALL_HEADLAMP=${INSTALL_HEADLAMP:-S}
   [[ "$WORKER_COUNT" =~ ^(0|[1-9][0-9]*)$ ]] || fail "Los workers deben ser un entero no negativo."
-  [[ "$INSTALL_LB" == N || "$INSTALL_CILIUM" == S ]] || fail "LoadBalancer requiere Cilium."
+  [[ "$INSTALL_LB" == N || "$CNI" == cilium ]] || fail "LoadBalancer (Cilium L2) requiere --cni cilium."
   if [[ -n "$LB_START$LB_STOP" ]]; then
     [[ -n "$LB_START" && -n "$LB_STOP" && "$INSTALL_LB" == S ]] || fail "Indica ambos extremos y activa LoadBalancer."
   fi
@@ -499,10 +636,27 @@ profile() {
     field "Topología" "1 control plane + $WORKER_COUNT workers"
   fi
   section "Componentes del perfil"
-  feature "Cilium y Gateway API" "$INSTALL_CILIUM"
-  feature "LoadBalancer" "$INSTALL_LB"
+  if [[ "$CNI" == calico ]]; then
+    feature "Calico CNI (sin LB Cilium)" "S"
+    feature "LoadBalancer" "N"
+  else
+    feature "Cilium y Gateway API" "$INSTALL_CILIUM"
+    feature "LoadBalancer" "$INSTALL_LB"
+  fi
   feature "Metrics Server" "$INSTALL_METRICS"
   feature "Headlamp" "$INSTALL_HEADLAMP"
+  if [[ "$CUSTOM_VERSIONS" == S ]]; then
+    section "Versiones seleccionadas (personalizadas)" "$warning"
+    field "Kubernetes" "$K8S_VERSION"
+    if [[ "$CNI" == cilium ]]; then
+      field "Cilium" "$CILIUM_VERSION"
+      field "Gateway API" "$GATEWAY_VERSION"
+    elif [[ "$CNI" == calico ]]; then
+      field "Calico" "$CALICO_VERSION"
+    fi
+    if [[ "$INSTALL_METRICS" == S ]]; then field "Metrics Server" "$METRICS_VERSION"; fi
+    if [[ "$INSTALL_HEADLAMP" == S ]]; then field "Headlamp" "$HEADLAMP_VERSION"; fi
+  fi
   if [[ -n "$LB_START" ]]; then field "Rango IPv4" "$LB_START – $LB_STOP"; fi
 }
 
@@ -518,7 +672,8 @@ connect() {
 # El ConfigMap describe lo esperado aunque desaparezca un Deployment.
 save_plan() {
   kubectl -n kube-system create configmap kubecafe-lab \
-    --from-literal=workers="$WORKER_COUNT" --from-literal=cilium="$INSTALL_CILIUM" \
+    --from-literal=workers="$WORKER_COUNT" --from-literal=cni="$CNI" \
+    --from-literal=cilium="$INSTALL_CILIUM" \
     --from-literal=lb="$INSTALL_LB" --from-literal=metrics="$INSTALL_METRICS" \
     --from-literal=headlamp="$INSTALL_HEADLAMP" --from-literal=start="$LB_START" \
     --from-literal=stop="$LB_STOP" --dry-run=client -o yaml | kubectl apply -f -
@@ -531,20 +686,34 @@ present() {
 
 load_plan() {
   local plan
-  plan="$(kubectl -n kube-system get cm kubecafe-lab --ignore-not-found -o jsonpath='{.data.workers}|{.data.cilium}|{.data.lb}|{.data.metrics}|{.data.headlamp}|{.data.start}|{.data.stop}')"
+  plan="$(kubectl -n kube-system get cm kubecafe-lab --ignore-not-found -o jsonpath='{.data.workers}|{.data.cilium}|{.data.lb}|{.data.metrics}|{.data.headlamp}|{.data.start}|{.data.stop}|{.data.cni}')"
   if [[ -n "$plan" ]]; then
-    IFS='|' read -r WORKER_COUNT INSTALL_CILIUM INSTALL_LB INSTALL_METRICS INSTALL_HEADLAMP LB_START LB_STOP <<< "$plan"
+    IFS='|' read -r WORKER_COUNT INSTALL_CILIUM INSTALL_LB INSTALL_METRICS INSTALL_HEADLAMP LB_START LB_STOP CNI <<< "$plan"
     [[ "$WORKER_COUNT" =~ ^(0|[1-9][0-9]*)$ && "$INSTALL_CILIUM$INSTALL_LB$INSTALL_METRICS$INSTALL_HEADLAMP" =~ ^[SN]{4}$ ]] || fail "Configuración kubecafe-lab inválida."
+    if [[ -z "$CNI" ]]; then
+      if [[ "$INSTALL_CILIUM" == S ]]; then
+        CNI=cilium
+      elif [[ "$(present daemonset/calico-node)" == S ]]; then
+        CNI=calico
+      else
+        CNI=kindnet
+      fi
+    fi
   else
     echo "Sin perfil guardado. Comprobando los componentes detectados."
     WORKER_COUNT=$(run_kind get nodes --name "$CLUSTER_NAME" | grep -c worker || true)
     INSTALL_CILIUM=$(present daemonset/cilium)
     INSTALL_LB=N
     if [[ "$INSTALL_CILIUM" == S ]]; then
+      CNI=cilium
       INSTALL_LB=$(present ciliumloadbalancerippool/kubecafe-docker-pool)
       if [[ "$INSTALL_LB" == S ]]; then
         read -r LB_START LB_STOP <<< "$(kubectl get ciliumloadbalancerippool kubecafe-docker-pool --ignore-not-found -o jsonpath='{.spec.blocks[0].start}{" "}{.spec.blocks[0].stop}')"
       fi
+    elif [[ "$(present daemonset/calico-node)" == S ]]; then
+      CNI=calico
+    else
+      CNI=kindnet
     fi
     INSTALL_METRICS=$(present deployment/metrics-server)
     INSTALL_HEADLAMP=$(present deployment/headlamp)
@@ -567,6 +736,7 @@ healthy() {
     coredns) ready deployment/coredns ;;
     cilium) ready daemonset/cilium && ready deployment/cilium-operator &&
       [[ "$(kubectl get gatewayclass cilium --ignore-not-found -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}' 2>/dev/null)" == True ]] ;;
+    calico) ready daemonset/calico-node && ready deployment/calico-kube-controllers ;;
     loadbalancer)
       kubectl get ciliuml2announcementpolicy kubecafe-l2-policy >/dev/null 2>&1 &&
       [[ "$(kubectl get ciliumloadbalancerippool kubecafe-docker-pool --ignore-not-found -o jsonpath='{.status.conditions[?(@.type=="cilium.io/PoolConflict")].status}' 2>/dev/null)" == False ]] ;;
@@ -595,6 +765,7 @@ diagnose() {
   local item failures=0 total=0 done_cnt=0
   local items=(nodes coredns)
   [[ "$INSTALL_CILIUM" == N ]] || items+=(cilium)
+  [[ "$CNI" != calico ]] || items+=(calico)
   [[ "$INSTALL_LB" == N ]] || items+=(loadbalancer)
   [[ "$INSTALL_METRICS" == N ]] || items+=(metrics-server)
   [[ "$INSTALL_HEADLAMP" == N ]] || items+=(headlamp)
@@ -814,10 +985,16 @@ verify_week() {
       chk "CoreDNS OK" healthy coredns
       ;;
     03)
-      chk "Cilium CNI OK" healthy cilium
-      chk "Gateway API CRDs" kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io
-      chk "LoadBalancer IPPool OK" healthy loadbalancer
-      chk "CoreDNS OK" healthy coredns
+      if [[ "$CNI" == calico ]]; then
+        chk "Calico CNI OK" healthy calico
+        chk "CoreDNS OK" healthy coredns
+        echo "  ℹ️  Con CNI Calico no se habilita LoadBalancer (Cilium L2) ni GatewayClass cilium."
+      else
+        chk "Cilium CNI OK" healthy cilium
+        chk "Gateway API CRDs" kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io
+        chk "LoadBalancer IPPool OK" healthy loadbalancer
+        chk "CoreDNS OK" healthy coredns
+      fi
       ;;
     04)
       chk "StorageClass por defecto" kubectl get sc -o jsonpath='{.items[*].metadata.annotations.storageclass\.kubernetes\.io/is-default-class}'
@@ -837,7 +1014,11 @@ EOF
       kubectl delete pvc "$pvc" --ignore-not-found --wait=false >/dev/null 2>&1 || true
       ;;
     05)
-      chk "Cilium (NetworkPolicy) OK" healthy cilium
+      if [[ "$CNI" == calico ]]; then
+        chk "Calico (NetworkPolicy) OK" healthy calico
+      else
+        chk "Cilium (NetworkPolicy) OK" healthy cilium
+      fi
       chk "Metrics Server OK" healthy metrics-server
       chk "API RBAC (auth can-i)" kubectl auth can-i get pods
       ;;
@@ -873,6 +1054,7 @@ install_v14_component() {
       helm repo add prometheus-community https://prometheus-community.github.io/helm-charts >/dev/null 2>&1 || true
       helm repo update prometheus-community >/dev/null
       helm upgrade --install "$PROMETHEUS_RELEASE" prometheus-community/kube-prometheus-stack \
+        --version "$PROMETHEUS_VERSION" \
         --namespace "$PROMETHEUS_NS" \
         --set alertmanager.enabled=false \
         --set grafana.adminPassword="${GRAFANA_PASSWORD:-KubeCafe2026!}" \
@@ -880,14 +1062,15 @@ install_v14_component() {
         --set grafana.service.type=NodePort \
         --set grafana.service.nodePort=30300 \
         --wait --timeout=300s
-      echo "  ${good}✓${reset} Prometheus y Grafana instalados en namespace '$PROMETHEUS_NS' (Grafana NodePort :30300)."
+      echo "  ${good}✓${reset} Prometheus y Grafana ($PROMETHEUS_VERSION) instalados en namespace '$PROMETHEUS_NS' (Grafana NodePort :30300)."
       ;;
     argocd)
       PHASE="instalar Argo CD"
+      local argo_ref="$ARGOCD_VERSION"
       kubectl create namespace "$ARGOCD_NS" --dry-run=client -o yaml | kubectl apply -f -
-      kubectl apply --server-side --force-conflicts -n "$ARGOCD_NS" -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+      kubectl apply --server-side --force-conflicts -n "$ARGOCD_NS" -f "https://raw.githubusercontent.com/argoproj/argo-cd/${argo_ref}/manifests/install.yaml"
       kubectl -n "$ARGOCD_NS" rollout status deployment/argocd-server --timeout=300s
-      echo "  ${good}✓${reset} Argo CD instalado en namespace '$ARGOCD_NS'."
+      echo "  ${good}✓${reset} Argo CD ($argo_ref) instalado en namespace '$ARGOCD_NS'."
       ;;
     harbor)
       PHASE="instalar Harbor Registry"
@@ -895,6 +1078,7 @@ install_v14_component() {
       helm repo add harbor https://helm.goharbor.io >/dev/null 2>&1 || true
       helm repo update harbor >/dev/null
       helm upgrade --install harbor harbor/harbor \
+        --version "$HARBOR_VERSION" \
         --namespace "$HARBOR_NS" \
         --set expose.type=nodePort \
         --set expose.tls.enabled=false \
@@ -903,7 +1087,7 @@ install_v14_component() {
         --set harborAdminPassword="${HARBOR_PASSWORD:-Harbor12345}" \
         --set trivy.enabled=true \
         --wait --timeout=420s
-      echo "  ${good}✓${reset} Harbor instalado en namespace '$HARBOR_NS' (NodePort :30002)."
+      echo "  ${good}✓${reset} Harbor ($HARBOR_VERSION) instalado en namespace '$HARBOR_NS' (NodePort :30002)."
       ;;
     trivy)
       PHASE="instalar Trivy Operator (acotado al namespace default)"
@@ -911,6 +1095,7 @@ install_v14_component() {
       helm repo add aqua https://aquasecurity.github.io/helm-charts/ >/dev/null 2>&1 || true
       helm repo update aqua >/dev/null
       helm upgrade --install trivy-operator aqua/trivy-operator \
+        --version "$TRIVY_VERSION" \
         --namespace "$TRIVY_NS" \
         --set targetNamespaces="default" \
         --set trivy.ignoreUnfixed=true \
@@ -918,7 +1103,7 @@ install_v14_component() {
         --set nodeCollector.tolerations[0].operator="Exists" \
         --set nodeCollector.tolerations[0].effect="NoSchedule" \
         --wait --timeout=300s
-      echo "  ${good}✓${reset} Trivy Operator instalado en '$TRIVY_NS' (escaneará namespace 'default')."
+      echo "  ${good}✓${reset} Trivy Operator ($TRIVY_VERSION) instalado en '$TRIVY_NS' (escaneará namespace 'default')."
       ;;
   esac
 }
@@ -950,7 +1135,7 @@ if [[ "$ACTION" == menu ]]; then menu; fi
 [[ "$CLUSTER_NAME" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]] || fail "Nombre inválido."
 EXISTS=N
 if grep -Fxq -- "$CLUSTER_NAME" <<< "$EXISTING_CLUSTERS"; then EXISTS=S; fi
-if [[ "$ACTION" != create && "$ACTION" != recreate && -n "$PROFILE$WORKER_COUNT$INSTALL_CILIUM$INSTALL_LB$INSTALL_METRICS$INSTALL_HEADLAMP$LB_START$LB_STOP" ]]; then
+if [[ "$ACTION" != create && "$ACTION" != recreate && -n "$PROFILE$CNI$WORKER_COUNT$INSTALL_CILIUM$INSTALL_LB$INSTALL_METRICS$INSTALL_HEADLAMP$LB_START$LB_STOP" ]]; then
   fail "Las opciones del perfil son exclusivas de create y recreate."
 fi
 if [[ "$ACTION" != install && "$ACTION" != repair && -n "$COMPONENT" ]]; then
@@ -975,8 +1160,8 @@ case "$ACTION" in
   create|recreate) profile ;;
   install|repair)
     case "$COMPONENT" in
-      cilium|metrics-server|headlamp|loadbalancer|prometheus|grafana|argocd|harbor|trivy) field "Componente" "$COMPONENT" ;;
-      *) fail "Selecciona --component metrics-server, headlamp, cilium, loadbalancer, prometheus, grafana, argocd, harbor o trivy." ;;
+      cilium|calico|metrics-server|headlamp|loadbalancer|prometheus|grafana|argocd|harbor|trivy) field "Componente" "$COMPONENT" ;;
+      *) fail "Selecciona --component metrics-server, headlamp, cilium, calico, loadbalancer, prometheus, grafana, argocd, harbor o trivy." ;;
     esac ;;
 esac
 if [[ "$ACTION" != create && "$ACTION" != export-diagnostics && "$WEEK" != "00" && "$WEEK" != "06" && "$EXISTS" == N ]]; then
@@ -1089,8 +1274,10 @@ else
       echo "  ${good}✓${reset}  $COMPONENT listo ($(elapsed))."
       exit 0 ;;
     cilium|loadbalancer)
-      [[ "$INSTALL_CILIUM" == S ]] || fail "Cambiar el CNI exige recrear el clúster. Se conserva el laboratorio."
+      [[ "$CNI" == cilium ]] || fail "LoadBalancer y Gateway API (Cilium L2) requieren --cni cilium. Cambiar el CNI exige recrear el clúster."
       if [[ "$COMPONENT" == loadbalancer ]]; then INSTALL_LB=S; fi ;;
+    calico)
+      [[ "$CNI" == calico ]] || fail "Cambiar el CNI exige recrear el clúster con --cni calico. Se conserva el laboratorio." ;;
     metrics-server) INSTALL_METRICS=S ;;
     headlamp) INSTALL_HEADLAMP=S ;;
   esac
@@ -1101,14 +1288,16 @@ else
 fi
 
 # Separar el perfil deseado de los componentes que necesitan trabajo.
-DO_CILIUM=N DO_LB=N DO_METRICS=N DO_HEADLAMP=N
+DO_CILIUM=N DO_CALICO=N DO_LB=N DO_METRICS=N DO_HEADLAMP=N
 if [[ "$NEW" == S ]]; then
   DO_CILIUM=$INSTALL_CILIUM DO_LB=$INSTALL_LB DO_METRICS=$INSTALL_METRICS DO_HEADLAMP=$INSTALL_HEADLAMP
+  if [[ "$CNI" == calico ]]; then DO_CALICO=S; fi
 else
   case "$COMPONENT" in
     metrics-server) DO_METRICS=S ;;
     headlamp) DO_HEADLAMP=S ;;
     cilium) DO_CILIUM=S ;;
+    calico) DO_CALICO=S ;;
     loadbalancer)
       DO_LB=S DO_CILIUM=S DO_HEADLAMP=$INSTALL_HEADLAMP ;;
   esac
@@ -1116,7 +1305,7 @@ fi
 
 # Descarga los componentes seleccionados antes de tocar el clúster anterior.
 PHASE="preparar las dependencias"
-if [[ "$DO_CILIUM" == S || "$DO_METRICS" == S ]]; then
+if [[ "$DO_CILIUM" == S || "$DO_CALICO" == S || "$DO_METRICS" == S ]]; then
   command -v curl >/dev/null || fail "Instala curl para descargar los manifiestos."
 fi
 echo "📦 Verificando las descargas necesarias..."
@@ -1135,6 +1324,9 @@ if [[ "$DO_CILIUM" == S ]]; then
   done
   helm pull cilium --repo https://helm.cilium.io/ --version "$CILIUM_VERSION" --destination "$WORK"
 fi
+if [[ "$DO_CALICO" == S ]]; then
+  fetch "https://raw.githubusercontent.com/projectcalico/calico/$CALICO_VERSION/manifests/calico.yaml" "$WORK/calico.yaml"
+fi
 if [[ "$DO_METRICS" == S ]]; then
   fetch "https://github.com/kubernetes-sigs/metrics-server/releases/download/$METRICS_VERSION/components.yaml" "$WORK/metrics.yaml"
 fi
@@ -1149,11 +1341,17 @@ kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 EOF
 
-  if [[ "$INSTALL_CILIUM" == "S" ]]; then
+  if [[ "$CNI" == cilium ]]; then
     cat >> "$KIND_CFG" <<EOF
 networking:
   disableDefaultCNI: true
   kubeProxyMode: "none"
+EOF
+  elif [[ "$CNI" == calico ]]; then
+    cat >> "$KIND_CFG" <<EOF
+networking:
+  disableDefaultCNI: true
+  podSubnet: "192.168.0.0/16"
 EOF
   fi
 
@@ -1218,7 +1416,18 @@ if [[ "$DO_CILIUM" == S ]]; then
   kubectl -n kube-system rollout status deployment/cilium-operator --timeout=180s
 fi
 
-if [[ "$NEW" == S || "$DO_CILIUM" == S ]]; then
+# 4b. Instalar Calico CNI (sin LoadBalancer de Cilium ni Gateway API)
+if [[ "$DO_CALICO" == S ]]; then
+  echo ""
+  PHASE="instalar Calico CNI"
+  progress_bar 3 5 "Instalando Calico CNI ($CALICO_VERSION)"
+  kubectl apply -f "$WORK/calico.yaml"
+  echo "⏳ Esperando a que Calico y los nodos estén Ready..."
+  kubectl -n kube-system rollout status daemonset/calico-node --timeout=300s
+  kubectl -n kube-system rollout status deployment/calico-kube-controllers --timeout=180s
+fi
+
+if [[ "$NEW" == S || "$DO_CILIUM" == S || "$DO_CALICO" == S ]]; then
   PHASE="validar los nodos y CoreDNS"
   kubectl wait --for=condition=Ready nodes --all --timeout=120s
   kubectl -n kube-system rollout status deployment/coredns --timeout=180s
