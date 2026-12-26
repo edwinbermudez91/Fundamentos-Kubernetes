@@ -6,7 +6,7 @@
 set -Eeuo pipefail
 
 # El color es opcional. No enviar secuencias ANSI a archivos o tuberías.
-accent='' bold='' muted='' warning='' good='' bad='' purple='' reset=''
+accent='' bold='' muted='' warning='' good='' bad='' purple='' orange='' reset=''
 cols=${COLUMNS:-80}
 if [[ -t 1 ]]; then
   # Medir la salida incluso si stdin recibe respuestas por una tubería.
@@ -16,7 +16,7 @@ if [[ -t 1 ]]; then
   if [[ "${TERM:-dumb}" != dumb && -z "${NO_COLOR:-}" ]]; then
     accent=$'\033[1;36m' bold=$'\033[1m' muted=$'\033[2m'
     warning=$'\033[1;33m' good=$'\033[1;32m' bad=$'\033[1;31m'
-    purple=$'\033[1;35m' reset=$'\033[0m'
+    purple=$'\033[1;35m' orange=$'\033[1;38;5;208m' reset=$'\033[0m'
   fi
 fi
 [[ "$cols" =~ ^[1-9][0-9]*$ ]] || cols=80
@@ -57,7 +57,7 @@ print_banner() {
   if (( ${#t3} > w - 4 )); then t3="${t3:0:$((w - 7))}..."; fi
   printf '\n  %s╭%s╮%s\n' "$accent" "$line" "$reset"
   printf '  %s│%s  %s%s%s%*s%s│%s\n' "$accent" "$reset" "$bold" "$t1" "$reset" "$(( w - 3 - ${#t1} > 0 ? w - 3 - ${#t1} : 0 ))" '' "$accent" "$reset"
-  printf '  %s│%s  %s%s%s%*s%s│%s\n' "$accent" "$reset" "$purple" "$t2" "$reset" "$(( w - 2 - ${#t2} > 0 ? w - 2 - ${#t2} : 0 ))" '' "$accent" "$reset"
+  printf '  %s│%s  %s%s%s%*s%s│%s\n' "$accent" "$reset" "$orange" "$t2" "$reset" "$(( w - 2 - ${#t2} > 0 ? w - 2 - ${#t2} : 0 ))" '' "$accent" "$reset"
   printf '  %s│%s  %s%s%s%*s%s│%s\n' "$accent" "$reset" "$muted" "$t3" "$reset" "$(( w - 2 - ${#t3} > 0 ? w - 2 - ${#t3} : 0 ))" '' "$accent" "$reset"
   printf '  %s╰%s╯%s\n' "$accent" "$line" "$reset"
 }
@@ -578,14 +578,14 @@ menu() {
     pair 1 "🚀 Crear laboratorio" 2 "📊 Consultar estado" "$accent"
     pair 3 "🩺 Diagnóstico (doctor)" 4 "🌐 Verificar DNS y red" "$accent"
     pair 5 "🧩 Instalar componente" 6 "🔧 Reparar componente" "$accent"
-    pair 7 "🖥️  Accesos y consolas" 8 "📄 Exportar diagnóstico" "$accent"
+    pair 7 "💻 Accesos y consolas" 8 "📄 Exportar diagnóstico" "$accent"
 
     section "Aprendizaje por semanas" "$purple"
     pair 9 "📚 Preparar semana" 10 "🧪 Verificar semana" "$purple"
     option 14 "🧹 Limpiar semana (temporales)" "$purple"
 
     section "Mantenimiento y zona de riesgo" "$warning"
-    pair 11 "♻️  Recrear clúster" 12 "🗑️  Eliminar clúster" "$warning"
+    pair 11 "🔄 Recrear clúster" 12 "🔥 Eliminar clúster" "$warning"
     option 13 "➖ Desinstalar componente" "$warning"
 
     printf '\n  %s%s%s\n' "$muted" "$(repeat_char '─' "$(( cols >= 68 ? 64 : 34 ))")" "$reset"
