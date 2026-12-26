@@ -9,6 +9,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from PIL import Image
+
 import certificados as cert
 import integridad_certificados as integridad
 
@@ -32,6 +34,24 @@ class Emision(unittest.TestCase):
         cambio = patch.object(cert, campo, *valor)
         self.addCleanup(cambio.stop)
         return cambio.start()
+
+    def test_fondo_rechaza_tiff_renombrado_png_entero_y_png_truncado(self):
+        fondo = self.destino / "fondo.png"
+        for formato, modo in (("TIFF", "RGB"), ("TIFF", "I"), ("PNG", "I;16")):
+            with self.subTest(formato=formato, modo=modo):
+                Image.new(modo, (8, 6)).save(fondo, format=formato)
+                with self.assertRaises(ValueError):
+                    cert.validar_fondo_certificado(fondo)
+        fondo.write_bytes(cert.PLANTILLA.read_bytes()[:33])
+        with self.assertRaises(ValueError):
+            cert.validar_fondo_certificado(fondo)
+
+    def test_fondo_validado_no_se_reabre_por_ruta(self):
+        ruta = self.destino / "fondo.png"
+        Image.new("RGB", (8, 6), "red").save(ruta)
+        fondo = cert.validar_fondo_certificado(ruta)
+        ruta.unlink()
+        self.assertEqual(fondo.getRGBData(), bytes([255, 0, 0]) * 48)
 
     def test_edicion_publicada(self):
         self.edicion.return_value = "1.2.3"

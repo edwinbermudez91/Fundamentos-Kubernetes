@@ -209,6 +209,8 @@ from PIL import Image
 from pathlib import Path
 import sys
 root = Path(sys.argv[1])
+Image.new("I;16", (640, 360)).save(root / "entera.png")
+Image.new("I", (640, 360)).save(root / "renombrada.png", format="TIFF")
 for i, name in enumerate(['sello-capitan-k8s', 'argocd-synced', 'bonus', 'tiny']):
     image = Image.new("RGB", (16, 16) if name == "tiny" else (640, 360), (30, 50, 40 * i))
     image.save(root / (name + ".png"))
@@ -229,6 +231,10 @@ for i, name in enumerate(['sello-capitan-k8s', 'argocd-synced', 'bonus', 'tiny']
   assert.strictEqual(arquitecto.points, 650, 'Las capturas obligatorias no acreditan el bonus');
   fs.writeFileSync(evidence('bonus-hpa'), 'png');
   assert.strictEqual(progress().points, 650, 'Rechazar texto con extensión de imagen');
+  for (const archivo of ['entera', 'renombrada']) {
+    fs.copyFileSync(reference(archivo), evidence('bonus-hpa'));
+    assert.strictEqual(progress().points, 650, 'Rechazar captura ' + archivo);
+  }
   fs.copyFileSync(reference('tiny'), evidence('bonus-hpa'));
   assert.strictEqual(progress().points, 650, 'Una miniatura no acredita el bonus');
   fs.copyFileSync(evidence('argocd-synced'), evidence('bonus-hpa'));
