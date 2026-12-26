@@ -3,7 +3,48 @@
 # Crea un clúster Kind multi-nodo con Cilium CNI, Gateway API CRDs, metrics-server y LoadBalancer IPPool.
 set -Eeuo pipefail
 
-echo "☕ KubeCafé · Laboratorio local v1.2"
+# El color es opcional. No enviar secuencias ANSI a archivos o tuberías.
+accent='' bold='' muted='' warning='' good='' reset=''
+cols=${COLUMNS:-80}
+if [[ -t 1 ]]; then
+  # Medir la salida incluso si stdin recibe respuestas por una tubería.
+  if { size=$(stty size 2>/dev/null <&3); } 3<&1; then
+    cols=${size##* }
+  fi
+  if [[ "${TERM:-dumb}" != dumb && -z "${NO_COLOR:-}" ]]; then
+    accent=$'\033[1;36m' bold=$'\033[1m' muted=$'\033[2m'
+    warning=$'\033[1;33m' good=$'\033[1;32m' reset=$'\033[0m'
+  fi
+fi
+[[ "$cols" =~ ^[1-9][0-9]*$ ]] || cols=80
+
+section() { printf '\n  %s%s%s\n' "$accent" "$1" "$reset"; }
+# printf mide bytes en algunas versiones de Bash. Separar el relleno del texto.
+field() { printf '  %s%*s%s%s%s\n' "$1" "$((16-${#1}))" '' "$bold" "$2" "$reset"; }
+option() { printf '  %s[%s]%s %s\n' "${3:-$accent}" "$1" "$reset" "$2"; }
+pair() {
+  if (( cols >= 64 )); then
+    printf '  %s[%s]%s %s%*s' "$accent" "$1" "$reset" "$2" "$((26-${#2}))" ''
+  else
+    option "$1" "$2"
+  fi
+  option "$3" "$4"
+}
+feature() {
+  if [[ "$2" == S ]]; then
+    printf '  %s + %s %s\n' "$good" "$reset" "$1"
+  else
+    printf '  %s -  %s (omitido)%s\n' "$muted" "$1" "$reset"
+  fi
+}
+printf '\n  %s☕ KubeCafé%s   %sLaboratorio local · v1.2%s\n' "$accent" "$reset" "$muted" "$reset"
+
+# Kind envía información del proveedor a stderr. Conservar los errores reales
+# y separar stdout porque puede contener un kubeconfig.
+run_kind() {
+  { kind "$@" 2>&1 1>&3 | sed -e '/^using docker due to KIND_EXPERIMENTAL_PROVIDER$/d' -e '/^No kind clusters found\.$/d' >&2; } 3>&1
+}
+
 NODE_IMAGE=kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed
 CILIUM_VERSION=1.20.5
 GATEWAY_VERSION=v1.6.3
@@ -14,6 +55,7 @@ CREATED=N
 
 fail() {
   echo "❌ Error al $PHASE. $*" >&2
+  if [[ -n "${LOG:-}" ]]; then echo "  Registro: $LOG" >&2; fi
   if [[ "$CREATED" == S ]]; then
     echo "Diagnóstico: kubectl --context kind-$CLUSTER_NAME get pods -A -o wide" >&2
     kubectl get nodes >&2 || true
@@ -25,13 +67,22 @@ fail() {
 trap 'fail "Consulta el error anterior (línea $LINENO)."' ERR
 
 confirm_delete() {
-  local answer
-  echo "⚠️ Se perderán los datos de: $1" >&2
-  read -r -p "Escribe ELIMINAR $1 para confirmar: " answer
-  if [[ "$answer" != "ELIMINAR $1" ]]; then
-    echo "Operación cancelada. No se eliminó ningún clúster."
-    exit 0
-  fi
+  local answer expected="ELIMINAR $1"
+  printf '\n  %s⚠  Se perderán las cargas y los datos de %s.%s\n' "$warning" "$1" "$reset" >&2
+  printf '  Escribe la frase completa, incluido el nombre:\n\n    %s%s%s\n\n' "$bold" "$expected" "$reset" >&2
+  while true; do
+    printf '  Confirmación [Enter para cancelar] › ' >&2
+    if ! IFS= read -r answer || [[ -z "$answer" ]]; then break; fi
+    if [[ "$answer" == "$expected" ]]; then return 0; fi
+    if [[ ! -t 0 || "$answer" == cancelar || "$answer" == no ]]; then break; fi
+    if [[ "$answer" == ELIMINAR ]]; then
+      printf '  Falta el nombre. Escribe %s%s%s\n' "$warning" "$expected" "$reset" >&2
+    else
+      printf '  La frase no coincide. Escribe %s%s%s\n' "$warning" "$expected" "$reset" >&2
+    fi
+  done
+  echo "Operación cancelada. No se eliminó ningún clúster."
+  exit 0
 }
 
 # Helper para preguntas Sí/No tolerante a mayúsculas, espacios y teclas repetidas (ej. SS, si, yes)
@@ -114,25 +165,39 @@ esac
 menu() {
   local choice name
   INTERACTIVE=S
-  echo "Clústeres Kind disponibles:"
-  echo "${EXISTING_CLUSTERS:-Ninguno}"
-  echo "1) Crear    2) Estado     3) Diagnóstico (doctor)    4) Reparar"
-  echo "5) Instalar 6) Headlamp   7) Recrear                 8) Eliminar"
-  echo "9) Verificar                                         0) Salir"
-  read -r -p "Acción [1]: " choice
+  section "Clústeres Kind"
+  if [[ -n "$EXISTING_CLUSTERS" ]]; then
+    while IFS= read -r name; do printf '  %s●%s  %s\n' "$good" "$reset" "$name"; done <<< "$EXISTING_CLUSTERS"
+  else
+    echo "  Todavía no hay clústeres. Elige 1 para crear uno."
+  fi
+  section "Laboratorio"
+  pair 1 "Crear laboratorio" 2 "Consultar estado"
+  pair 3 "Diagnóstico (doctor)" 4 "Reparar componente"
+  pair 5 "Instalar componente" 6 "Acceder a Headlamp"
+  pair 9 "Verificar DNS y servicios" 0 "Salir"
+  printf '\n  %sAcciones que eliminan datos%s\n' "$warning" "$reset"
+  option 7 "Recrear clúster" "$warning"
+  option 8 "Eliminar clúster" "$warning"
+  printf '\n'
+  read -r -p "  Elige una opción [1] › " choice
   case ${choice:-1} in
     0) exit 0 ;; 1) ACTION=create ;; 2) ACTION=status ;; 3) ACTION=doctor ;;
     4) ACTION=repair ;; 5) ACTION=install ;; 6) ACTION=headlamp ;;
     7) ACTION=recreate ;; 8) ACTION=delete ;; 9) ACTION=verify ;;
     *) fail "Opción inválida." ;;
   esac
-  read -r -p "Nombre del clúster [$CLUSTER_NAME]: " name
+  read -r -p "  Nombre del clúster [$CLUSTER_NAME] › " name
   CLUSTER_NAME=${name:-$CLUSTER_NAME}
   if [[ "$ACTION" == install || "$ACTION" == repair ]]; then
     read -r -p "Componente (metrics-server, headlamp, cilium, loadbalancer): " COMPONENT
   fi
   if [[ "$ACTION" == create || "$ACTION" == recreate ]]; then
-    read -r -p "Perfil: 1) básico 2) completo 3) personalizado [3]: " choice
+    section "Elige un perfil"
+    option 1 "Básico · un nodo y métricas"
+    option 2 "Completo · tres nodos y todos los componentes"
+    option 3 "Personalizado · elige cada componente"
+    read -r -p "  Perfil [3] › " choice
     case ${choice:-3} in
       1) PROFILE=basico ;; 2) PROFILE=completo ;; 3) PROFILE=personalizado ;;
       *) fail "Perfil inválido." ;;
@@ -173,12 +238,25 @@ profile() {
   if (( WORKER_COUNT >= 2 && ram < 8000000000 )); then
     echo "⚠️ Para este equipo considera --profile basico o --workers 0."
   fi
-  echo "Perfil $PROFILE · workers=$WORKER_COUNT Cilium=$INSTALL_CILIUM LB=$INSTALL_LB métricas=$INSTALL_METRICS Headlamp=$INSTALL_HEADLAMP"
+  field "Perfil" "$PROFILE"
+  if [[ "$WORKER_COUNT" == 0 ]]; then
+    field "Topología" "Solo control plane"
+  elif [[ "$WORKER_COUNT" == 1 ]]; then
+    field "Topología" "1 control plane + 1 worker"
+  else
+    field "Topología" "1 control plane + $WORKER_COUNT workers"
+  fi
+  section "Componentes del perfil"
+  feature "Cilium y Gateway API" "$INSTALL_CILIUM"
+  feature "LoadBalancer" "$INSTALL_LB"
+  feature "Metrics Server" "$INSTALL_METRICS"
+  feature "Headlamp" "$INSTALL_HEADLAMP"
+  if [[ -n "$LB_START" ]]; then field "Rango IPv4" "$LB_START – $LB_STOP"; fi
 }
 
 connect() {
   PHASE="conectar a kind-$CLUSTER_NAME"
-  kind get kubeconfig --name "$CLUSTER_NAME" > "$WORK/kubeconfig"
+  run_kind get kubeconfig --name "$CLUSTER_NAME" > "$WORK/kubeconfig"
   export KUBECONFIG="$WORK/kubeconfig"
   kubectl --request-timeout=10s get --raw=/readyz >/dev/null || fail "Revisa Docker y los nodos de Kind."
   CREATED=S
@@ -206,7 +284,7 @@ load_plan() {
     [[ "$WORKER_COUNT" =~ ^(0|[1-9][0-9]*)$ && "$INSTALL_CILIUM$INSTALL_LB$INSTALL_METRICS$INSTALL_HEADLAMP" =~ ^[SN]{4}$ ]] || fail "Configuración kubecafe-lab inválida."
   else
     echo "Sin perfil guardado. Comprobando los componentes detectados."
-    WORKER_COUNT=$(kind get nodes --name "$CLUSTER_NAME" | grep -c worker || true)
+    WORKER_COUNT=$(run_kind get nodes --name "$CLUSTER_NAME" | grep -c worker || true)
     INSTALL_CILIUM=$(present daemonset/cilium)
     INSTALL_LB=N
     if [[ "$INSTALL_CILIUM" == S ]]; then
@@ -253,12 +331,12 @@ diagnose() {
   [[ "$INSTALL_METRICS" == N ]] || items+=(metrics-server)
   [[ "$INSTALL_HEADLAMP" == N ]] || items+=(headlamp)
   PHASE="diagnosticar componentes"
-  echo "API disponible · kind-$CLUSTER_NAME"
+  echo "  API disponible · kind-$CLUSTER_NAME"
   for item in "${items[@]}"; do
     if healthy "$item"; then
-      echo "✅ $item"
+      echo "  ✓  $item"
     else
-      echo "❌ $item"
+      echo "  ✗  $item"
       failures=$((failures+1))
       case "$item" in
         nodes|coredns) echo "Revisa kubectl --context kind-$CLUSTER_NAME get pods -A -o wide" ;;
@@ -285,15 +363,15 @@ done
 export KIND_EXPERIMENTAL_PROVIDER=docker
 resources="$(docker info --format '{{.NCPU}} {{.MemTotal}}')" || fail "Inicia Docker y revisa docker context show."
 read -r cpu ram <<< "$resources"
-echo "Docker dispone de $cpu CPU y $((ram / 1048576)) MiB de RAM."
+printf '  %s✓%s  Docker disponible · %s CPU · %s MiB RAM\n' "$good" "$reset" "$cpu" "$((ram / 1048576))"
 if (( cpu < 2 || ram < 4000000000 )); then
   echo "⚠️ Se recomiendan al menos 2 CPU y 4 GB de RAM. Elige 0 workers para reducir el consumo."
 fi
-kind version
-kubectl version --client
-helm version --short
+kind_info="$(kind version)"
+client_info="$(kubectl version --client)"
+helm_info="$(helm version --short)"
 
-EXISTING_CLUSTERS="$(kind get clusters)"
+EXISTING_CLUSTERS="$(run_kind get clusters)"
 if [[ "$ACTION" == menu ]]; then menu; fi
 [[ "$CLUSTER_NAME" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]] || fail "Nombre inválido."
 EXISTS=N
@@ -304,40 +382,61 @@ fi
 if [[ "$ACTION" != install && "$ACTION" != repair && -n "$COMPONENT" ]]; then
   fail "--component requiere install o repair."
 fi
-echo "Acción: $ACTION · clúster: $CLUSTER_NAME"
+if [[ "$ACTION" == doctor ]]; then
+  section "Herramientas"
+  field "Kind" "${kind_info#kind }"
+  field "kubectl" "$(printf '%s' "$client_info" | sed -n '1s/^Client Version: //p')"
+  field "Helm" "$helm_info"
+fi
+if [[ "$DRY" == S ]]; then section "Simulación · Sin cambios"; else section "Operación"; fi
+field "Acción" "$ACTION"
+field "Clúster" "$CLUSTER_NAME"
+if [[ "$EXISTS" == S ]]; then field "Estado" "Ya existe"; else field "Estado" "No existe"; fi
 case "$ACTION" in
   create|recreate) profile ;;
   install|repair)
     case "$COMPONENT" in
-      cilium|metrics-server|headlamp|loadbalancer) echo "Componente: $COMPONENT" ;;
+      cilium|metrics-server|headlamp|loadbalancer) field "Componente" "$COMPONENT" ;;
       *) fail "Selecciona --component metrics-server, headlamp, cilium o loadbalancer." ;;
     esac ;;
 esac
 if [[ "$ACTION" != create && "$EXISTS" == N ]]; then fail "No existe $CLUSTER_NAME. Consulta kind get clusters."; fi
 if [[ "$DRY" == S ]]; then
-  echo "Simulación sin cambios. Clúster existente: $EXISTS"
+  section "Al ejecutar sin --dry-run"
   case "$ACTION" in
-    create) if [[ "$EXISTS" == S ]]; then echo "Comparar el perfil sin reemplazar el clúster."; else echo "Crear $NODE_IMAGE y esperar a CoreDNS."; fi ;;
-    recreate|delete) echo "Requiere ELIMINAR $CLUSTER_NAME. Se perderán las cargas y los datos." ;;
-    install|repair) echo "Comprobar $COMPONENT y actuar solo si falta o presenta fallos." ;;
-    verify) echo "Validar componentes y resolver DNS desde un pod temporal." ;;
+    create)
+      if [[ "$EXISTS" == S ]]; then
+        echo "  Se comparará el perfil con el clúster actual."
+        echo "  Si difieren, el proceso se detendrá sin reemplazarlo."
+      else
+        echo "  Se creará el clúster y se verificará CoreDNS."
+      fi ;;
+    recreate|delete) echo "  Se pedirá confirmar el borrado de $CLUSTER_NAME." ;;
+    install|repair) echo "  Se revisará $COMPONENT y se actuará solo si hace falta." ;;
+    verify) echo "  Se verificarán los componentes y el DNS desde un Pod temporal." ;;
+    doctor) echo "  Se revisarán los componentes y se sugerirán reparaciones." ;;
+    status) echo "  Se mostrarán los nodos y los servicios." ;;
+    headlamp) echo "  Se mostrarán las instrucciones de acceso." ;;
   esac
+  printf '\n'
   exit 0
 fi
 
+if [[ "$ACTION" == delete ]]; then confirm_delete "$CLUSTER_NAME"; fi
 umask 077
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/kubecafe.XXXXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/kubecafe"
 mkdir -p "$LOG_DIR"
 LOG="$(mktemp "$LOG_DIR/$CLUSTER_NAME-$ACTION.XXXXXXXX")"
-echo "Registro: $LOG"
+if [[ "$ACTION" == doctor ]]; then printf '  Registro: %s\n' "$LOG"; fi
 exec > >(tee -a "$LOG") 2>&1
-echo "$(date -u) · $ACTION $CLUSTER_NAME $COMPONENT"
+echo "$(date -u) · $ACTION $CLUSTER_NAME $COMPONENT" >> "$LOG"
 
 if [[ "$ACTION" == delete ]]; then
-  confirm_delete "$CLUSTER_NAME"
-  kind delete cluster --name "$CLUSTER_NAME"
+  PHASE="eliminar el clúster"
+  run_kind delete cluster --name "$CLUSTER_NAME"
+  echo "  ✓  Clúster $CLUSTER_NAME eliminado."
   exit 0
 fi
 
@@ -454,11 +553,11 @@ EOF
   if [[ "$ACTION" == recreate ]]; then
     PHASE="recrear el clúster"
     confirm_delete "$CLUSTER_NAME"
-    kind delete cluster --name "$CLUSTER_NAME"
+    run_kind delete cluster --name "$CLUSTER_NAME"
   fi
   PHASE="crear el clúster"
   echo "🔨 Creando clúster Kind '$CLUSTER_NAME' (1 control-plane + $WORKER_COUNT worker(s))..."
-  kind create cluster --name "$CLUSTER_NAME" --config "$KIND_CFG" --image "$NODE_IMAGE"
+  run_kind create cluster --name "$CLUSTER_NAME" --config "$KIND_CFG" --image "$NODE_IMAGE"
   connect
 fi
 # Registrar la intención antes del despliegue para diagnosticar instalaciones interrumpidas.
