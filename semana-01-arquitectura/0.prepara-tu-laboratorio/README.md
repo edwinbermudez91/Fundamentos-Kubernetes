@@ -42,7 +42,7 @@ Asegúrate de contar con estas herramientas (si te falta alguna, instálala prim
 | **curl** | Descarga Gateway API y metrics-server cuando los seleccionas. | `curl --version` |
 | **Python 3** | Solo para LoadBalancer. Calcula el rango IPv4 con la biblioteca estándar. | `python3 --version` |
 
-### Cambios en v1.1
+### Versiones de referencia
 
 El asistente usa Kubernetes 1.36.4 con la imagen de Kind fijada por digest, Cilium 1.20.5, Gateway API v1.6.3, metrics-server v0.9.2 y Headlamp 0.46.0. Consulta el [perfil actual](../../COMPATIBILIDAD.md) para elegir las herramientas locales.
 
@@ -63,12 +63,63 @@ cd Fundamentos-Kubernetes
 bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 ```
 
+### Administrar el laboratorio con la v1.2
+
+Desde la raíz del repositorio entra en `semana-01-arquitectura/0.prepara-tu-laboratorio`. Si descargaste el archivo suelto, sustituye `./setup-lab.sh` por `bash /tmp/setup-lab.sh`. Sin argumentos se abre el menú. El nombre predeterminado es `kubecafe`.
+
+| Perfil | Workers | Componentes |
+| --- | ---: | --- |
+| `basico` | 0 | Red de Kind y metrics-server. Para las primeras prácticas con pocos recursos. |
+| `completo` | 2 | Cilium, Gateway API, LoadBalancer, metrics-server y Headlamp. Predeterminado de la CLI. |
+| `personalizado` | Elegibles | Preguntas paso a paso en el menú. En la CLI parte del perfil completo y aplica las opciones indicadas. |
+
+**Primer recorrido**. Ejecuta los comandos en orden. El primero muestra el plan sin descargar componentes ni modificar el clúster.
+
+```bash
+./setup-lab.sh create --profile completo --dry-run
+./setup-lab.sh create --profile completo
+./setup-lab.sh status
+./setup-lab.sh doctor
+./setup-lab.sh verify
+```
+
+- `status` muestra los nodos, servicios y cargas de `kube-system`.
+- `doctor` (también `diagnostico`) revisa la API, los nodos, CoreDNS y los componentes esperados. Si detecta fallos, termina con código 1 y sugiere qué revisar. No modifica recursos del clúster.
+- `verify` añade una prueba DNS con un Pod temporal de BusyBox. Busca la respuesta de `kubernetes.default.svc.cluster.local`. El Pod se elimina al terminar.
+- `headlamp` muestra los comandos para abrir el túnel y solicitar un token. No imprime el token.
+- `--name` selecciona un clúster Kind concreto. Usa el mismo nombre en cada comando. `--help` muestra las opciones disponibles.
+
+**Añadir o reparar componentes**. En un laboratorio básico, por ejemplo, puedes añadir Headlamp y comprobar su estado.
+
+```bash
+./setup-lab.sh install --component headlamp
+./setup-lab.sh headlamp
+./setup-lab.sh repair --component metrics-server
+./setup-lab.sh doctor
+```
+
+Los componentes admitidos son `metrics-server`, `headlamp`, `cilium` y `loadbalancer`. Si el componente ya funciona, el asistente termina sin reinstalarlo. Para activar LoadBalancer necesitas Cilium. Cambiar la red de Kind por Cilium requiere recrear el clúster. La reparación aplica la configuración del curso y puede reemplazar ajustes manuales del componente.
+
+**Ejemplo personalizado**. Un worker con Cilium y métricas, sin LoadBalancer ni Headlamp.
+
+```bash
+./setup-lab.sh create --name practica --profile personalizado --workers 1 --no-lb --no-headlamp
+./setup-lab.sh doctor --name practica
+```
+
+Si varios clústeres comparten la red Docker, elige rangos libres distintos con `--lb-start` y `--lb-stop` al crear cada laboratorio. Consulta la subred con `docker network inspect kind`.
+
+**Conservación de prácticas**. Repetir `create` comprueba el perfil existente. Si las opciones difieren, se detiene sin borrar recursos. El ConfigMap `kube-system/kubecafe-lab` guarda la configuración esperada. En clústeres anteriores a v1.2 el asistente infiere los componentes presentes y no puede detectar uno que ya se haya eliminado por completo.
+
+Usa `recreate` o `delete` únicamente cuando quieras perder las cargas y los datos del clúster indicado. Ambas acciones piden escribir `ELIMINAR nombre`. Puedes revisar el plan antes con `--dry-run`. Los registros locales se guardan en `${XDG_STATE_HOME:-$HOME/.local/state}/kubecafe`. Revisa su contenido antes de compartirlos.
+
 ### 🤔 ¿Qué te va a preguntar el asistente?
 Puedes presionar **Enter** en cualquier pregunta para aceptar el valor recomendado por defecto:
 
 | Pregunta Interactiva | Valor por Defecto | ¿Qué configura en tu clúster? |
 | :--- | :---: | :--- |
-| **Acción si ya existen clústeres** | `1` (Crear nuevo) | Si detecta clústeres Kind previos, permite **1)** crear uno nuevo, **2)** eliminar uno o **`todos`** los existentes (`kind delete`), o **3)** recrear uno desde cero. |
+| **Acción** | `1` (Crear) | También puedes consultar, diagnosticar, reparar, instalar, abrir Headlamp, recrear, eliminar o verificar. |
+| **Perfil en el menú** | `3` (Personalizado) | Conserva las preguntas de configuración de la v1.1. |
 | **Nombre del clúster Kind** | `kubecafe` | Nombre de tu clúster y contexto en `kubectl`. |
 | **Número de nodos Worker** | `2` | El clúster siempre incluye **`1 control-plane`** (el cerebro de Kubernetes) más los nodos **`worker`** que elijas:<br>• **`0`**: Clúster de **1 solo nodo** (solo `control-plane`, ideal para PCs con **4 GB de RAM**).<br>• **`1`**: `1 control-plane + 1 worker` (2 nodos totales, mínimo para separar gestión de cargas).<br>• **`2` (Recomendado)**: `1 control-plane + 2 workers` (3 nodos totales, ideal para probar balanceo entre nodos, réplicas y DaemonSets de Cilium).<br>• **`3+`**: Clúster amplio (requiere **8+ GB de RAM** libres en Docker). |
 | **¿Instalar Cilium CNI + Gateway API?** | `S` (Sí) | Deshabilita `kindnet`, instala los **7 CRDs de Gateway API v1.6.3** y despliega **Cilium** con `kubeProxyReplacement=true` y `gatewayAPI.enabled=true`. |
