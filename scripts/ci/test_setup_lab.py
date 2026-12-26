@@ -122,6 +122,18 @@ esac
         self.assertIn("guía, el reto y los enlaces", self.cli("guide", "--week", "03", "--dry-run"))
         self.assertIn("consolas instaladas", self.cli("access", "--name", "demo", "--dry-run"))
 
+    def test_config_persistente(self):
+        out = self.cli("config", "--set-name", "mi-lab", "--set-cni", "calico", "--set-profile", "basico")
+        self.assertIn("mi-lab", out)
+        self.assertIn("calico", out)
+        self.assertIn("basico", out)
+        plan = self.cli("create", "--dry-run")
+        self.assertIn("mi-lab", plan)
+        self.assertIn("Calico CNI", plan)
+        reset_out = self.cli("config", "--reset")
+        self.assertIn("restablecidas", reset_out)
+        self.assertIn("kubecafe", reset_out)
+
 
 if __name__ == "__main__":
     unittest.main()

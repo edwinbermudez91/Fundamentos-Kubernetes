@@ -67,7 +67,7 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 
 Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](https://github.com/charmbracelet/gum), podrás navegar con **flechas `↑↓ + Enter`**; si no, usa el menú numerado nativo en Bash). Usa `NO_COLOR=1 ./setup-lab.sh` para desactivar colores.
 
-#### 1. ¿Qué hace cada opción del menú (`0–15`)?
+#### 1. ¿Qué hace cada opción del menú (`0–16`)?
 
 | Opción | Sección | Qué realiza | ¿Modifica el clúster? | Equivalente CLI |
 | :-: | :--- | :--- | :-: | :--- |
@@ -86,6 +86,7 @@ Sin argumentos se abre el **menú interactivo** (si tienes instalado [**Gum**](h
 | **`[13]`** | Mantenimiento y riesgo | Desinstala un componente (`headlamp`, `metrics-server`, `prometheus`, `grafana`, `argocd`, `harbor` o `trivy`) para liberar RAM sin borrar el clúster. | Sí (quita componente) | `./setup-lab.sh uninstall --component COMP` |
 | **`[14]`** | Mantenimiento y riesgo | Descarga primero las dependencias, pide escribir **`ELIMINAR nombre`**, borra el clúster elegido y lo vuelve a crear con el nuevo perfil. | **Sí (borra datos)** | `./setup-lab.sh recreate --name NOMBRE` |
 | **`[15]`** | Mantenimiento y riesgo | Lista los clústeres Kind detectados, pide escribir **`ELIMINAR nombre`** y elimina el clúster seleccionado. | **Sí (borra datos)** | `./setup-lab.sh delete --name NOMBRE` |
+| **`[16]`** | Mantenimiento y riesgo | Consulta, modifica o restablece tus preferencias locales (`cluster`, `profile`, `cni`, `cache_dir`) en `~/.config/kubecafe/config`. | No (solo config local) | `./setup-lab.sh config` |
 | **`[ 0]`** | — | Sale del asistente sin realizar cambios. | No | — |
 
 > [!TIP]
@@ -185,15 +186,37 @@ bash setup-lab.sh clean   --week 03
 > | **Trivy Operator (chart)** | `--trivy-version` | `0.39.0` | `0.38.1` | `0.37.0` |
 
 > [!NOTE]
-> **Variables de entorno y autocompletado:**
+> **Variables de entorno, caché y autocompletado:**
 > - `GRAFANA_PASSWORD` — contraseña admin de Grafana al instalar `prometheus`/`grafana`.
 > - `HARBOR_PASSWORD` — contraseña admin de Harbor al instalar `harbor`.
 > - `NO_COLOR=1` — desactiva colores ANSI y el modo Gum.
 > - `KUBECAFE_NO_UPDATE_CHECK=1` — omite la comprobación silenciosa de nueva versión al abrir el menú.
 > - `--output RUTA` — indica dónde guardar el informe de `export-diagnostics`.
 > - `--cache-dir DIR` *(o `KUBECAFE_CACHE_DIR`)* — guarda/reutiliza manifiestos y charts descargados (modo offline/talleres).
-> - **Preferencias persistentes** en `~/.config/kubecafe/config` (formato `clave=valor`: `cluster=kubecafe`, `profile=completo`, `cni=cilium`, `cache_dir=/ruta/cache`).
 > - Autocompletado en terminal: `eval "$(./setup-lab.sh completion zsh)"` *(o `bash`)*.
+
+#### 6. Preferencias persistentes (`config`)
+
+Guarda tus opciones habituales en **`~/.config/kubecafe/config`** (100% opcional; cualquier bandera CLI tiene prioridad sobre el archivo):
+
+```bash
+# Ver configuración actual
+bash setup-lab.sh config
+
+# Cambiar valores por defecto
+bash setup-lab.sh config --set-name mi-lab --set-profile completo --set-cni calico
+bash setup-lab.sh config --set-cache-dir "$HOME/.cache/kubecafe"
+
+# Volver a los valores por defecto del curso
+bash setup-lab.sh config --reset
+```
+
+| Clave | Qué controla | Valor por defecto |
+| :--- | :--- | :--- |
+| **`cluster`** | Nombre por defecto del clúster (sin escribir `--name`) | `kubecafe` |
+| **`profile`** | Perfil por defecto (`basico`, `completo`, `personalizado`) | `completo` |
+| **`cni`** | CNI por defecto (`cilium`, `calico`, `kindnet`) | `cilium` |
+| **`cache_dir`** | Carpeta local para reutilizar manifiestos y charts de Helm | *(sin caché)* |
 
 > **Conservación de prácticas:** repetir `create` valida tu perfil sin borrar recursos. El ConfigMap `kube-system/kubecafe-lab` guarda lo esperado. Los registros locales se guardan en `${XDG_STATE_HOME:-$HOME/.local/state}/kubecafe`; para compartir ayuda usa siempre **`./setup-lab.sh export-diagnostics`**.
 
