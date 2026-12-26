@@ -27,7 +27,18 @@ fi
 SCRIPT_VERSION="1.4"
 START_TS=$(date +%s)
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../.." 2>/dev/null && pwd || pwd)"
+if REPO_ROOT="$(cd "$SCRIPT_DIR/../.." 2>/dev/null && pwd)"; then
+  :
+else
+  REPO_ROOT="$PWD"
+fi
+
+# Repite un carácter UTF-8 de forma portable (GNU tr opera por bytes y rompe multibyte).
+repeat_char() {
+  local ch="$1" n="$2" out="" i
+  for ((i = 0; i < n; i++)); do out+="$ch"; done
+  printf '%s' "$out"
+}
 
 # Dibuja una tarjeta superior estilizada con bordes redondeados.
 print_banner() {
@@ -36,7 +47,7 @@ print_banner() {
   (( cols < 60 )) && w=$(( cols - 4 ))
   (( w < 32 )) && w=32
   local line
-  line="$(printf '%*s' "$w" '' | tr ' ' '─')"
+  line="$(repeat_char '─' "$w")"
   local t1="☕ KubeCafé Lab Manager  v$SCRIPT_VERSION"
   local t2="Cloud Native Medellín · $sub"
   if (( ${#t2} > w - 4 )); then t2="${t2:0:$((w - 7))}..."; fi
@@ -86,7 +97,9 @@ pick_item() {
     printf '\n' >&2
     read -r -p "  ${bold}Elige una opción [1] ›${reset} " sel
     sel="${sel:-1}"
-    [[ "$sel" =~ ^[0-9]+$ ]] && (( sel >= 1 && sel <= ${#items[@]} )) || fail "Opción inválida."
+    if [[ ! "$sel" =~ ^[0-9]+$ ]] || (( sel < 1 || sel > ${#items[@]} )); then
+      fail "Opción inválida."
+    fi
     echo "${items[$((sel-1))]}"
   fi
 }
@@ -99,7 +112,7 @@ progress_bar() {
   filled=$(( current * width / total ))
   empty=$(( width - filled ))
   pct=$(( current * 100 / total ))
-  bar="$(printf '%*s' "$filled" '' | tr ' ' '█')$(printf '%*s' "$empty" '' | tr ' ' '░')"
+  bar="$(repeat_char '█' "$filled")$(repeat_char '░' "$empty")"
   printf '  %s%s%s %3d%%  %s%s%s\n' "$good" "$bar" "$reset" "$pct" "$muted" "$label" "$reset"
 }
 
@@ -160,9 +173,6 @@ HARBOR_NS=harbor
 TRIVY_NS=trivy-system
 PHASE="comprobar el entorno"
 CREATED=N
-
-ALL_COMPONENTS="metrics-server|headlamp|cilium|loadbalancer|prometheus|grafana|argocd|harbor|trivy"
-VALID_WEEKS="00|01|02|03|04|05|06|final"
 
 fail() {
   echo "❌ Error al $PHASE. $*" >&2
