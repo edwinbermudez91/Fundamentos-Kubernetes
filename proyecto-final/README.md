@@ -228,9 +228,9 @@ kind --version
 kubectl version --client
 helm version
 python3 --version
-# Desde la raíz del repositorio, para verificar YAML y capturas
+# Desde la raíz, con compilador C/C++ y bibliotecas de desarrollo JPEG, zlib y WebP
 python3 -m venv .venv
-.venv/bin/python -m pip install PyYAML Pillow jsonschema
+PATH="$PWD/.venv/bin:$PATH" bash scripts/ci/python/instalar.sh
 git --version
 
 # 2. Verifica tu clúster Kind, nodos Ready y StorageClass por defecto
@@ -691,7 +691,7 @@ el verificador en modo entrega aprueba el conjunto, incluidas las dos capturas.
 | `pod/kubecafe-caja` espera en `Init:0/1` | PostgreSQL aún está inicializando la BD | Espera ~20s o revisa `kubectl logs kubecafe-bodega-db-0 -n kubecafe-express` |
 | No abre `http://$NODE_IP:30080` en macOS/Windows | Docker Desktop no rutea directamente la IP interna del nodo Kind | Usa `kubectl port-forward svc/kubecafe-mostrador 8080:80 -n kubecafe-express` y abre `http://localhost:8080` |
 | Pod `intruso` sí conecta al puerto `5432` | Tu clúster Kind usa `kindnet` (no soporta `NetworkPolicy`) | Usa el clúster con **Cilium** de `semana-01-arquitectura/0.prepara-tu-laboratorio` |
-| `verificar-proyecto-final.sh` dice `Falta PyYAML` | Python local no tiene el paquete `pyyaml` | Desde la raíz, usa el entorno de los prerrequisitos y ejecuta `.venv/bin/python -m pip install PyYAML Pillow jsonschema` |
+| `verificar-proyecto-final.sh` dice `Falta PyYAML` | Python local no tiene el paquete `pyyaml` | Desde la raíz, usa el entorno de los prerrequisitos y ejecuta `PATH="$PWD/.venv/bin:$PATH" bash scripts/ci/python/instalar.sh` |
 | `no matches for kind "ServiceMonitor"` | Activaste `monitoring.serviceMonitor.enabled: true` antes de instalar Prometheus | Déjalo comentado en `mi-sucursal.yaml` (o usa `--set monitoring.serviceMonitor.enabled=false`) hasta completar [**`observability/install-monitoring.md`**](./observability/install-monitoring.md) |
 | Argo CD muestra `ComparisonError` | No hiciste `git push` de `mi-sucursal.yaml` a tu Fork o la rama no es `main` | Verifica `repoURL` y `targetRevision` en `argocd-application.yaml` y haz `git push` |
 | Argo CD queda `OutOfSync` tras Misión 3 | Quedaron anotaciones del release manual de Helm | Ejecuta `helm uninstall kubecafe -n kubecafe-express` y vuelve a hacer **Sync** en Argo CD |

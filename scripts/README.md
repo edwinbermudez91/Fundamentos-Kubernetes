@@ -6,6 +6,12 @@ Esta carpeta reúne los scripts que validan los retos semanales, calculan el ran
 
 ---
 
+## Entorno de Python para CI
+
+Desde la raíz, activa un entorno virtual con Python 3.12 y ejecuta `bash scripts/ci/python/instalar.sh`. Añade `-r portal.txt` para auditar códigos QR. La compilación necesita herramientas de C/C++ y las bibliotecas de desarrollo de JPEG, zlib y WebP.
+
+Para [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) se usa temporalmente el [commit corregido de Pillow](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08). El instalador verifica los hashes del código y de las herramientas de compilación. Cuando exista una versión estable corregida, vuelve a usar ruedas binarias y regenera el archivo de dependencias.
+
 ## 🧩 Gamificación, Asistentes y Retos
 
 | Script | Lenguaje | Propósito |

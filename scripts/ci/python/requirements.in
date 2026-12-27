@@ -2,3 +2,5 @@ PyYAML
 jsonschema
 reportlab==5.1.3
 yamllint
+# GHSA-rr9w-vmjp-9cg9. Volver a una rueda estable cuando se publique la corrección.
+pillow @ https://github.com/python-pillow/Pillow/archive/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08.zip#sha256=bf58f4274c3f6e80a33aa2dee3c5211974a3775107c28717bbf1984c8f8436ec

@@ -9,7 +9,12 @@ configure_hubble() {
 install_hubble() { configure_hubble true; }
 
 uninstall_hubble() {
-  if installed_hubble "$KUBECONFIG"; then configure_hubble false; fi
+  local remaining
+  remaining=$(kubectl -n kube-system get deployment hubble-ui hubble-relay --ignore-not-found -o name)
+  if [[ -n "$remaining" ]]; then
+    configure_hubble false
+    kubectl -n kube-system wait --for=delete deployment/hubble-ui deployment/hubble-relay --timeout=90s
+  fi
 }
 
 access_hubble() {

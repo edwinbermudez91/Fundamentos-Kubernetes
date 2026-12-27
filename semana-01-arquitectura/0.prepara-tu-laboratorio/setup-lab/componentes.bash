@@ -100,5 +100,9 @@ cloud_install() {
 
 cloud_remove() {
   # Mantener el namespace y los recursos que no pertenecen al release.
-  helm uninstall "$1" --namespace "$(comp_namespace "$1")" --ignore-not-found --wait --timeout 5m
+  local ns remaining
+  ns=$(comp_namespace "$1")
+  helm uninstall "$1" --namespace "$ns" --ignore-not-found --wait --timeout 5m
+  remaining=$(helm list --namespace "$ns" --filter "^$1$" -q)
+  [[ -z "$remaining" ]] || fail "Helm aún registra $1 en $ns. Consulta doctor."
 }
