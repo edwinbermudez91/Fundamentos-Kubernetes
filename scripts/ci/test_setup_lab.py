@@ -1,6 +1,7 @@
 """Pruebas de la CLI sin acceso al Docker ni al kubeconfig del usuario."""
 import os
 import pty
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -41,7 +42,7 @@ class Distribucion(unittest.TestCase):
                     helm() { echo "$*"; }
                     PROMETHEUS_NS=monitoring PROMETHEUS_RELEASE=demo PROMETHEUS_VERSION=1.0
                     INSTALL_LB=$1 good='' reset='' GRAFANA_PASSWORD=dummy
-                    install_addon grafana
+                    install_grafana
                 """, "test", lb], cwd=modules, text=True, capture_output=True, check=True)
                 self.assertEqual(result.stdout.count("upgrade --install demo "), 1)
                 self.assertIn("grafana.service.type=" + service, result.stdout)
@@ -57,6 +58,8 @@ class Distribucion(unittest.TestCase):
 
 
 class SetupLab(unittest.TestCase):
+    script = SCRIPT
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -92,7 +95,7 @@ esac
 
     def cli(self, *args, stdin="", ok=True, cols=80):
         env = {"COLUMNS": str(cols), "HOME": str(self.root), "PATH": f"{self.root}:{os.environ['PATH']}"}
-        result = subprocess.run(["bash", str(SCRIPT), *args], input=stdin, env=env,
+        result = subprocess.run(["bash", str(self.script), *args], input=stdin, env=env,
                                 text=True, capture_output=True, timeout=10)
         self.assertEqual(result.returncode, 0 if ok else 1, result.stdout + result.stderr)
         return result.stdout + result.stderr
@@ -122,6 +125,53 @@ esac
         out = self.cli("menu-v1.2", stdin="8\ndemo\nELIMINAR otro\n")
         self.assertIn("cancelada", out)
         self.assertNotIn("kind delete", (self.root / "calls").read_text())
+
+    def test_catalogo_sin_docker(self):
+        out = self.cli("catalog")
+        self.assertIn("loadbalancer", out)
+        self.assertIn("junto con prometheus", out)
+        self.assertFalse((self.root / "calls").exists())
+        self.assertRegex(self.cli("catalog", "--name", "demo"), r"loadbalancer.*bloqueado")
+        self.assertIn("prometheus grafana", self.cli(
+            "uninstall", "--component", "grafana", "--name", "demo", "--dry-run"))
+
+    def test_catalogo_rechaza_cni_incompatible(self):
+        out = self.cli("install", "--name", "demo", "--component", "loadbalancer", ok=False)
+        self.assertIn("no es compatible", out)
+        self.assertNotIn("kubectl apply", (self.root / "calls").read_text())
+
+    def test_dependencias_catalogo(self):
+        src = shutil.copytree(SCRIPT.parent / "setup-lab", self.root / "setup-lab")
+        manifest = src / "catalogo.txt"
+        original = manifest.read_text()
+        for name in ("uno", "dos", "tres"):
+            (src / "components" / (name + ".bash")).write_text(f"""
+healthy_{name}() {{ test -e "$HOME/{name}"; }}
+installed_{name}() {{ healthy_{name}; }}
+install_{name}() {{ echo {name} >> "$HOME/order"; touch "$HOME/{name}"; }}
+uninstall_{name}() {{ echo unexpected >> "$HOME/order"; }}
+""")
+        build = [sys.executable, str(src / "build.py")]
+        for dependency, expected in (("ausente", "desconocida"), ("dos", "circular"), ("-", "")):
+            manifest.write_text(original +
+                                f"uno extra default TRIVY_VERSION - {dependency} uno\n"
+                                "dos extra default TRIVY_VERSION - uno dos\n"
+                                "tres extra default TRIVY_VERSION - dos,uno tres\n")
+            result = subprocess.run(build, capture_output=True, text=True)
+            if expected:
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(expected, result.stderr)
+            else:
+                self.assertEqual(result.returncode, 0, result.stderr)
+        self.script = self.root / "setup-lab.sh"
+        self.assertIn("tres", self.cli("catalog"))
+        for shell in ("bash", "zsh"):
+            self.assertIn("tres", self.cli("completion", shell))
+        for _ in range(2):
+            self.cli("install", "--component", "tres", "--name", "demo")
+        out = self.cli("uninstall", "--component", "uno", "--name", "demo", ok=False)
+        self.assertIn("Retira primero dos", out)
+        self.assertEqual((self.root / "order").read_text().splitlines(), ["uno", "dos", "tres"])
 
     def test_perfiles(self):
         for perfil, nodos, omitidos in [

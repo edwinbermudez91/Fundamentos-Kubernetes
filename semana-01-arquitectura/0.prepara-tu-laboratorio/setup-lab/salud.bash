@@ -12,17 +12,7 @@ healthy() {
       states=$(kubectl get nodes -o jsonpath='{range .items[*]}{.status.conditions[?(@.type=="Ready")].status}{" "}{end}') || return 1
       [[ "$states" =~ ^(True[[:space:]])+$ && $(wc -w <<< "$states") -eq $((WORKER_COUNT + 1)) ]] ;;
     coredns) ready deployment/coredns ;;
-    cilium) healthy_cilium ;;
-    calico) healthy_calico ;;
-    loadbalancer) healthy_loadbalancer ;;
-    metrics-server) healthy_metrics_server ;;
-    headlamp) healthy_headlamp ;;
-    prometheus) healthy_prometheus ;;
-    grafana) healthy_grafana ;;
-    argocd) healthy_argocd ;;
-    harbor) healthy_harbor ;;
-    trivy) healthy_trivy ;;
-    *) return 1 ;;
+    *) product_call healthy "$1" ;;
   esac
 }
 
@@ -34,7 +24,7 @@ diagnose() {
   [[ "$INSTALL_LB" == N ]] || items+=(loadbalancer)
   [[ "$INSTALL_METRICS" == N ]] || items+=(metrics-server)
   [[ "$INSTALL_HEADLAMP" == N ]] || items+=(headlamp)
-  for extra in prometheus grafana argocd harbor trivy; do
+  for extra in "${ADDONS[@]}"; do
     if healthy "$extra" 2>/dev/null; then
       items+=("$extra")
     fi
@@ -121,7 +111,7 @@ status_table() {
 
   section "Componentes del curso" "$purple"
   local comp st_c st_l ns_l
-  for comp in metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy; do
+  for comp in "${PRODUCTS[@]}"; do
     ns_l="$(comp_namespace "$comp")"
     if healthy "$comp" >/dev/null 2>&1; then
       st_c="$good"; st_l="● OK"

@@ -1,3 +1,4 @@
+CATALOG_LIVE=N
 ACTION=${1:-menu}
 [[ $# == 0 ]] || shift
 load_user_config
@@ -29,7 +30,7 @@ while (( $# )); do
     --prometheus-version|--argocd-version|--harbor-version|--trivy-version)
       [[ -n "${2:-}" && "$2" != --* ]] || fail "Falta el valor de $1."
       case "$1" in
-        --name) CLUSTER_NAME=$2 ;;
+        --name) CLUSTER_NAME=$2; CATALOG_LIVE=S ;;
         --component) COMPONENT=$2 ;;
         --week) WEEK=$2 ;;
         --output) OUTPUT_FILE=$2 ;;
@@ -91,7 +92,7 @@ _kubecafe_setup_lab() {
   prev="${COMP_WORDS[COMP_CWORD-1]}"
   case "$prev" in
     --component)
-      COMPREPLY=( $(compgen -W "cilium calico loadbalancer metrics-server headlamp prometheus grafana argocd harbor trivy" -- "$cur") )
+      COMPREPLY=( $(compgen -W "@PRODUCT_NAMES@" -- "$cur") )
       return 0 ;;
     --week)
       COMPREPLY=( $(compgen -W "00 01 02 03 04 05 06 final" -- "$cur") )
@@ -109,7 +110,7 @@ _kubecafe_setup_lab() {
   if [[ "$cur" == -* ]]; then
     COMPREPLY=( $(compgen -W "--name --component --week --output --workers --profile --cni --cilium --no-cilium --lb --no-lb --metrics --no-metrics --headlamp --no-headlamp --k8s-version --cilium-version --calico-version --gateway-version --metrics-version --headlamp-version --prometheus-version --argocd-version --harbor-version --trivy-version --dry-run --help" -- "$cur") )
   else
-    COMPREPLY=( $(compgen -W "menu menu-v1.2 create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "menu menu-v1.2 catalog create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
   fi
 }
 complete -F _kubecafe_setup_lab setup-lab.sh ./setup-lab.sh
@@ -120,7 +121,12 @@ BASH_COMP
 #compdef setup-lab.sh
 _kubecafe_setup_lab() {
   local -a cmds
+  if [[ "${words[CURRENT-1]}" == --component ]]; then
+    compadd -- @PRODUCT_NAMES@
+    return
+  fi
   cmds=(
+    'catalog:Catálogo de productos'
     'menu:Menú interactivo'
     'menu-v1.2:Menú clásico del curso'
     'create:Crear clúster Kind'
@@ -153,6 +159,10 @@ case "$ACTION" in
   --help|-h|help) usage; exit 0 ;;
   completion) emit_completion "$COMPLETION_SHELL"; exit 0 ;;
   config) run_config_cmd ${CONFIG_ARGS[@]+"${CONFIG_ARGS[@]}"}; exit 0 ;;
+  catalog|catalogo)
+    ACTION=catalog
+    [[ -z "$COMPONENT$WEEK" ]] || fail "Usa catalog o catalog --name N."
+    if [[ "$CATALOG_LIVE" == N ]]; then show_catalog offline; exit 0; fi ;;
   diagnostico) ACTION=doctor ;;
   exportar|export|report) ACTION=export-diagnostics ;;
   menu-v1.2|menu|create|recreate|status|doctor|verify|prepare|clean|guide|export-diagnostics|access|headlamp|delete|install|repair|uninstall) ;;
