@@ -39,14 +39,16 @@ El directorio `components/` agrupa el ciclo de vida de cada producto. Los nombre
 | `prometheus.bash`, `grafana.bash` | Gestionar una única instalación de kube-prometheus-stack. Desinstalar cualquiera de los dos retira ambos. |
 | `argocd.bash`, `harbor.bash`, `trivy.bash` | Instalar, comprobar y retirar los complementos del proyecto final. |
 
+Los módulos opcionales de la v1.7 se registran en [catalogo.txt](catalogo.txt) y se agrupan en [stacks.json](stacks.json). Usan `cloud_install` con versiones fijas y caché de Helm. Hubble comparte el release de Cilium y MetalLB reutiliza el cálculo del rango de Docker. Consulta la [guía de uso](../guia-setup-automatico.md) para los requisitos de red, la selección de logs y las pruebas de cada stack.
+
 ## Registrar un producto
 
-Para añadir un complemento, crea `components/nombre.bash` y una fila en [catalogo.txt](catalogo.txt). El generador incorpora el módulo y su registro al script autónomo. El orden de las filas determina el orden del menú.
+Para añadir un complemento opcional de la v1.7, crea `components/nombre.bash` y una fila en [catalogo.txt](catalogo.txt). El generador incorpora el módulo y su registro al script autónomo. El orden de las filas determina el orden del menú.
 
 | Campo | Uso |
 | --- | --- |
 | producto | Nombre de CLI y de archivo sin extensión. |
-| tipo | `extra` para complementos del proyecto final. Los tipos `base` y `red` requieren además integración en el aprovisionamiento inicial. |
+| tipo | `cloud` para productos opcionales y `extra` solo para el proyecto final. Los tipos `base` y `red` requieren además integración en el aprovisionamiento inicial. |
 | namespace | Espacio de nombres del componente. |
 | versión | Variable definida en `entorno.bash`. |
 | CNI | `-` para cualquier red, o el CNI requerido. |

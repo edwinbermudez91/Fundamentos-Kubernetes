@@ -1,8 +1,6 @@
-install_loadbalancer() {
-  PHASE="calcular el rango de LoadBalancer"
+docker_pool() {
   docker network inspect kind > "$WORK/network.json"
-  pool() {
-    python3 - "$WORK/network.json" "$@" <<'PYTHON'
+  python3 - "$WORK/network.json" "$@" <<'PYTHON'
 import ipaddress as ip
 import json
 import sys
@@ -20,7 +18,16 @@ for container in data["Containers"].values():
     if container.get("IPv4Address"):
         used.add(ip.ip_interface(container["IPv4Address"]).ip)
 
-if len(sys.argv) == 2:
+if sys.argv[2:] == ["metallb"]:
+    # Mantener separado el tramo alto que usa el perfil Cilium del curso.
+    limit = min(net.num_addresses - 72, 4096)
+    for start in range(min(200, max(16, limit - 1)), limit):
+        if all(net[i] not in used for i in range(start, start + 16)):
+            print(f"{net[start]}-{net[start+15]}")
+            break
+    else:
+        sys.exit("No hay un rango libre para MetalLB en la red kind.")
+elif len(sys.argv) == 2:
     busy = sorted(addr for addr in used if addr in net)
     gaps = [(int(b)-int(a)-1, b) for a, b in zip(busy, busy[1:])]
     size, upper = max(gaps, default=(0, None))
@@ -38,11 +45,14 @@ else:
     if any(start <= addr <= end for addr in used):
         sys.exit("El rango incluye una dirección reservada o en uso.")
 PYTHON
-  }
-  defaults="$(pool)"
+}
+
+install_loadbalancer() {
+  PHASE="calcular el rango de LoadBalancer"
+  defaults="$(docker_pool)"
   read -r DOCKER_SUBNET DEFAULT_START DEFAULT_STOP <<< "$defaults"
   if [[ -n "$LB_START" ]]; then
-    pool "$LB_START" "$LB_STOP"
+    docker_pool "$LB_START" "$LB_STOP"
   elif [[ "$INTERACTIVE" == N ]]; then
     LB_START=$DEFAULT_START LB_STOP=$DEFAULT_STOP
   else
@@ -52,7 +62,7 @@ PYTHON
       read -r -p "IP final [$DEFAULT_STOP]: " LB_STOP
       LB_START="${LB_START:-$DEFAULT_START}"
       LB_STOP="${LB_STOP:-$DEFAULT_STOP}"
-      pool "$LB_START" "$LB_STOP" && break
+      docker_pool "$LB_START" "$LB_STOP" && break
     done
   fi
 

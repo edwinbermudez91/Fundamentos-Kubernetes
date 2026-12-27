@@ -60,7 +60,7 @@ export_diagnostics() {
         diag_items+=(cilium)
         if [[ "$INSTALL_LB" == S ]]; then diag_items+=(loadbalancer); fi
       fi
-      diag_items+=(metrics-server headlamp "${ADDONS[@]}")
+      diag_items+=(metrics-server headlamp "${ADDONS[@]}" "${CLOUD[@]}")
       for item in "${diag_items[@]}"; do
         total=$((total+1))
         if healthy "$item" >/dev/null 2>&1; then

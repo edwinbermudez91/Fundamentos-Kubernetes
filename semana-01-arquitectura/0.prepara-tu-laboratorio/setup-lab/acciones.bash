@@ -57,8 +57,8 @@ if grep -Fxq -- "$CLUSTER_NAME" <<< "$EXISTING_CLUSTERS"; then EXISTS=S; fi
 if [[ "$ACTION" != create && "$ACTION" != recreate && -n "$PROFILE$CNI$WORKER_COUNT$INSTALL_CILIUM$INSTALL_LB$INSTALL_METRICS$INSTALL_HEADLAMP$LB_START$LB_STOP" ]]; then
   fail "Las opciones del perfil son exclusivas de create y recreate."
 fi
-if [[ "$ACTION" != install && "$ACTION" != repair && "$ACTION" != uninstall && -n "$COMPONENT" ]]; then
-  fail "--component requiere install, repair o uninstall."
+if [[ "$ACTION" != install && "$ACTION" != repair && "$ACTION" != uninstall && "$ACTION" != verify && -n "$COMPONENT" ]]; then
+  fail "--component requiere install, repair, verify o uninstall."
 fi
 if [[ ( "$ACTION" == prepare || "$ACTION" == clean || "$ACTION" == guide ) && -z "$WEEK" ]]; then
   fail "$ACTION requiere --week (00, 01, 02, 03, 04, 05, 06 o final)."
@@ -77,6 +77,11 @@ if [[ -n "$WEEK" ]]; then field "Semana" "$WEEK"; fi
 if [[ "$EXISTS" == S ]]; then field "Estado" "Ya existe"; else field "Estado" "No existe"; fi
 case "$ACTION" in
   create|recreate) profile ;;
+  verify)
+    if [[ -n "$COMPONENT" ]]; then
+      [[ -z "$WEEK" ]] || fail "No combines --week y --component."
+      product_plan "$COMPONENT"
+    fi ;;
   install|repair|uninstall)
     [[ -z "$WEEK" ]] || fail "--week no corresponde a $ACTION."
     if [[ -z "$STACK" ]]; then product_plan "$COMPONENT"; fi ;;
@@ -113,7 +118,9 @@ if [[ "$DRY" == S ]]; then
     guide) echo "  Se mostrará la guía, el reto y los enlaces de la semana $WEEK." ;;
     export-diagnostics) echo "  Se generará un informe de diagnóstico saneado (sin credenciales ni IPs)." ;;
     verify)
-      if [[ -n "$WEEK" ]]; then
+      if [[ -n "$COMPONENT" ]]; then
+        echo "  Se comprobará $COMPONENT y sus dependencias."
+      elif [[ -n "$WEEK" ]]; then
         echo "  Se verificarán los requisitos de la semana $WEEK con recursos temporales."
       else
         echo "  Se verificarán los componentes y el DNS desde un Pod temporal."
@@ -198,6 +205,15 @@ else
       exit 0 ;;
     doctor) diagnose; exit 0 ;;
     verify)
+      if [[ -n "$COMPONENT" ]]; then
+        check_product_plan "$COMPONENT"
+        product_id=$(product_index "$COMPONENT")
+        for dep in ${PRODUCT_DEPS[product_id]} "$COMPONENT"; do
+          release_healthy "$dep" || fail "$dep no está disponible. Consulta doctor."
+          field "$dep" "OK"
+        done
+        exit 0
+      fi
       if [[ -n "$WEEK" ]]; then
         verify_week "$WEEK"
         exit 0
@@ -222,7 +238,7 @@ else
   esac
   ensure_dependencies "$COMPONENT"
   product_id=$(product_index "$COMPONENT")
-  if [[ "${PRODUCT_TYPE[product_id]}" == extra ]]; then
+  if [[ "${PRODUCT_TYPE[product_id]}" == extra || "${PRODUCT_TYPE[product_id]}" == cloud ]]; then
     if [[ "$ACTION" == install ]] && release_healthy "$COMPONENT"; then
       echo "$COMPONENT ya funciona. Sin cambios."
       exit 0

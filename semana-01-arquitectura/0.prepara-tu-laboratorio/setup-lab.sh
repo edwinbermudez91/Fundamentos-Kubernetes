@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 🚀 KubeCafé Lab Manager v1.6 — Asistente por semanas, diagnóstico y componentes Cloud Native
+# 🚀 KubeCafé Lab Manager v1.7 — Asistente por semanas, diagnóstico y componentes Cloud Native
 # Por Edwin Bermúdez · EHBC Tecnología (@edwinbermudez91) · Cloud Native Medellín
 # https://github.com/edwinbermudez91/Fundamentos-Kubernetes
-# Compatible 100% con comandos y perfiles de v1.2–v1.5.
+# Compatible con comandos y perfiles de v1.2–v1.6.
 # Generado por setup-lab/build.py. Edita los módulos de setup-lab/.
 set -Eeuo pipefail
 
@@ -27,7 +27,7 @@ if [[ -t 0 && -t 1 && -z "${NO_COLOR:-}" ]] && command -v gum >/dev/null 2>&1; t
   HAS_GUM=S
 fi
 
-SCRIPT_VERSION="1.6"
+SCRIPT_VERSION="1.7"
 CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/kubecafe/config"
 CACHE_DIR="${KUBECAFE_CACHE_DIR:-}"
 DEFAULT_CLUSTER_CFG="kubecafe"
@@ -244,6 +244,15 @@ PROMETHEUS_VERSION=94.2.0
 ARGOCD_VERSION=v3.6.7
 HARBOR_VERSION=1.20.0
 TRIVY_VERSION=0.39.0
+LOKI_VERSION=22.8.0
+TEMPO_VERSION=3.2.2
+ALLOY_VERSION=1.17.0
+CERT_MANAGER_VERSION=v1.22.0
+KYVERNO_VERSION=3.10.0
+KEDA_VERSION=2.21.2
+ARGO_ROLLOUTS_VERSION=2.44.2
+METALLB_VERSION=0.16.2
+CLOUDNATIVE_PG_VERSION=0.30.0
 CUSTOM_VERSIONS=N
 PROMETHEUS_RELEASE=kube-prometheus-stack
 PHASE="comprobar el entorno"
@@ -345,6 +354,7 @@ ask_yes_no() {
 # Bash 3.2 (macOS): los índices son internos, nunca proceden de la CLI.
 PRODUCTS=()
 ADDONS=()
+CLOUD=()
 REMOVABLE=()
 register_product() {
   local i=${#PRODUCTS[@]}
@@ -355,6 +365,7 @@ register_product() {
   PRODUCT_CNI[i]=$5
   PRODUCT_OWNER[i]=$6
   PRODUCT_DEPS[i]=$7
+  if [[ "$2" == cloud ]]; then CLOUD+=("$1"); fi
   if [[ "$2" == extra ]]; then ADDONS+=("$1"); fi
   if [[ "$2" != red ]]; then REMOVABLE+=("$1"); fi
 }
@@ -368,6 +379,16 @@ register_product grafana extra monitoring PROMETHEUS_VERSION - prometheus ''
 register_product argocd extra argocd ARGOCD_VERSION - argocd ''
 register_product harbor extra harbor HARBOR_VERSION - harbor ''
 register_product trivy extra trivy-system TRIVY_VERSION - trivy ''
+register_product hubble cloud kube-system CILIUM_VERSION cilium hubble 'cilium'
+register_product loki cloud loki LOKI_VERSION - loki ''
+register_product tempo cloud tempo TEMPO_VERSION - tempo ''
+register_product alloy cloud alloy ALLOY_VERSION - alloy 'loki tempo'
+register_product cert-manager cloud cert-manager CERT_MANAGER_VERSION - cert-manager ''
+register_product kyverno cloud kyverno KYVERNO_VERSION - kyverno ''
+register_product keda cloud keda KEDA_VERSION - keda ''
+register_product argo-rollouts cloud argo-rollouts ARGO_ROLLOUTS_VERSION - argo-rollouts ''
+register_product metallb cloud metallb-system METALLB_VERSION - metallb ''
+register_product cloudnative-pg cloud cnpg-system CLOUDNATIVE_PG_VERSION - cloudnative-pg ''
 
 product_index() {
   local i
@@ -397,6 +418,8 @@ product_call() {
 }
 
 compatible_product() {
+  # El perfil con Cilium usa su propio proveedor L2.
+  if [[ "$1" == metallb && "$2" == cilium ]]; then return 1; fi
   local i
   i=$(product_index "$1") || return 1
   [[ "${PRODUCT_CNI[i]}" == - || "${PRODUCT_CNI[i]}" == "$2" ]]
@@ -431,6 +454,7 @@ show_catalog() {
       req="CNI ${PRODUCT_CNI[i]}"
       if [[ -n "${PRODUCT_DEPS[i]}" ]]; then req+=" · requiere ${PRODUCT_DEPS[i]}"; fi
     fi
+    if [[ "$name" == metallb ]]; then req="Kindnet o Calico"; fi
     if [[ "$owner" != "$name" ]]; then req="junto con $owner"; fi
     state=sin-consulta
     if [[ "$1" == live ]]; then
@@ -492,7 +516,7 @@ ensure_dependencies() {
 }
 
 # Los planes compilados incluyen requisitos y agrupan instalaciones compartidas.
-STACK_NAMES=(operacion networking observabilidad gitops seguridad final)
+STACK_NAMES=(operacion networking observabilidad gitops seguridad final telemetria red-cilium red-metallb politicas entrega datos)
 select_stack() {
   case "$1" in
     operacion) STACK_LABEL='metrics-server, headlamp'
@@ -519,6 +543,30 @@ select_stack() {
       STACK_PLAN=(prometheus argocd harbor trivy)
       STACK_CPU=(1000 600 1200 500)
       STACK_MEM=(1536 768 2048 768) ;;
+    telemetria) STACK_LABEL='loki, tempo, alloy'
+      STACK_PLAN=(loki tempo alloy)
+      STACK_CPU=(350 300 200)
+      STACK_MEM=(512 384 256) ;;
+    red-cilium) STACK_LABEL='cilium, hubble, loadbalancer'
+      STACK_PLAN=(cilium hubble loadbalancer)
+      STACK_CPU=(500 200 50)
+      STACK_MEM=(768 256 64) ;;
+    red-metallb) STACK_LABEL='metallb'
+      STACK_PLAN=(metallb)
+      STACK_CPU=(200)
+      STACK_MEM=(256) ;;
+    politicas) STACK_LABEL='cert-manager, kyverno'
+      STACK_PLAN=(cert-manager kyverno)
+      STACK_CPU=(200 500)
+      STACK_MEM=(256 768) ;;
+    entrega) STACK_LABEL='argo-rollouts, keda'
+      STACK_PLAN=(argo-rollouts keda)
+      STACK_CPU=(200 250)
+      STACK_MEM=(256 384) ;;
+    datos) STACK_LABEL='cloudnative-pg'
+      STACK_PLAN=(cloudnative-pg)
+      STACK_CPU=(200)
+      STACK_MEM=(256) ;;
     *) fail "Stack desconocido: $1. Consulta stacks." ;;
   esac
 }
@@ -715,7 +763,7 @@ Comandos principales:
   resources [--stack S]  Evalúa la capacidad del clúster y el coste adicional.
   install --stack S    Instala un stack. Admite --dry-run para simular.
   verify --stack S     Verifica todos los componentes del stack.
-  Stacks disponibles: operacion networking observabilidad gitops seguridad final
+  Stacks disponibles: operacion networking observabilidad gitops seguridad final telemetria red-cilium red-metallb politicas entrega datos
 
   catalog             Lista los productos sin necesitar Docker.
   catalog --name N    Muestra el estado y las restricciones del clúster N.
@@ -729,6 +777,7 @@ Comandos principales:
   prepare --week W    Prepara solo lo necesario para la semana W (00..06 o final).
   verify  [--week W]  Valida DNS y salud del clúster, o los requisitos de la semana W.
   guide   --week W    Muestra la guía, ejemplo y reto de la semana W (y URL de GitHub).
+  verify --component C   Comprueba el producto y sus dependencias sin modificarlos.
   install --component C  Instala un componente si no está sano.
   repair  --component C  Reinstala o corrige un componente.
   uninstall --component C  Desinstala un componente (no aplica al CNI activo).
@@ -744,7 +793,7 @@ Comandos principales:
   delete              Elimina un clúster (pide escribir: ELIMINAR <nombre>).
 
 Componentes válidos (--component):
-  metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy
+  metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy hubble loki tempo alloy cert-manager kyverno keda argo-rollouts metallb cloudnative-pg
 
 Opciones de versión (opcionales · por defecto usa las recomendadas del curso):
   --k8s-version V        Imagen de Kind (ej. v1.36.4, v1.35.8, v1.34.11).
@@ -993,10 +1042,10 @@ _kubecafe_setup_lab() {
   prev="${COMP_WORDS[COMP_CWORD-1]}"
   case "$prev" in
     --component)
-      COMPREPLY=( $(compgen -W "metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy" -- "$cur") )
+      COMPREPLY=( $(compgen -W "metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy hubble loki tempo alloy cert-manager kyverno keda argo-rollouts metallb cloudnative-pg" -- "$cur") )
       return 0 ;;
     --stack)
-      COMPREPLY=( $(compgen -W "operacion networking observabilidad gitops seguridad final" -- "$cur") )
+      COMPREPLY=( $(compgen -W "operacion networking observabilidad gitops seguridad final telemetria red-cilium red-metallb politicas entrega datos" -- "$cur") )
       return 0 ;;
     --week)
       COMPREPLY=( $(compgen -W "00 01 02 03 04 05 06 final" -- "$cur") )
@@ -1026,11 +1075,11 @@ BASH_COMP
 _kubecafe_setup_lab() {
   local -a cmds
   if [[ "${words[CURRENT-1]}" == --stack ]]; then
-    compadd -- operacion networking observabilidad gitops seguridad final
+    compadd -- operacion networking observabilidad gitops seguridad final telemetria red-cilium red-metallb politicas entrega datos
     return
   fi
   if [[ "${words[CURRENT-1]}" == --component ]]; then
-    compadd -- metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy
+    compadd -- metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy hubble loki tempo alloy cert-manager kyverno keda argo-rollouts metallb cloudnative-pg
     return
   fi
   cmds=(
@@ -1296,8 +1345,6 @@ menu() {
           st="${good}● instalado${reset} (ns $ns_label)"
         elif ! compatible_product "$comp" "$detected_cni"; then
           st="${muted}⊘ bloqueado (CNI actual: $detected_cni)${reset}"
-        elif [[ ( "$comp" == cilium || "$comp" == loadbalancer ) && "$detected_cni" != cilium ]]; then
-          st="${muted}⊘ bloqueado (CNI actual: $detected_cni)${reset}"
         else
           st="${bad}○ disponible${reset} (ns $ns_label)"
         fi
@@ -1320,7 +1367,7 @@ menu() {
     fi
     check_back "$c_pick"
     COMPONENT="${c_pick%% *}"
-    if [[ "$ACTION" == install && "$COMPONENT" != loadbalancer ]]; then
+    if [[ "$ACTION" == install && "$COMPONENT" != loadbalancer && "${PRODUCT_TYPE[$(product_index "$COMPONENT")]}" != cloud ]]; then
       local use_default
       use_default="$(ask_yes_no "  ¿Usar la versión recomendada del curso? [S/n]: ")"
       if [[ "$use_default" == N ]]; then
@@ -1614,6 +1661,22 @@ diagnose() {
       items+=("$extra")
     fi
   done
+  for extra in "${CLOUD[@]}"; do
+    if product_call installed "$extra" "$KUBECONFIG"; then items+=("$extra"); fi
+  done
+  # Al volver el CNI, los demás Pods tardan en recuperar red y métricas.
+  if [[ "$ACTION" == repair && ( "$COMPONENT" == cilium || "$COMPONENT" == calico ) ]]; then
+    local deadline=$((SECONDS + 120)) pending
+    while (( SECONDS < deadline )); do
+      pending=""
+      for item in "${items[@]}"; do
+        if ! healthy "$item" >/dev/null 2>&1; then pending=$item; break; fi
+      done
+      [[ -n "$pending" ]] || break
+      echo "  Esperando la recuperación de $pending tras reparar la red..."
+      sleep 5
+    done
+  fi
   total=${#items[@]}
   PHASE="diagnosticar componentes"
   local c1=16 c2=13 c3=11 c4=26
@@ -1805,7 +1868,7 @@ export_diagnostics() {
         diag_items+=(cilium)
         if [[ "$INSTALL_LB" == S ]]; then diag_items+=(loadbalancer); fi
       fi
-      diag_items+=(metrics-server headlamp "${ADDONS[@]}")
+      diag_items+=(metrics-server headlamp "${ADDONS[@]}" "${CLOUD[@]}")
       for item in "${diag_items[@]}"; do
         total=$((total+1))
         if healthy "$item" >/dev/null 2>&1; then
@@ -2104,6 +2167,21 @@ verify_week() {
   echo "  ${good}🎉 Semana $w lista para la clase.${reset}"
 }
 
+helm_pull_cached() {
+  local chart="$1" repo="$2" ver="$3" dest_dir="$4"
+  local tgz="$dest_dir/$chart-$ver.tgz" cached=""
+  if [[ -n "$CACHE_DIR" ]]; then
+    mkdir -p "$CACHE_DIR"
+    cached="$CACHE_DIR/$chart-$ver.tgz"
+    if [[ -s "$cached" ]]; then
+      cp "$cached" "$tgz"
+      return 0
+    fi
+  fi
+  helm pull "$chart" --repo "$repo" --version "$ver" --destination "$dest_dir"
+  if [[ -n "$cached" && -s "$tgz" ]]; then cp "$tgz" "$cached"; fi
+}
+
 ensure_namespace() {
   local ns="$1" phase
   phase="$(kubectl get ns "$ns" -o jsonpath='{.status.phase}' 2>/dev/null || true)"
@@ -2137,6 +2215,7 @@ access() {
   access_grafana
   access_argocd
   access_harbor
+  access_hubble
 
   section "Consolas y accesos disponibles" "$accent"
   if [[ "$has_any" == N ]]; then
@@ -2168,6 +2247,29 @@ uninstall_component() {
   PHASE="desinstalar $comp"
   product_call uninstall "$comp"
   echo "  ${good}✓${reset}  Componente '$comp' desinstalado ($(elapsed))."
+}
+
+cloud_ready() {
+  local ns="$1" workload
+  shift
+  for workload in "$@"; do
+    ready "$workload" "$ns" || return 1
+  done
+}
+
+cloud_install() {
+  local name="$1" repo="$2" version="$3" ns
+  shift 3
+  ns=$(comp_namespace "$name")
+  PHASE="instalar $name"
+  helm_pull_cached "$name" "$repo" "$version" "$WORK"
+  helm upgrade --install "$name" "$WORK/$name-$version.tgz" --namespace "$ns" --create-namespace \
+    --wait --timeout 7m "$@"
+}
+
+cloud_remove() {
+  # Mantener el namespace y los recursos que no pertenecen al release.
+  helm uninstall "$1" --namespace "$(comp_namespace "$1")" --ignore-not-found --wait --timeout 5m
 }
 
 fetch_metrics_server() {
@@ -2316,6 +2418,9 @@ install_cilium() {
   if [[ "$WORKER_COUNT" == 0 ]]; then
     CILIUM_ARGS+=(--set operator.replicas=1)
   fi
+  if [[ "$NEW" == N ]] && installed_hubble "$KUBECONFIG"; then
+    CILIUM_ARGS+=(--set hubble.enabled=true --set hubble.relay.enabled=true --set hubble.ui.enabled=true)
+  fi
   helm upgrade --install cilium "$WORK/cilium-$CILIUM_VERSION.tgz" "${CILIUM_ARGS[@]}"
 
   if [[ "$NEW" == N ]]; then
@@ -2364,11 +2469,9 @@ installed_calico() {
   kubectl --kubeconfig "$1" -n kube-system get daemonset calico-node >/dev/null 2>&1
 }
 
-install_loadbalancer() {
-  PHASE="calcular el rango de LoadBalancer"
+docker_pool() {
   docker network inspect kind > "$WORK/network.json"
-  pool() {
-    python3 - "$WORK/network.json" "$@" <<'PYTHON'
+  python3 - "$WORK/network.json" "$@" <<'PYTHON'
 import ipaddress as ip
 import json
 import sys
@@ -2386,7 +2489,16 @@ for container in data["Containers"].values():
     if container.get("IPv4Address"):
         used.add(ip.ip_interface(container["IPv4Address"]).ip)
 
-if len(sys.argv) == 2:
+if sys.argv[2:] == ["metallb"]:
+    # Mantener separado el tramo alto que usa el perfil Cilium del curso.
+    limit = min(net.num_addresses - 72, 4096)
+    for start in range(min(200, max(16, limit - 1)), limit):
+        if all(net[i] not in used for i in range(start, start + 16)):
+            print(f"{net[start]}-{net[start+15]}")
+            break
+    else:
+        sys.exit("No hay un rango libre para MetalLB en la red kind.")
+elif len(sys.argv) == 2:
     busy = sorted(addr for addr in used if addr in net)
     gaps = [(int(b)-int(a)-1, b) for a, b in zip(busy, busy[1:])]
     size, upper = max(gaps, default=(0, None))
@@ -2404,11 +2516,14 @@ else:
     if any(start <= addr <= end for addr in used):
         sys.exit("El rango incluye una dirección reservada o en uso.")
 PYTHON
-  }
-  defaults="$(pool)"
+}
+
+install_loadbalancer() {
+  PHASE="calcular el rango de LoadBalancer"
+  defaults="$(docker_pool)"
   read -r DOCKER_SUBNET DEFAULT_START DEFAULT_STOP <<< "$defaults"
   if [[ -n "$LB_START" ]]; then
-    pool "$LB_START" "$LB_STOP"
+    docker_pool "$LB_START" "$LB_STOP"
   elif [[ "$INTERACTIVE" == N ]]; then
     LB_START=$DEFAULT_START LB_STOP=$DEFAULT_STOP
   else
@@ -2418,7 +2533,7 @@ PYTHON
       read -r -p "IP final [$DEFAULT_STOP]: " LB_STOP
       LB_START="${LB_START:-$DEFAULT_START}"
       LB_STOP="${LB_STOP:-$DEFAULT_STOP}"
-      pool "$LB_START" "$LB_STOP" && break
+      docker_pool "$LB_START" "$LB_STOP" && break
     done
   fi
 
@@ -2676,6 +2791,283 @@ installed_trivy() {
   kubectl --kubeconfig "$1" -n "$TRIVY_NS" get deployment trivy-operator >/dev/null 2>&1
 }
 
+configure_hubble() {
+  local enabled="$1"
+  helm_pull_cached cilium https://helm.cilium.io/ "$CILIUM_VERSION" "$WORK"
+  helm upgrade cilium "$WORK/cilium-$CILIUM_VERSION.tgz" --namespace kube-system --reuse-values \
+    --set hubble.enabled=true --set hubble.relay.enabled="$enabled" --set hubble.ui.enabled="$enabled" \
+    --wait --timeout 5m
+}
+
+install_hubble() { configure_hubble true; }
+
+uninstall_hubble() {
+  if installed_hubble "$KUBECONFIG"; then configure_hubble false; fi
+}
+
+access_hubble() {
+  if healthy hubble >/dev/null 2>&1; then
+    has_any=S
+    rows+=("Hubble UI|kube-system|ClusterIP|http://localhost:12000")
+    cmds+=("  Hubble UI · kubectl --context kind-$CLUSTER_NAME -n kube-system port-forward svc/hubble-ui 12000:80")
+  fi
+}
+
+installed_hubble() {
+  kubectl --kubeconfig "$1" -n kube-system get deployment/hubble-ui >/dev/null 2>&1
+}
+
+healthy_hubble() {
+  cloud_ready kube-system deployment/hubble-ui deployment/hubble-relay
+}
+
+install_loki() {
+  cloud_install loki https://grafana-community.github.io/helm-charts "$LOKI_VERSION" \
+    --set loki.storage.type=filesystem \
+    --set loki.useTestSchema=true \
+    --set loki.auth_enabled=false \
+    --set loki.commonConfig.replication_factor=1 \
+    --set chunksCache.enabled=false \
+    --set resultsCache.enabled=false \
+    --set gateway.enabled=false \
+    --set lokiCanary.enabled=false \
+    --set test.enabled=false \
+    --set singleBinary.persistence.enabled=false \
+    --set singleBinary.replicas=1 \
+    --set read.replicas=0 \
+    --set write.replicas=0 \
+    --set backend.replicas=0
+}
+
+uninstall_loki() {
+  cloud_remove loki
+}
+
+installed_loki() {
+  kubectl --kubeconfig "$1" -n loki get statefulset/loki >/dev/null 2>&1
+}
+
+healthy_loki() {
+  cloud_ready loki statefulset/loki
+}
+
+install_tempo() {
+  cloud_install tempo https://grafana-community.github.io/helm-charts "$TEMPO_VERSION"
+}
+
+uninstall_tempo() {
+  cloud_remove tempo
+}
+
+installed_tempo() {
+  kubectl --kubeconfig "$1" -n tempo get statefulset/tempo >/dev/null 2>&1
+}
+
+healthy_tempo() {
+  cloud_ready tempo statefulset/tempo
+}
+
+install_alloy() {
+  # Solo los Pods de default que opten explícitamente por enviar logs.
+  cat > "$WORK/alloy.yaml" <<'YAML'
+controller:
+  type: deployment
+  replicas: 1
+rbac:
+  namespaces: [default]
+  rules:
+    - apiGroups: [""]
+      resources: ["pods", "pods/log"]
+      verbs: ["get", "list", "watch"]
+alloy:
+  extraPorts:
+    - name: otlp-http
+      port: 4318
+      targetPort: 4318
+      protocol: TCP
+  configMap:
+    content: |
+      discovery.kubernetes "lab" {
+        role = "pod"
+        namespaces {
+          names = ["default"]
+        }
+        selectors {
+          role = "pod"
+          label = "kubecafe.io/logs=true"
+        }
+      }
+      discovery.relabel "pods" {
+        targets = discovery.kubernetes.lab.targets
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label = "container"
+        }
+      }
+      loki.source.kubernetes "pods" {
+        targets = discovery.relabel.pods.output
+        forward_to = [loki.write.lab.receiver]
+      }
+      loki.write "lab" {
+        endpoint {
+          url = "http://loki.loki.svc:3100/loki/api/v1/push"
+        }
+      }
+      otelcol.receiver.otlp "lab" {
+        http {
+          endpoint = "0.0.0.0:4318"
+        }
+        output {
+          traces = [otelcol.exporter.otlp.lab.input]
+        }
+      }
+      otelcol.exporter.otlp "lab" {
+        client {
+          endpoint = "tempo.tempo.svc:4317"
+          tls {
+            insecure = true
+          }
+        }
+      }
+YAML
+  cloud_install alloy https://grafana.github.io/helm-charts "$ALLOY_VERSION" -f "$WORK/alloy.yaml"
+}
+
+uninstall_alloy() {
+  cloud_remove alloy
+}
+
+installed_alloy() {
+  kubectl --kubeconfig "$1" -n alloy get deployment/alloy >/dev/null 2>&1
+}
+
+healthy_alloy() {
+  cloud_ready alloy deployment/alloy
+}
+
+install_cert_manager() {
+  cloud_install cert-manager https://charts.jetstack.io "$CERT_MANAGER_VERSION" --set crds.enabled=true
+}
+
+uninstall_cert_manager() {
+  cloud_remove cert-manager
+}
+
+installed_cert_manager() {
+  kubectl --kubeconfig "$1" -n cert-manager get deployment/cert-manager >/dev/null 2>&1
+}
+
+healthy_cert_manager() {
+  cloud_ready cert-manager deployment/cert-manager deployment/cert-manager-webhook deployment/cert-manager-cainjector
+}
+
+install_kyverno() {
+  cloud_install kyverno https://kyverno.github.io/kyverno "$KYVERNO_VERSION"
+}
+
+uninstall_kyverno() {
+  cloud_remove kyverno
+}
+
+installed_kyverno() {
+  kubectl --kubeconfig "$1" -n kyverno get deployment/kyverno-admission-controller >/dev/null 2>&1
+}
+
+healthy_kyverno() {
+  cloud_ready kyverno deployment/kyverno-admission-controller deployment/kyverno-background-controller deployment/kyverno-cleanup-controller deployment/kyverno-reports-controller
+}
+
+install_keda() {
+  cloud_install keda https://kedacore.github.io/charts "$KEDA_VERSION"
+}
+
+uninstall_keda() {
+  cloud_remove keda
+}
+
+installed_keda() {
+  kubectl --kubeconfig "$1" -n keda get deployment/keda-operator >/dev/null 2>&1
+}
+
+healthy_keda() {
+  cloud_ready keda deployment/keda-operator deployment/keda-operator-metrics-apiserver deployment/keda-admission-webhooks
+}
+
+install_argo_rollouts() {
+  cloud_install argo-rollouts https://argoproj.github.io/argo-helm "$ARGO_ROLLOUTS_VERSION"
+}
+
+uninstall_argo_rollouts() {
+  cloud_remove argo-rollouts
+}
+
+installed_argo_rollouts() {
+  kubectl --kubeconfig "$1" -n argo-rollouts get deployment/argo-rollouts >/dev/null 2>&1
+}
+
+healthy_argo_rollouts() {
+  cloud_ready argo-rollouts deployment/argo-rollouts
+}
+
+install_metallb() {
+  local range
+  range=$(kubectl -n metallb-system get ipaddresspool kubecafe -o jsonpath='{.spec.addresses[0]}' 2>/dev/null || true)
+  if [[ -z "$range" ]]; then range=$(docker_pool metallb); fi
+  cloud_install metallb https://metallb.github.io/metallb "$METALLB_VERSION" --set frrk8s.enabled=false --set speaker.ignoreExcludeLB=true
+  kubectl apply -f - <<EOF
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: kubecafe
+  namespace: metallb-system
+spec:
+  addresses: ["$range"]
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: kubecafe
+  namespace: metallb-system
+spec:
+  ipAddressPools: [kubecafe]
+EOF
+}
+
+uninstall_metallb() {
+  if ! installed_metallb "$KUBECONFIG"; then return 0; fi
+  kubectl -n metallb-system delete l2advertisement/kubecafe ipaddresspool/kubecafe --ignore-not-found
+  cloud_remove metallb
+}
+
+installed_metallb() {
+  kubectl --kubeconfig "$1" -n metallb-system get deployment/metallb-controller >/dev/null 2>&1
+}
+
+healthy_metallb() {
+  cloud_ready metallb-system deployment/metallb-controller daemonset/metallb-speaker &&
+    kubectl -n metallb-system get ipaddresspool/kubecafe l2advertisement/kubecafe >/dev/null
+}
+
+install_cloudnative_pg() {
+  cloud_install cloudnative-pg https://cloudnative-pg.github.io/charts "$CLOUDNATIVE_PG_VERSION"
+}
+
+uninstall_cloudnative_pg() {
+  cloud_remove cloudnative-pg
+}
+
+installed_cloudnative_pg() {
+  kubectl --kubeconfig "$1" -n cnpg-system get deployment/cloudnative-pg >/dev/null 2>&1
+}
+
+healthy_cloudnative_pg() {
+  cloud_ready cnpg-system deployment/cloudnative-pg
+}
+
 clean_week() {
   local w="$1"
   PHASE="limpiar recursos temporales de la semana $w"
@@ -2776,8 +3168,8 @@ if grep -Fxq -- "$CLUSTER_NAME" <<< "$EXISTING_CLUSTERS"; then EXISTS=S; fi
 if [[ "$ACTION" != create && "$ACTION" != recreate && -n "$PROFILE$CNI$WORKER_COUNT$INSTALL_CILIUM$INSTALL_LB$INSTALL_METRICS$INSTALL_HEADLAMP$LB_START$LB_STOP" ]]; then
   fail "Las opciones del perfil son exclusivas de create y recreate."
 fi
-if [[ "$ACTION" != install && "$ACTION" != repair && "$ACTION" != uninstall && -n "$COMPONENT" ]]; then
-  fail "--component requiere install, repair o uninstall."
+if [[ "$ACTION" != install && "$ACTION" != repair && "$ACTION" != uninstall && "$ACTION" != verify && -n "$COMPONENT" ]]; then
+  fail "--component requiere install, repair, verify o uninstall."
 fi
 if [[ ( "$ACTION" == prepare || "$ACTION" == clean || "$ACTION" == guide ) && -z "$WEEK" ]]; then
   fail "$ACTION requiere --week (00, 01, 02, 03, 04, 05, 06 o final)."
@@ -2796,6 +3188,11 @@ if [[ -n "$WEEK" ]]; then field "Semana" "$WEEK"; fi
 if [[ "$EXISTS" == S ]]; then field "Estado" "Ya existe"; else field "Estado" "No existe"; fi
 case "$ACTION" in
   create|recreate) profile ;;
+  verify)
+    if [[ -n "$COMPONENT" ]]; then
+      [[ -z "$WEEK" ]] || fail "No combines --week y --component."
+      product_plan "$COMPONENT"
+    fi ;;
   install|repair|uninstall)
     [[ -z "$WEEK" ]] || fail "--week no corresponde a $ACTION."
     if [[ -z "$STACK" ]]; then product_plan "$COMPONENT"; fi ;;
@@ -2832,7 +3229,9 @@ if [[ "$DRY" == S ]]; then
     guide) echo "  Se mostrará la guía, el reto y los enlaces de la semana $WEEK." ;;
     export-diagnostics) echo "  Se generará un informe de diagnóstico saneado (sin credenciales ni IPs)." ;;
     verify)
-      if [[ -n "$WEEK" ]]; then
+      if [[ -n "$COMPONENT" ]]; then
+        echo "  Se comprobará $COMPONENT y sus dependencias."
+      elif [[ -n "$WEEK" ]]; then
         echo "  Se verificarán los requisitos de la semana $WEEK con recursos temporales."
       else
         echo "  Se verificarán los componentes y el DNS desde un Pod temporal."
@@ -2917,6 +3316,15 @@ else
       exit 0 ;;
     doctor) diagnose; exit 0 ;;
     verify)
+      if [[ -n "$COMPONENT" ]]; then
+        check_product_plan "$COMPONENT"
+        product_id=$(product_index "$COMPONENT")
+        for dep in ${PRODUCT_DEPS[product_id]} "$COMPONENT"; do
+          release_healthy "$dep" || fail "$dep no está disponible. Consulta doctor."
+          field "$dep" "OK"
+        done
+        exit 0
+      fi
       if [[ -n "$WEEK" ]]; then
         verify_week "$WEEK"
         exit 0
@@ -2941,7 +3349,7 @@ else
   esac
   ensure_dependencies "$COMPONENT"
   product_id=$(product_index "$COMPONENT")
-  if [[ "${PRODUCT_TYPE[product_id]}" == extra ]]; then
+  if [[ "${PRODUCT_TYPE[product_id]}" == extra || "${PRODUCT_TYPE[product_id]}" == cloud ]]; then
     if [[ "$ACTION" == install ]] && release_healthy "$COMPONENT"; then
       echo "$COMPONENT ya funciona. Sin cambios."
       exit 0
@@ -2997,20 +3405,6 @@ fetch() {
   fi
   curl -fsSL --retry 3 --connect-timeout 15 --max-time 120 "$url" -o "$dest"
   if [[ -n "$cached" ]]; then cp "$dest" "$cached"; fi
-}
-helm_pull_cached() {
-  local chart="$1" repo="$2" ver="$3" dest_dir="$4"
-  local tgz="$dest_dir/$chart-$ver.tgz" cached=""
-  if [[ -n "$CACHE_DIR" ]]; then
-    mkdir -p "$CACHE_DIR"
-    cached="$CACHE_DIR/$chart-$ver.tgz"
-    if [[ -s "$cached" ]]; then
-      cp "$cached" "$tgz"
-      return 0
-    fi
-  fi
-  helm pull "$chart" --repo "$repo" --version "$ver" --destination "$dest_dir"
-  if [[ -n "$cached" && -s "$tgz" ]]; then cp "$tgz" "$cached"; fi
 }
 if [[ "$DO_LB" == S ]]; then
   python3 -c 'import ipaddress' || fail "Instala Python 3 para calcular el rango IPv4."

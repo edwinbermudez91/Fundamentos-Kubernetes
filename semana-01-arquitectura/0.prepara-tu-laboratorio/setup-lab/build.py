@@ -33,7 +33,7 @@ def catalog():
             sys.exit(f"Producto inválido o duplicado: {name}")
         if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", ns):
             sys.exit(f"Namespace inválido: {ns}")
-        if kind not in ("base", "red", "extra") or cni not in ("-", "calico", "cilium", "kindnet"):
+        if kind not in ("base", "red", "extra", "cloud") or cni not in ("-", "calico", "cilium", "kindnet"):
             sys.exit(f"Tipo o CNI inválido: {name}")
         if not re.fullmatch(r"[A-Z_]+_VERSION", version) or not re.search(
                 rf"^{version}=", environment, re.M):

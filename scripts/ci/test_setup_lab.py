@@ -19,8 +19,9 @@ class Distribucion(unittest.TestCase):
         subprocess.run([sys.executable, str(build), "--check"], check=True)
 
     def test_contrato_productos(self):
-        products = ("cilium", "calico", "loadbalancer", "metrics-server", "headlamp",
-                    "prometheus", "grafana", "argocd", "harbor", "trivy")
+        catalog = SCRIPT.parent / "setup-lab" / "catalogo.txt"
+        products = [line.split()[0] for line in catalog.read_text().splitlines()
+                    if line.strip() and not line.startswith("#")]
         for product in products:
             with self.subTest(product=product):
                 module = SCRIPT.parent / "setup-lab" / "components" / (product + ".bash")
@@ -255,6 +256,33 @@ uninstall_{name}() {{ echo unexpected >> "$HOME/order"; }}
 
     def test_verificar_stack_no_instala(self):
         self.cli("verify", "--name", "demo", "--stack", "gitops", ok=False)
+        self.assertNotIn("helm upgrade", (self.root / "calls").read_text())
+
+    def test_v17_catalogo_y_stacks(self):
+        catalog = self.cli("catalog")
+        self.assertIn("v1.7", catalog)
+        for product in ("hubble", "loki", "alloy", "tempo", "cert-manager", "kyverno",
+                        "keda", "argo-rollouts", "metallb", "cloudnative-pg"):
+            self.assertRegex(catalog, rf"(?m)^  {product} +")
+        stacks = self.cli("stacks")
+        self.assertRegex(stacks, r"telemetria +loki, tempo, alloy")
+        self.assertRegex(stacks, r"red-cilium +cilium, hubble, loadbalancer")
+        self.assertRegex(stacks, r"(?m)^  final +prometheus, grafana, argocd, harbor, trivy$")
+        self.assertFalse((self.root / "calls").exists())
+
+    def test_v17_componentes(self):
+        out = self.cli("verify", "--component", "alloy", "--name", "demo", "--dry-run")
+        self.assertIn("loki tempo", out)
+        self.cli("verify", "--component", "alloy", "--week", "01", ok=False)
+        self.cli("verify", "--component", "inexistente", ok=False)
+        self.cli("install", "--name", "demo", "--component", "hubble", ok=False)
+        self.assertNotIn("helm upgrade", (self.root / "calls").read_text())
+
+    def test_v17_redes_excluyentes(self):
+        stub = self.root / "kubectl"
+        stub.write_text(stub.read_text().replace("0|N|N|N|S|||kindnet", "0|S|S|N|S|||cilium"))
+        out = self.cli("install", "--name", "demo", "--component", "metallb", ok=False)
+        self.assertIn("no es compatible", out)
         self.assertNotIn("helm upgrade", (self.root / "calls").read_text())
 
     def test_perfiles(self):

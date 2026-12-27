@@ -30,6 +30,9 @@ install_cilium() {
   if [[ "$WORKER_COUNT" == 0 ]]; then
     CILIUM_ARGS+=(--set operator.replicas=1)
   fi
+  if [[ "$NEW" == N ]] && installed_hubble "$KUBECONFIG"; then
+    CILIUM_ARGS+=(--set hubble.enabled=true --set hubble.relay.enabled=true --set hubble.ui.enabled=true)
+  fi
   helm upgrade --install cilium "$WORK/cilium-$CILIUM_VERSION.tgz" "${CILIUM_ARGS[@]}"
 
   if [[ "$NEW" == N ]]; then

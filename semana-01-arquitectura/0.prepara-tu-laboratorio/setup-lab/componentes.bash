@@ -1,3 +1,18 @@
+helm_pull_cached() {
+  local chart="$1" repo="$2" ver="$3" dest_dir="$4"
+  local tgz="$dest_dir/$chart-$ver.tgz" cached=""
+  if [[ -n "$CACHE_DIR" ]]; then
+    mkdir -p "$CACHE_DIR"
+    cached="$CACHE_DIR/$chart-$ver.tgz"
+    if [[ -s "$cached" ]]; then
+      cp "$cached" "$tgz"
+      return 0
+    fi
+  fi
+  helm pull "$chart" --repo "$repo" --version "$ver" --destination "$dest_dir"
+  if [[ -n "$cached" && -s "$tgz" ]]; then cp "$tgz" "$cached"; fi
+}
+
 ensure_namespace() {
   local ns="$1" phase
   phase="$(kubectl get ns "$ns" -o jsonpath='{.status.phase}' 2>/dev/null || true)"
@@ -31,6 +46,7 @@ access() {
   access_grafana
   access_argocd
   access_harbor
+  access_hubble
 
   section "Consolas y accesos disponibles" "$accent"
   if [[ "$has_any" == N ]]; then
@@ -62,4 +78,27 @@ uninstall_component() {
   PHASE="desinstalar $comp"
   product_call uninstall "$comp"
   echo "  ${good}✓${reset}  Componente '$comp' desinstalado ($(elapsed))."
+}
+
+cloud_ready() {
+  local ns="$1" workload
+  shift
+  for workload in "$@"; do
+    ready "$workload" "$ns" || return 1
+  done
+}
+
+cloud_install() {
+  local name="$1" repo="$2" version="$3" ns
+  shift 3
+  ns=$(comp_namespace "$name")
+  PHASE="instalar $name"
+  helm_pull_cached "$name" "$repo" "$version" "$WORK"
+  helm upgrade --install "$name" "$WORK/$name-$version.tgz" --namespace "$ns" --create-namespace \
+    --wait --timeout 7m "$@"
+}
+
+cloud_remove() {
+  # Mantener el namespace y los recursos que no pertenecen al release.
+  helm uninstall "$1" --namespace "$(comp_namespace "$1")" --ignore-not-found --wait --timeout 5m
 }
