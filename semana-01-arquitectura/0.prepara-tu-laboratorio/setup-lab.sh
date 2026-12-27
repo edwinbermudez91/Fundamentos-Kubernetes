@@ -200,7 +200,7 @@ detect_platform() {
       fi ;;
     MINGW*|MSYS*|CYGWIN*) os="Windows (Git Bash)" ;;
   esac
-  if [[ "${1:-}" != catalog && "${1:-}" != catalogo ]] && command -v docker >/dev/null 2>&1; then
+  if [[ "${1:-}" != catalog && "${1:-}" != catalogo && "${1:-}" != stacks ]] && command -v docker >/dev/null 2>&1; then
     local dinfo
     dinfo="$(docker info --format '{{.OperatingSystem}}' 2>/dev/null || true)"
     if [[ "$dinfo" == *"Docker Desktop"* ]]; then
@@ -491,11 +491,232 @@ ensure_dependencies() {
   done
 }
 
+# Los planes compilados incluyen requisitos y agrupan instalaciones compartidas.
+STACK_NAMES=(operacion networking observabilidad gitops seguridad final)
+select_stack() {
+  case "$1" in
+    operacion) STACK_LABEL='metrics-server, headlamp'
+      STACK_PLAN=(metrics-server headlamp)
+      STACK_CPU=(100 100)
+      STACK_MEM=(128 128) ;;
+    networking) STACK_LABEL='cilium, loadbalancer'
+      STACK_PLAN=(cilium loadbalancer)
+      STACK_CPU=(500 50)
+      STACK_MEM=(768 64) ;;
+    observabilidad) STACK_LABEL='metrics-server, prometheus, grafana'
+      STACK_PLAN=(metrics-server prometheus)
+      STACK_CPU=(100 1000)
+      STACK_MEM=(128 1536) ;;
+    gitops) STACK_LABEL='argocd, harbor'
+      STACK_PLAN=(argocd harbor)
+      STACK_CPU=(600 1200)
+      STACK_MEM=(768 2048) ;;
+    seguridad) STACK_LABEL='trivy'
+      STACK_PLAN=(trivy)
+      STACK_CPU=(500)
+      STACK_MEM=(768) ;;
+    final) STACK_LABEL='prometheus, grafana, argocd, harbor, trivy'
+      STACK_PLAN=(prometheus argocd harbor trivy)
+      STACK_CPU=(1000 600 1200 500)
+      STACK_MEM=(1536 768 2048 768) ;;
+    *) fail "Stack desconocido: $1. Consulta stacks." ;;
+  esac
+}
+
+show_stacks() {
+  local name
+  section "Stacks disponibles"
+  for name in "${STACK_NAMES[@]}"; do
+    select_stack "$name"
+    printf '  %-17s %s\n' "$name" "$STACK_LABEL"
+  done
+}
+
+measure_capacity() {
+  local rc=0
+  section "Capacidad estimada · reserva del 10 %"
+  python3 - "$cpu" "$ram" "$1" "$2" <<'PY_RESOURCES' || rc=$?
+"""Presupuesto orientativo de CPU y memoria para un laboratorio Kind."""
+import json
+import math
+import re
+import subprocess
+import sys
+
+MIB = 1024 ** 2
+
+
+def quantity(value, cpu=False):
+    """Normaliza cantidades Kubernetes y unidades de docker stats a mCPU o MiB."""
+    match = re.fullmatch(r"(\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?)([a-zA-Z]*)", str(value))
+    if not match:
+        raise ValueError(f"Cantidad no válida: {value}")
+    number, unit = match.groups()
+    factors = {"": 1, "n": 1e-9, "u": 1e-6, "m": 0.001, "k": 1000}
+    for power, prefix in enumerate("KMGTPE", 1):
+        factors[prefix] = 1000 ** power
+        factors[prefix + "i"] = 1024 ** power
+    factor = factors[unit.rstrip("B")]
+    return float(number) * factor * (1000 if cpu else 1 / MIB)
+
+
+def request(spec, key):
+    def amount(container):
+        requests = container.get("resources", {}).get("requests", {})
+        return quantity(requests.get(key, 0), key == "cpu")
+
+    # Los init containers reiniciables siguen activos durante la aplicación.
+    sidecars = peak = 0
+    for init in spec.get("initContainers", []):
+        current = amount(init)
+        peak = max(peak, sidecars + current)
+        if init.get("restartPolicy") == "Always":
+            sidecars += current
+    running = sidecars + sum(amount(c) for c in spec.get("containers", []))
+    return max(peak, running, amount(spec)) + quantity(spec.get("overhead", {}).get(key, 0), key == "cpu")
+
+
+def budget(cpu, ram, stats, nodes, pods):
+    used_cpu = used_ram = 0
+    if not stats.strip():
+        raise ValueError("Docker no informó consumo de contenedores")
+    for line in stats.splitlines():
+        percent, memory = line.split()[:2]
+        used_cpu += float(percent.rstrip("%")) * 10
+        used_ram += quantity(memory)
+    available = {}
+    for node in nodes:
+        if node["spec"].get("unschedulable") or not any(
+            c["type"] == "Ready" and c["status"] == "True" for c in node["status"]["conditions"]
+        ):
+            continue
+        alloc = node["status"]["allocatable"]
+        available[node["metadata"]["name"]] = [quantity(alloc["cpu"], True), quantity(alloc["memory"])]
+    if not available:
+        raise ValueError("No hay nodos Ready disponibles")
+    reserved = [0, 0]
+    waiting = [0, 0]
+    for pod in pods:
+        spec = pod["spec"]
+        name = spec.get("nodeName")
+        if pod["status"].get("phase") in ("Succeeded", "Failed"):
+            continue
+        for index, key in enumerate(("cpu", "memory")):
+            amount = request(spec, key)
+            reserved[index] += amount
+            if name in available:
+                available[name][index] -= amount
+            elif not name:
+                waiting[index] += amount
+    # Los nodos Kind comparten el mismo motor. No sumar capacidades de Docker por nodo.
+    totals = [cpu * 1000, ram / MIB]
+    result = []
+    for i, used in enumerate((used_cpu, used_ram)):
+        node_free = sum(max(0, node[i]) for node in available.values()) - waiting[i]
+        free = max(0, min(node_free, totals[i] - reserved[i]))
+        margin = math.ceil(totals[i] * 0.10)
+        usable = max(0, math.floor(min(totals[i] - used, free) - margin))
+        result.append((int(totals[i]), math.ceil(used), int(free), margin, usable))
+    return result
+
+
+def measure(args):
+    cpu, ram, need_cpu, need_ram = map(int, args)
+    stats = subprocess.check_output(["docker", "stats", "--no-stream", "--format",
+                                     "{{.CPUPerc}} {{.MemUsage}}"], text=True, timeout=20)
+
+    def items(resource):
+        output = subprocess.check_output(["kubectl", "get", resource, "-A", "-o", "json",
+                                          "--request-timeout=15s"], timeout=30)
+        return json.loads(output)["items"]
+
+    values = budget(cpu, ram, stats, items("nodes"), items("pods"))
+    print("  Recurso       Docker    En uso   K8s libre   Reserva   Utilizable   Adicional")
+    enough = True
+    for label, row, need in zip(("CPU (m)", "RAM (MiB)"), values, (need_cpu, need_ram)):
+        total, used, free, margin, usable = row
+        print(f"  {label:<11}{total:>9}{used:>10}{free:>12}{margin:>10}{usable:>13}{need:>12}")
+        if need > usable:
+            print(f"  Insuficiente {label}. Faltan {need - usable} para el presupuesto estimado.")
+            enough = False
+    return 0 if enough else 2
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(measure(sys.argv[1:]))
+    except (ValueError, KeyError, OSError, subprocess.SubprocessError, IndexError) as error:
+        sys.exit(f"No se pudo medir la capacidad: {error}")
+PY_RESOURCES
+  case "$rc" in
+    0) echo "  Capacidad estimada suficiente." ;;
+    2) fail "Capacidad insuficiente. Libera recursos o aumenta los límites de Docker." ;;
+    *) fail "Medición incompleta. Revisa Docker, los nodos y el acceso de kubectl." ;;
+  esac
+}
+
+run_stack() {
+  local i owner cost_cpu cost_mem pending=() need_cpu=0 need_mem=0
+  PHASE="evaluar el stack"
+  if [[ "$ACTION" == resources && -z "$STACK" ]]; then
+    measure_capacity 0 0
+    return
+  fi
+  select_stack "$STACK"
+  section "Stack $STACK · $STACK_LABEL"
+  for owner in "${STACK_PLAN[@]}"; do
+    check_product_plan "$owner"
+  done
+  for i in "${!STACK_PLAN[@]}"; do
+    owner=${STACK_PLAN[i]}
+    if release_healthy "$owner" >/dev/null 2>&1; then
+      field "$owner" "OK · sin cambios"
+      continue
+    fi
+    pending+=("$owner")
+    cost_cpu=${STACK_CPU[i]}
+    cost_mem=${STACK_MEM[i]}
+    need_cpu=$((need_cpu + cost_cpu))
+    need_mem=$((need_mem + cost_mem))
+    field "$owner" "Pendiente · ~${cost_cpu}m CPU · ~${cost_mem} MiB"
+  done
+  if [[ "$ACTION" == verify ]]; then
+    (( ${#pending[@]} == 0 )) || fail "Hay componentes ausentes o sin servicio en $STACK."
+    echo "  Stack $STACK verificado."
+    return
+  fi
+  if (( ${#pending[@]} == 0 )) && [[ "$ACTION" == install ]]; then
+    echo "  Stack $STACK listo. Sin cambios."
+    return
+  fi
+  measure_capacity "$need_cpu" "$need_mem"
+  if [[ "$DRY" == S || "$ACTION" == resources ]]; then return 0; fi
+  if [[ "$INTERACTIVE" == S ]] && [[ "$(ask_yes_no "¿Instalar $STACK? [s/N]: " N)" != S ]]; then
+    echo "Operación cancelada."
+    return 0
+  fi
+  for owner in "${pending[@]}"; do
+    PHASE="instalar $owner en $STACK"
+    KUBECAFE_CACHE_DIR="$CACHE_DIR" bash "$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")" install --name "$CLUSTER_NAME" --component "$owner"
+  done
+  PHASE="verificar $STACK"
+  for owner in "${STACK_PLAN[@]}"; do
+    release_healthy "$owner" || fail "$owner aún no está listo. Repite verify --stack $STACK --name $CLUSTER_NAME."
+  done
+  echo "  Stack $STACK listo."
+}
+
 usage() {
   cat <<HELP
 KubeCafé Lab Manager v$SCRIPT_VERSION · sin argumentos abre el menú interactivo
 
 Comandos principales:
+  stacks               Lista los stacks sin conectarse a Docker.
+  resources [--stack S]  Evalúa la capacidad del clúster y el coste adicional.
+  install --stack S    Instala un stack. Admite --dry-run para simular.
+  verify --stack S     Verifica todos los componentes del stack.
+  Stacks disponibles: operacion networking observabilidad gitops seguridad final
+
   catalog             Lista los productos sin necesitar Docker.
   catalog --name N    Muestra el estado y las restricciones del clúster N.
   menu-v1.2           Menú clásico del curso (8 elimina con confirmación, 9 verifica).
@@ -671,6 +892,7 @@ ACTION=${1:-menu}
 load_user_config
 CLUSTER_NAME="$DEFAULT_CLUSTER_CFG"
 COMPONENT=""
+STACK=""
 WEEK=""
 OUTPUT_FILE=""
 PROFILE="$DEFAULT_PROFILE_CFG"
@@ -692,12 +914,13 @@ while (( $# )); do
   case "$1" in
     --help|-h) usage; exit 0 ;;
     --dry-run) DRY=S ;;
-    --name|--component|--week|--output|--cache-dir|--workers|--profile|--cni|--lb-start|--lb-stop|\
+    --name|--stack|--component|--week|--output|--cache-dir|--workers|--profile|--cni|--lb-start|--lb-stop|\
     --k8s-version|--cilium-version|--calico-version|--gateway-version|--metrics-version|--headlamp-version|\
     --prometheus-version|--argocd-version|--harbor-version|--trivy-version)
       [[ -n "${2:-}" && "$2" != --* ]] || fail "Falta el valor de $1."
       case "$1" in
         --name) CLUSTER_NAME=$2; CATALOG_LIVE=S ;;
+        --stack) STACK=$2 ;;
         --component) COMPONENT=$2 ;;
         --week) WEEK=$2 ;;
         --output) OUTPUT_FILE=$2 ;;
@@ -732,6 +955,17 @@ while (( $# )); do
   shift
 done
 
+if [[ -n "$STACK" ]]; then
+  case "$ACTION" in
+    install|resources|verify) ;;
+    *) fail "--stack requiere install, resources o verify." ;;
+  esac
+  [[ -z "$COMPONENT$WEEK" ]] || fail "No combines --stack con --component ni --week."
+  [[ "$CUSTOM_VERSIONS" == N ]] || fail "Para versiones personalizadas usa install --component."
+  select_stack "$STACK"
+fi
+if [[ "$ACTION" == resources && -n "$COMPONENT$WEEK" ]]; then fail "Usa resources o resources --stack NOMBRE."; fi
+
 normalize_week() {
   case "${1:-}" in
     0|00) echo "00" ;;
@@ -761,6 +995,9 @@ _kubecafe_setup_lab() {
     --component)
       COMPREPLY=( $(compgen -W "metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy" -- "$cur") )
       return 0 ;;
+    --stack)
+      COMPREPLY=( $(compgen -W "operacion networking observabilidad gitops seguridad final" -- "$cur") )
+      return 0 ;;
     --week)
       COMPREPLY=( $(compgen -W "00 01 02 03 04 05 06 final" -- "$cur") )
       return 0 ;;
@@ -775,9 +1012,9 @@ _kubecafe_setup_lab() {
       return 0 ;;
   esac
   if [[ "$cur" == -* ]]; then
-    COMPREPLY=( $(compgen -W "--name --component --week --output --workers --profile --cni --cilium --no-cilium --lb --no-lb --metrics --no-metrics --headlamp --no-headlamp --k8s-version --cilium-version --calico-version --gateway-version --metrics-version --headlamp-version --prometheus-version --argocd-version --harbor-version --trivy-version --dry-run --help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "--name --stack --component --week --output --workers --profile --cni --cilium --no-cilium --lb --no-lb --metrics --no-metrics --headlamp --no-headlamp --k8s-version --cilium-version --calico-version --gateway-version --metrics-version --headlamp-version --prometheus-version --argocd-version --harbor-version --trivy-version --dry-run --help" -- "$cur") )
   else
-    COMPREPLY=( $(compgen -W "menu menu-v1.2 catalog create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "menu menu-v1.2 catalog stacks resources create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
   fi
 }
 complete -F _kubecafe_setup_lab setup-lab.sh ./setup-lab.sh
@@ -788,11 +1025,17 @@ BASH_COMP
 #compdef setup-lab.sh
 _kubecafe_setup_lab() {
   local -a cmds
+  if [[ "${words[CURRENT-1]}" == --stack ]]; then
+    compadd -- operacion networking observabilidad gitops seguridad final
+    return
+  fi
   if [[ "${words[CURRENT-1]}" == --component ]]; then
     compadd -- metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy
     return
   fi
   cmds=(
+    'stacks:Listar stacks'
+    'resources:Evaluar capacidad'
     'catalog:Catálogo de productos'
     'menu:Menú interactivo'
     'menu-v1.2:Menú clásico del curso'
@@ -826,6 +1069,8 @@ case "$ACTION" in
   --help|-h|help) usage; exit 0 ;;
   completion) emit_completion "$COMPLETION_SHELL"; exit 0 ;;
   config) run_config_cmd ${CONFIG_ARGS[@]+"${CONFIG_ARGS[@]}"}; exit 0 ;;
+  stacks) show_stacks; exit 0 ;;
+  resources) ;;
   catalog|catalogo)
     ACTION=catalog
     [[ -z "$COMPONENT$WEEK" ]] || fail "Usa catalog o catalog --name N."
@@ -890,6 +1135,8 @@ menu() {
       "15 · 🔥 Eliminar clúster (borra datos)" \
       "16 · ⚙️  Preferencias (config)" \
       "17 · 📦 Catálogo de productos" \
+      "18 · Instalar stack" \
+      "19 · Evaluar recursos" \
       "0  · 🚪 Salir")"
     choice="${picked%% *}"
   else
@@ -909,6 +1156,7 @@ menu() {
 
     printf '\n  %s%s%s\n' "$muted" "$(repeat_char '─' "$(( cols >= 68 ? 64 : 34 ))")" "$reset"
     option 17 "📦 Catálogo de productos"
+    pair 18 "Instalar stack" 19 "Evaluar recursos"
     option 0 "🚪 Salir" "$muted"
     printf '\n'
     read -r -p "  ${accent}❯${reset} ${bold}Elige una opción [1] ›${reset} " choice
@@ -936,6 +1184,8 @@ menu() {
     15) ACTION=delete ;;
     16) interactive_config; exit 0 ;;
     17) ACTION=catalog ;;
+    18) ACTION=install ;;
+    19) ACTION=resources ;;
     *) fail "Opción inválida." ;;
   esac
 
@@ -986,6 +1236,17 @@ menu() {
     check_back "$CLUSTER_NAME"
   fi
 
+  if [[ "$choice" == 18 || "$choice" == 19 ]]; then
+    local selected stack_name choices=()
+    for stack_name in "${STACK_NAMES[@]}"; do
+      select_stack "$stack_name"
+      choices+=("$stack_name · $STACK_LABEL")
+    done
+    selected="$(pick_item "Selecciona un stack" "${choices[@]}")"
+    check_back "$selected"
+    STACK=${selected%% *}
+    return 0
+  fi
   if [[ "$ACTION" == install || "$ACTION" == repair || "$ACTION" == uninstall ]]; then
     local tmp_kc="" c_pick="" comp_list=() comp_items=() comp st ns_label
     if [[ -n "$EXISTING_CLUSTERS" ]] && grep -Fxq -- "$CLUSTER_NAME" <<< "$EXISTING_CLUSTERS"; then
@@ -2537,10 +2798,19 @@ case "$ACTION" in
   create|recreate) profile ;;
   install|repair|uninstall)
     [[ -z "$WEEK" ]] || fail "--week no corresponde a $ACTION."
-    product_plan "$COMPONENT" ;;
+    if [[ -z "$STACK" ]]; then product_plan "$COMPONENT"; fi ;;
 esac
 if [[ "$ACTION" != create && "$ACTION" != export-diagnostics && "$ACTION" != guide && "$WEEK" != "00" && "$WEEK" != "06" && "$EXISTS" == N ]]; then
   fail "No existe $CLUSTER_NAME. Consulta kind get clusters."
+fi
+if [[ -n "$STACK" || "$ACTION" == resources ]]; then
+  umask 077
+  WORK="$(mktemp -d "${TMPDIR:-/tmp}/kubecafe.XXXXXXXX")"
+  trap 'rm -rf "$WORK"' EXIT
+  connect
+  load_plan
+  run_stack
+  exit 0
 fi
 if [[ "$DRY" == S ]]; then
   section "Al ejecutar sin --dry-run"

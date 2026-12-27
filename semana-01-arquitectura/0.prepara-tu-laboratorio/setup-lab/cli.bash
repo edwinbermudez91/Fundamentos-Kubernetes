@@ -4,6 +4,7 @@ ACTION=${1:-menu}
 load_user_config
 CLUSTER_NAME="$DEFAULT_CLUSTER_CFG"
 COMPONENT=""
+STACK=""
 WEEK=""
 OUTPUT_FILE=""
 PROFILE="$DEFAULT_PROFILE_CFG"
@@ -25,12 +26,13 @@ while (( $# )); do
   case "$1" in
     --help|-h) usage; exit 0 ;;
     --dry-run) DRY=S ;;
-    --name|--component|--week|--output|--cache-dir|--workers|--profile|--cni|--lb-start|--lb-stop|\
+    --name|--stack|--component|--week|--output|--cache-dir|--workers|--profile|--cni|--lb-start|--lb-stop|\
     --k8s-version|--cilium-version|--calico-version|--gateway-version|--metrics-version|--headlamp-version|\
     --prometheus-version|--argocd-version|--harbor-version|--trivy-version)
       [[ -n "${2:-}" && "$2" != --* ]] || fail "Falta el valor de $1."
       case "$1" in
         --name) CLUSTER_NAME=$2; CATALOG_LIVE=S ;;
+        --stack) STACK=$2 ;;
         --component) COMPONENT=$2 ;;
         --week) WEEK=$2 ;;
         --output) OUTPUT_FILE=$2 ;;
@@ -65,6 +67,17 @@ while (( $# )); do
   shift
 done
 
+if [[ -n "$STACK" ]]; then
+  case "$ACTION" in
+    install|resources|verify) ;;
+    *) fail "--stack requiere install, resources o verify." ;;
+  esac
+  [[ -z "$COMPONENT$WEEK" ]] || fail "No combines --stack con --component ni --week."
+  [[ "$CUSTOM_VERSIONS" == N ]] || fail "Para versiones personalizadas usa install --component."
+  select_stack "$STACK"
+fi
+if [[ "$ACTION" == resources && -n "$COMPONENT$WEEK" ]]; then fail "Usa resources o resources --stack NOMBRE."; fi
+
 normalize_week() {
   case "${1:-}" in
     0|00) echo "00" ;;
@@ -94,6 +107,9 @@ _kubecafe_setup_lab() {
     --component)
       COMPREPLY=( $(compgen -W "@PRODUCT_NAMES@" -- "$cur") )
       return 0 ;;
+    --stack)
+      COMPREPLY=( $(compgen -W "@STACK_NAMES@" -- "$cur") )
+      return 0 ;;
     --week)
       COMPREPLY=( $(compgen -W "00 01 02 03 04 05 06 final" -- "$cur") )
       return 0 ;;
@@ -108,9 +124,9 @@ _kubecafe_setup_lab() {
       return 0 ;;
   esac
   if [[ "$cur" == -* ]]; then
-    COMPREPLY=( $(compgen -W "--name --component --week --output --workers --profile --cni --cilium --no-cilium --lb --no-lb --metrics --no-metrics --headlamp --no-headlamp --k8s-version --cilium-version --calico-version --gateway-version --metrics-version --headlamp-version --prometheus-version --argocd-version --harbor-version --trivy-version --dry-run --help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "--name --stack --component --week --output --workers --profile --cni --cilium --no-cilium --lb --no-lb --metrics --no-metrics --headlamp --no-headlamp --k8s-version --cilium-version --calico-version --gateway-version --metrics-version --headlamp-version --prometheus-version --argocd-version --harbor-version --trivy-version --dry-run --help" -- "$cur") )
   else
-    COMPREPLY=( $(compgen -W "menu menu-v1.2 catalog create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "menu menu-v1.2 catalog stacks resources create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
   fi
 }
 complete -F _kubecafe_setup_lab setup-lab.sh ./setup-lab.sh
@@ -121,11 +137,17 @@ BASH_COMP
 #compdef setup-lab.sh
 _kubecafe_setup_lab() {
   local -a cmds
+  if [[ "${words[CURRENT-1]}" == --stack ]]; then
+    compadd -- @STACK_NAMES@
+    return
+  fi
   if [[ "${words[CURRENT-1]}" == --component ]]; then
     compadd -- @PRODUCT_NAMES@
     return
   fi
   cmds=(
+    'stacks:Listar stacks'
+    'resources:Evaluar capacidad'
     'catalog:Catálogo de productos'
     'menu:Menú interactivo'
     'menu-v1.2:Menú clásico del curso'
@@ -159,6 +181,8 @@ case "$ACTION" in
   --help|-h|help) usage; exit 0 ;;
   completion) emit_completion "$COMPLETION_SHELL"; exit 0 ;;
   config) run_config_cmd ${CONFIG_ARGS[@]+"${CONFIG_ARGS[@]}"}; exit 0 ;;
+  stacks) show_stacks; exit 0 ;;
+  resources) ;;
   catalog|catalogo)
     ACTION=catalog
     [[ -z "$COMPONENT$WEEK" ]] || fail "Usa catalog o catalog --name N."

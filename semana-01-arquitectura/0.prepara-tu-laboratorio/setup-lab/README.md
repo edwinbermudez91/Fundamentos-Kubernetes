@@ -56,3 +56,11 @@ Para añadir un complemento, crea `components/nombre.bash` y una fila en [catalo
 Define `install_nombre`, `healthy_nombre`, `installed_nombre` y, salvo para la red, `uninstall_nombre`. La detección recibe la ruta del kubeconfig como primer argumento. La función de salud devuelve cero si el producto funciona. El generador rechaza ciclos, dependencias ausentes y grupos incompatibles. El script resuelve primero los requisitos y comprueba los consumidores instalados antes de retirar un producto.
 
 Los productos del perfil inicial se descargan antes de recrear el clúster. Conserva este orden en `aprovisionamiento.bash`. Las funciones `access_*` añaden filas y comandos a las variables locales de `access`. El script generado incorpora todos los módulos sin cargar archivos en tiempo de ejecución.
+
+## Stacks y presupuesto de recursos
+
+Define la lista de productos por stack en [stacks.json](stacks.json). En `estimaciones_mcpu_mib` cada instalación tiene un par de enteros positivos, CPU en milicore y memoria en MiB. Son presupuestos iniciales para laboratorios locales. Ajústalos según el consumo observado. Grafana comparte el presupuesto de Prometheus.
+
+El generador resuelve los requisitos del catálogo, descarta instalaciones duplicadas y rechaza los stacks con productos desconocidos, redes incompatibles o estimaciones ausentes. [stacks.bash](stacks.bash) ejecuta el plan y reutiliza el instalador de cada producto. Los cambios ya aplicados se conservan si un paso posterior falla.
+
+[recursos.py](recursos.py) se integra en el archivo distribuido. Usa una muestra de `docker stats` y las solicitudes de los Pods, incluidas las de inicialización y las pendientes. Solo cuenta la capacidad asignable de nodos Ready habilitados. Limita la suma de nodos Kind al motor compartido y descuenta las solicitudes del presupuesto global. Para cada recurso toma el menor valor entre la capacidad libre de Kubernetes y la capacidad de Docker tras restar el uso actual. Resta un 10 % del total como margen. La estimación no necesita Metrics Server. El plan se evalúa antes de iniciar la primera instalación.

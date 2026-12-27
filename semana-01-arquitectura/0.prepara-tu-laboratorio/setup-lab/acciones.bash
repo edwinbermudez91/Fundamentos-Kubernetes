@@ -79,10 +79,19 @@ case "$ACTION" in
   create|recreate) profile ;;
   install|repair|uninstall)
     [[ -z "$WEEK" ]] || fail "--week no corresponde a $ACTION."
-    product_plan "$COMPONENT" ;;
+    if [[ -z "$STACK" ]]; then product_plan "$COMPONENT"; fi ;;
 esac
 if [[ "$ACTION" != create && "$ACTION" != export-diagnostics && "$ACTION" != guide && "$WEEK" != "00" && "$WEEK" != "06" && "$EXISTS" == N ]]; then
   fail "No existe $CLUSTER_NAME. Consulta kind get clusters."
+fi
+if [[ -n "$STACK" || "$ACTION" == resources ]]; then
+  umask 077
+  WORK="$(mktemp -d "${TMPDIR:-/tmp}/kubecafe.XXXXXXXX")"
+  trap 'rm -rf "$WORK"' EXIT
+  connect
+  load_plan
+  run_stack
+  exit 0
 fi
 if [[ "$DRY" == S ]]; then
   section "Al ejecutar sin --dry-run"

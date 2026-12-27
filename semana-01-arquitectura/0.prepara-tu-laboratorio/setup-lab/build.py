@@ -1,5 +1,6 @@
 """Genera el script autónomo de KubeCafé con la biblioteca estándar."""
 import argparse
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -10,7 +11,7 @@ SOURCE = Path(__file__).resolve().parent
 OUTPUT = SOURCE.parent / "setup-lab.sh"
 # El orden importa. Algunos módulos inicializan variables o procesan argumentos.
 MODULES = (
-    "inicio", "interfaz", "entorno", "catalogo", "ayuda", "preferencias", "cli", "menu", "menu-v12",
+    "inicio", "interfaz", "entorno", "catalogo", "stacks", "ayuda", "preferencias", "cli", "menu", "menu-v12",
     "perfiles", "cluster", "salud", "guias", "informe", "semanas", "componentes",
     "components/*",
     "limpieza", "acciones", "aprovisionamiento",
@@ -62,25 +63,59 @@ def catalog():
                 visit(dep, path + [name], plan)
         plan.append(name)
 
+    plans = {}
     rows = []
     for name, (kind, ns, version, cni, deps, owner) in products.items():
         if owner not in products or products[owner][-1] != owner or products[owner][:5] != products[name][:5]:
             sys.exit(f"Instalación compartida incompatible: {name}")
         plan = []
         visit(name, [], plan)
+        plans[name] = plan
         networks = {products[p][3] for p in plan} - {"-"}
         if len(networks) > 1:
             sys.exit(f"Dependencias con CNI incompatibles: {name}")
         cni = next(iter(networks), "-")
         rows.append(f"register_product {name} {kind} {ns} {version} {cni} {owner} '{' '.join(plan[:-1])}'")
-    return products, "\n".join(rows)
+    return products, plans, "\n".join(rows)
+
+
+def stack_plans(products, plans):
+    data = json.loads((SOURCE / "stacks.json").read_text())
+    costs = data["estimaciones_mcpu_mib"]
+    rows = []
+    for name, members in data["stacks"].items():
+        if not re.fullmatch(r"[a-z][a-z0-9-]*", name) or not isinstance(members, list) or not members:
+            sys.exit(f"Stack inválido: {name}")
+        owners = []
+        networks = set()
+        for product in members:
+            if product not in plans:
+                sys.exit(f"Producto desconocido en {name}: {product}")
+            for item in plans[product]:
+                networks.add(products[item][3])
+                owner = products[item][-1]
+                if owner not in owners:
+                    owners.append(owner)
+        if len(networks - {"-"}) > 1:
+            sys.exit(f"CNI incompatibles en {name}")
+        for owner in owners:
+            cost = costs.get(owner)
+            if not isinstance(cost, list) or len(cost) != 2 or not all(type(n) is int and n > 0 for n in cost):
+                sys.exit(f"Falta estimación válida para {owner}")
+        label = ", ".join(p for o in owners for p in products if products[p][-1] == o)
+        cpu, memory = (" ".join(str(costs[o][i]) for o in owners) for i in range(2))
+        rows.append(f"{name}) STACK_LABEL='{label}'\n"
+                    f"      STACK_PLAN=({' '.join(owners)})\n"
+                    f"      STACK_CPU=({cpu})\n      STACK_MEM=({memory}) ;;")
+    return " ".join(data["stacks"]), "\n    ".join(rows)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Verificar sin escribir")
     args = parser.parse_args()
-    products, registration = catalog()
+    products, plans, registration = catalog()
+    names, stacks = stack_plans(products, plans)
     files = []
     for name in MODULES:
         if name == "components/*":
@@ -93,6 +128,11 @@ def main():
     content = b"\n".join(path.read_bytes() for path in files)
     content = content.replace(b"# @PRODUCTS@", registration.encode())
     content = content.replace(b"@PRODUCT_NAMES@", " ".join(products).encode())
+    content = content.replace(b"@STACK_NAMES@", names.encode())
+    content = content.replace(b"# @STACK_PLANS@", stacks.encode())
+    model = (SOURCE / "recursos.py").read_bytes()
+    compile(model, "recursos.py", "exec")
+    content = content.replace(b"# @RESOURCE_MODEL@", model.rstrip())
     subprocess.run(["bash", "-n"], input=content, check=True)
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_bytes() != content:

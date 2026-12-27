@@ -1,4 +1,5 @@
 """Pruebas de la CLI sin acceso al Docker ni al kubeconfig del usuario."""
+import json
 import os
 import pty
 import shutil
@@ -69,6 +70,7 @@ class SetupLab(unittest.TestCase):
             stub.write_text("""#!/bin/bash
 echo "${0##*/} $*" >> "$HOME/calls"
 case "${0##*/} $1" in
+  "docker stats") if [[ -e "$HOME/stats" ]]; then cat "$HOME/stats"; else echo '3.5% 1GiB / 8GiB'; fi ;;
   "docker info") echo "4 8200000000" ;;
   "kind get") echo "using docker due to KIND_EXPERIMENTAL_PROVIDER" >&2; echo "demo" ;;
   "kubectl --request-timeout=10s"|"kubectl run"|"kubectl logs"|"kubectl delete") exit 0 ;;
@@ -81,7 +83,13 @@ case "${0##*/} $1" in
     esac ;;
   "kubectl get")
     case "$2" in
-      nodes) printf 'True ' ;;
+      nodes)
+        if [[ "$*" == *"-o json "* ]]; then
+          echo '{"items":[{"metadata":{"name":"n"},"spec":{},"status":{"allocatable":{"cpu":"4","memory":"8Gi"},"conditions":[{"type":"Ready","status":"True"}]}}]}'
+        else
+          printf 'True '
+        fi ;;
+      pods) echo '{"items":[]}' ;;
       sc) echo false ;;
       *) exit 42 ;;
     esac ;;
@@ -172,6 +180,82 @@ uninstall_{name}() {{ echo unexpected >> "$HOME/order"; }}
         out = self.cli("uninstall", "--component", "uno", "--name", "demo", ok=False)
         self.assertIn("Retira primero dos", out)
         self.assertEqual((self.root / "order").read_text().splitlines(), ["uno", "dos", "tres"])
+
+    def test_stacks_offline_y_argumentos(self):
+        result = self.cli("stacks")
+        self.assertIn("observabilidad", result)
+        self.assertIn("prometheus, grafana", result)
+        self.assertFalse((self.root / "calls").exists())
+        for args in (("install", "--stack", "otro"),
+                     ("install", "--stack", "gitops", "--component", "harbor"),
+                     ("verify", "--stack", "final", "--week", "03"),
+                     ("delete", "--stack", "operacion")):
+            self.cli(*args, ok=False)
+        for shell in ("bash", "zsh"):
+            self.assertIn("observabilidad", self.cli("completion", shell))
+
+    def test_generador_rechaza_stacks_invalidos(self):
+        src = shutil.copytree(SCRIPT.parent / "setup-lab", self.root / "setup-lab")
+        path = src / "stacks.json"
+        data = json.loads(path.read_text())
+        for members, message in [(["inexistente"], "Producto desconocido"),
+                                 (["loadbalancer", "calico"], "CNI incompatibles"),
+                                 (["grafana"], "estimación válida")]:
+            data["stacks"] = {"prueba": members}
+            data["estimaciones_mcpu_mib"] = {}
+            path.write_text(json.dumps(data))
+            result = subprocess.run([sys.executable, str(src / "build.py")],
+                                    text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(message, result.stderr)
+            self.assertFalse((self.root / SCRIPT.name).exists())
+
+    def test_stack_presupuesto_y_deduplicacion(self):
+        args = ("install", "--name", "demo", "--stack", "observabilidad")
+        out = self.cli(*args, "--dry-run")
+        self.assertEqual(out.count("Pendiente"), 2)
+        self.assertRegex(out, r"RAM .*1664\s*\n")
+        self.assertIn("suficiente", out)
+        (self.root / "stats").write_text("2.0% 7GiB / 8GiB")
+        self.assertIn("Capacidad insuficiente", self.cli(*args, ok=False))
+        (self.root / "stats").write_text("390.0% 1GiB / 8GiB")
+        self.assertIn("Insuficiente CPU", self.cli(*args, ok=False))
+        (self.root / "stats").write_text("")
+        self.assertIn("Medición incompleta", self.cli(*args, ok=False))
+        calls = (self.root / "calls").read_text()
+        self.assertNotIn("helm upgrade", calls)
+        self.assertNotIn("kubectl apply", calls)
+
+    def test_reservas_kind_comparten_motor(self):
+        import runpy
+        model = runpy.run_path(str(SCRIPT.parent / "setup-lab" / "recursos.py"))
+        nodes = [{"metadata": {"name": name}, "spec": {},
+                  "status": {"allocatable": {"cpu": "4", "memory": "4Gi"},
+                             "conditions": [{"type": "Ready", "status": "True"}]}}
+                 for name in ("n1", "n2")]
+        pods = [{"status": {"phase": "Running"},
+                 "spec": {"nodeName": name, "containers": [
+                     {"resources": {"requests": {"cpu": "1200m", "memory": "1Gi"}}}]}}
+                for name in ("n1", "n2")]
+        cpu, mem = model["budget"](4, 4096 * 1024**2, "5% 128MiB / 4GiB", nodes, pods)
+        self.assertEqual(cpu[-1], 1200)
+        self.assertEqual(mem[-1], 1638)
+        pending = {"status": {"phase": "Pending"}, "spec": {"containers": [
+            {"resources": {"requests": {"cpu": "3"}}}]}}
+        cpu, _ = model["budget"](4, 4096 * 1024**2, "5% 128MiB / 4GiB", nodes, pods + [pending])
+        self.assertEqual(cpu[-1], 0)
+        self.assertEqual(model["request"]({"initContainers": [
+            {"resources": {"requests": {"memory": "500Mi"}}}],
+            "containers": [{"resources": {"requests": {"memory": "200Mi"}}}]}, "memory"), 500)
+
+    def test_stack_red_incompatible(self):
+        out = self.cli("install", "--name", "demo", "--stack", "networking", ok=False)
+        self.assertIn("no es compatible", out)
+        self.assertNotIn("docker stats", (self.root / "calls").read_text())
+
+    def test_verificar_stack_no_instala(self):
+        self.cli("verify", "--name", "demo", "--stack", "gitops", ok=False)
+        self.assertNotIn("helm upgrade", (self.root / "calls").read_text())
 
     def test_perfiles(self):
         for perfil, nodos, omitidos in [

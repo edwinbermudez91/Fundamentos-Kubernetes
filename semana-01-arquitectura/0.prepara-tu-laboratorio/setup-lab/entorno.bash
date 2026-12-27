@@ -12,7 +12,7 @@ detect_platform() {
       fi ;;
     MINGW*|MSYS*|CYGWIN*) os="Windows (Git Bash)" ;;
   esac
-  if [[ "${1:-}" != catalog && "${1:-}" != catalogo ]] && command -v docker >/dev/null 2>&1; then
+  if [[ "${1:-}" != catalog && "${1:-}" != catalogo && "${1:-}" != stacks ]] && command -v docker >/dev/null 2>&1; then
     local dinfo
     dinfo="$(docker info --format '{{.OperatingSystem}}' 2>/dev/null || true)"
     if [[ "$dinfo" == *"Docker Desktop"* ]]; then
