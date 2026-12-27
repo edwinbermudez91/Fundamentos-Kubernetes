@@ -1,0 +1,21 @@
+{
+  "stacks": {
+    "operacion": ["metrics-server", "headlamp"],
+    "networking": ["cilium", "loadbalancer"],
+    "observabilidad": ["metrics-server", "prometheus", "grafana"],
+    "gitops": ["argocd", "harbor"],
+    "seguridad": ["trivy"],
+    "final": ["prometheus", "grafana", "argocd", "harbor", "trivy"]
+  },
+  "estimaciones_mcpu_mib": {
+    "metrics-server": [100, 128],
+    "headlamp": [100, 128],
+    "cilium": [500, 768],
+    "calico": [400, 512],
+    "loadbalancer": [50, 64],
+    "prometheus": [1000, 1536],
+    "argocd": [600, 768],
+    "harbor": [1200, 2048],
+    "trivy": [500, 768]
+  }
+}

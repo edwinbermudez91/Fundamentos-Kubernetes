@@ -14,7 +14,7 @@
 
 - [1. Prerrequisitos](#-1-prerrequisitos)
 - [2. Cómo ejecutarlo](#-2-cómo-ejecutarlo)
-- [3. Vista previa del menú interactivo (`0–17`)](#-3-vista-previa-del-menú-interactivo-017)
+- [3. Vista previa del menú interactivo (`0–19`)](#-3-vista-previa-del-menú-interactivo-019)
 - [4. Qué hace cada opción del menú](#-4-qué-hace-cada-opción-del-menú)
 - [5. Perfiles de clúster y elección de CNI](#-5-perfiles-de-clúster-y-elección-de-cni)
 - [6. Selector de últimas 3 versiones](#-6-selector-de-últimas-3-versiones)
@@ -64,7 +64,7 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 
 ---
 
-## 🖥️ 3. Vista previa del menú interactivo (`0–17`)
+## 🖥️ 3. Vista previa del menú interactivo (`0–19`)
 
 ```text
   ╭────────────────────────────────────────────────────────────────╮
@@ -92,6 +92,7 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
   [13] ➖ Desinstalar componente      [14] 🔄 Recrear clúster
   [15] 🔥 Eliminar clúster            [16] 🔧 Preferencias (config)
   [17] 📦 Catálogo de productos
+  [18] Instalar stack               [19] Evaluar recursos
 
   ────────────────────────────────────────────────────────────────
   [ 0] 🚪 Salir
@@ -125,6 +126,8 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 | **`[15]`** | Riesgo | Lista los clústeres Kind detectados, confirma **`ELIMINAR nombre`** y lo elimina. | **Sí (borra)** | `bash setup-lab.sh delete --name NOMBRE` |
 | **`[16]`** | Mantenimiento | Consulta, edita o restablece `~/.config/kubecafe/config`. | Config local | `bash setup-lab.sh config` |
 | **`[17]`** | Consulta | Catálogo y estado de los productos en el clúster seleccionado. | No | `bash setup-lab.sh catalog --name NOMBRE` |
+| **`[18]`** | Operación | Revisa los requisitos e instala el stack elegido. | Sí | `bash setup-lab.sh install --stack operacion` |
+| **`[19]`** | Consulta | Calcula la CPU y RAM necesarias para un stack. | No | `bash setup-lab.sh resources --stack operacion` |
 | **`[ 0]`** | — | Sale del asistente limpiamente. | No | — |
 
 ---
@@ -206,6 +209,38 @@ La columna de versión muestra la referencia del laboratorio. El estado puede se
 
 **Prometheus y Grafana comparten una instalación de Helm.** Al retirar cualquiera de ellos se eliminan ambos. Usa `uninstall --component grafana --dry-run` para consultar el grupo antes de actuar.
 
+
+### Instalar un stack
+
+Un stack reúne componentes para una práctica. Si ya tienes un clúster llamado `kubecafe`, prueba el de observabilidad con estos pasos.
+
+```bash
+# 1. Consulta la lista, incluso sin Docker.
+./setup-lab.sh stacks
+
+# 2. Consulta los recursos actuales y simula la instalación.
+./setup-lab.sh resources --name kubecafe
+./setup-lab.sh install --stack observabilidad --name kubecafe --dry-run
+
+# 3. Instala y comprueba el estado del grupo.
+./setup-lab.sh install --stack observabilidad --name kubecafe
+./setup-lab.sh verify --stack observabilidad --name kubecafe
+```
+
+| Stack | Productos | Uso |
+| --- | --- | --- |
+| `operacion` | Metrics Server, Headlamp | Consultar métricas y usar la consola |
+| `networking` | Cilium, LoadBalancer | Publicar servicios en una red Cilium existente |
+| `observabilidad` | Metrics Server, Prometheus, Grafana | Consultar métricas y paneles |
+| `gitops` | Argo CD, Harbor | Desplegar aplicaciones y almacenar imágenes |
+| `seguridad` | Trivy Operator | Analizar cargas en el namespace `default` |
+| `final` | Prometheus, Grafana, Argo CD, Harbor, Trivy Operator | Preparar los complementos del proyecto final |
+
+El menú **[18]** pide confirmación antes de instalar. **[19]** muestra el presupuesto, igual que `resources --stack observabilidad`. La CLI instala directamente si la capacidad estimada es suficiente. Ambas vías respetan el CNI y omiten los productos sanos. Si una descarga falla, vuelve a ejecutar el mismo comando para completar los componentes pendientes.
+
+La simulación requiere acceso al clúster, Docker y Python 3. Lee **Utilizable** y **Adicional** en milicore de CPU (1000 m = 1 CPU) y MiB de RAM. Se reserva el 10 % de la capacidad del motor. Si falta CPU o memoria, o no se pueden medir los recursos, la instalación se detiene antes de aplicar cambios. Libera recursos o aumenta la capacidad de Docker y repite la consulta.
+
+Los valores son estimaciones para prácticas locales. La carga puede cambiar y el cálculo no comprueba el disco, la ubicación de cada Pod ni los picos durante la descarga de imágenes. Para versiones personalizadas utiliza `install --component`.
 
 ### Base del curso (`kube-system`)
 

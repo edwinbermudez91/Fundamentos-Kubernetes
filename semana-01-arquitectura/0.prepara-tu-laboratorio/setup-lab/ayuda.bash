@@ -3,6 +3,12 @@ usage() {
 KubeCafé Lab Manager v$SCRIPT_VERSION · sin argumentos abre el menú interactivo
 
 Comandos principales:
+  stacks               Lista los stacks sin conectarse a Docker.
+  resources [--stack S]  Evalúa la capacidad del clúster y el coste adicional.
+  install --stack S    Instala un stack. Admite --dry-run para simular.
+  verify --stack S     Verifica todos los componentes del stack.
+  Stacks disponibles: @STACK_NAMES@
+
   catalog             Lista los productos sin necesitar Docker.
   catalog --name N    Muestra el estado y las restricciones del clúster N.
   menu-v1.2           Menú clásico del curso (8 elimina con confirmación, 9 verifica).

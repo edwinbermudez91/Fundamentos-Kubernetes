@@ -52,6 +52,8 @@ menu() {
       "15 · 🔥 Eliminar clúster (borra datos)" \
       "16 · ⚙️  Preferencias (config)" \
       "17 · 📦 Catálogo de productos" \
+      "18 · Instalar stack" \
+      "19 · Evaluar recursos" \
       "0  · 🚪 Salir")"
     choice="${picked%% *}"
   else
@@ -71,6 +73,7 @@ menu() {
 
     printf '\n  %s%s%s\n' "$muted" "$(repeat_char '─' "$(( cols >= 68 ? 64 : 34 ))")" "$reset"
     option 17 "📦 Catálogo de productos"
+    pair 18 "Instalar stack" 19 "Evaluar recursos"
     option 0 "🚪 Salir" "$muted"
     printf '\n'
     read -r -p "  ${accent}❯${reset} ${bold}Elige una opción [1] ›${reset} " choice
@@ -98,6 +101,8 @@ menu() {
     15) ACTION=delete ;;
     16) interactive_config; exit 0 ;;
     17) ACTION=catalog ;;
+    18) ACTION=install ;;
+    19) ACTION=resources ;;
     *) fail "Opción inválida." ;;
   esac
 
@@ -148,6 +153,17 @@ menu() {
     check_back "$CLUSTER_NAME"
   fi
 
+  if [[ "$choice" == 18 || "$choice" == 19 ]]; then
+    local selected stack_name choices=()
+    for stack_name in "${STACK_NAMES[@]}"; do
+      select_stack "$stack_name"
+      choices+=("$stack_name · $STACK_LABEL")
+    done
+    selected="$(pick_item "Selecciona un stack" "${choices[@]}")"
+    check_back "$selected"
+    STACK=${selected%% *}
+    return 0
+  fi
   if [[ "$ACTION" == install || "$ACTION" == repair || "$ACTION" == uninstall ]]; then
     local tmp_kc="" c_pick="" comp_list=() comp_items=() comp st ns_label
     if [[ -n "$EXISTING_CLUSTERS" ]] && grep -Fxq -- "$CLUSTER_NAME" <<< "$EXISTING_CLUSTERS"; then
