@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 🚀 KubeCafé Lab Manager v1.7 — Asistente por semanas, diagnóstico y componentes Cloud Native
+# 🚀 KubeCafé Lab Manager v1.7.1 — Asistente por semanas, diagnóstico y componentes Cloud Native
 # Por Edwin Bermúdez · EHBC Tecnología (@edwinbermudez91) · Cloud Native Medellín
 # https://github.com/edwinbermudez91/Fundamentos-Kubernetes
-# Compatible con comandos y perfiles de v1.2–v1.6.
+# Compatible con comandos y perfiles de v1.2–v1.7.
 # Generado por setup-lab/build.py. Edita los módulos de setup-lab/.
 set -Eeuo pipefail
 
@@ -27,7 +27,7 @@ if [[ -t 0 && -t 1 && -z "${NO_COLOR:-}" ]] && command -v gum >/dev/null 2>&1; t
   HAS_GUM=S
 fi
 
-SCRIPT_VERSION="1.7"
+SCRIPT_VERSION="1.7.1"
 CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/kubecafe/config"
 CACHE_DIR="${KUBECAFE_CACHE_DIR:-}"
 DEFAULT_CLUSTER_CFG="kubecafe"
@@ -1938,12 +1938,16 @@ prepare_week() {
       progress_bar 1 1 "Semana 02 lista ($(elapsed))"
       ;;
     03)
-      field "Objetivo" "Cilium, Gateway API, LoadBalancer y DNS"
+      field "Objetivo" "Red, LoadBalancer y DNS"
       [[ "$EXISTS" == S ]] || fail "Crea primero tu clúster: bash $self create --name $CLUSTER_NAME --profile completo"
       connect; load_plan
       if [[ "$CNI" == calico ]]; then
-        echo "  ${good}✓${reset}  Calico CNI activo (sin LoadBalancer Cilium ni GatewayClass cilium)"
-        echo "  ${warning}ℹ️${reset}  Para Gateway API y LoadBalancer de Semana 03 recrea con --cni cilium."
+        if healthy metallb; then
+          echo "  ${good}✓${reset}  Calico y MetalLB configurados."
+        else
+          echo "  Para usar LoadBalancer con Calico: bash $self install --name $CLUSTER_NAME --component metallb"
+        fi
+        echo "  Las prácticas con GatewayClass cilium requieren un clúster con Cilium."
       else
         [[ "$INSTALL_CILIUM" == S ]] || fail "Semana 03 requiere Cilium. Usa: bash $self recreate --name $CLUSTER_NAME --profile completo"
         if healthy cilium; then
@@ -2120,7 +2124,11 @@ verify_week() {
       if [[ "$CNI" == calico ]]; then
         chk "Calico CNI OK" healthy calico
         chk "CoreDNS OK" healthy coredns
-        echo "  ℹ️  Con CNI Calico no se habilita LoadBalancer (Cilium L2) ni GatewayClass cilium."
+        if installed_metallb "$KUBECONFIG"; then
+          chk "MetalLB L2 OK" healthy metallb
+        else
+          echo "  ℹ️  MetalLB es opcional con Calico. Instálalo con --component metallb."
+        fi
       else
         chk "Cilium CNI OK" healthy cilium
         chk "Gateway API CRDs" kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io
@@ -2269,7 +2277,11 @@ cloud_install() {
 
 cloud_remove() {
   # Mantener el namespace y los recursos que no pertenecen al release.
-  helm uninstall "$1" --namespace "$(comp_namespace "$1")" --ignore-not-found --wait --timeout 5m
+  local ns remaining
+  ns=$(comp_namespace "$1")
+  helm uninstall "$1" --namespace "$ns" --ignore-not-found --wait --timeout 5m
+  remaining=$(helm list --namespace "$ns" --filter "^$1$" -q)
+  [[ -z "$remaining" ]] || fail "Helm aún registra $1 en $ns. Consulta doctor."
 }
 
 fetch_metrics_server() {
@@ -2802,7 +2814,12 @@ configure_hubble() {
 install_hubble() { configure_hubble true; }
 
 uninstall_hubble() {
-  if installed_hubble "$KUBECONFIG"; then configure_hubble false; fi
+  local remaining
+  remaining=$(kubectl -n kube-system get deployment hubble-ui hubble-relay --ignore-not-found -o name)
+  if [[ -n "$remaining" ]]; then
+    configure_hubble false
+    kubectl -n kube-system wait --for=delete deployment/hubble-ui deployment/hubble-relay --timeout=90s
+  fi
 }
 
 access_hubble() {

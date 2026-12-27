@@ -51,7 +51,7 @@ jobs:
           python-version: '3.12'
       - name: Probar el evaluador y el generador PDF
         run: |
-          python -m pip install --require-hashes --only-binary=':all:' -r scripts/ci/python/requirements.txt
+          bash scripts/ci/python/instalar.sh
           helm version --short
           python scripts/test_certificados.py
           python scripts/test_aprobaciones.py

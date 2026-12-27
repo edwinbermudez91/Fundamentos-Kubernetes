@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.12'
-      - run: python -m pip install --require-hashes --only-binary=':all:' -r scripts/ci/python/requirements.txt -r scripts/ci/python/portal.txt
+      - run: bash scripts/ci/python/instalar.sh -r portal.txt
       - name: Ensayar aprobación, emisión, recuperación, aviso y revocación sin publicar
         run: |
           python scripts/test_certificados.py

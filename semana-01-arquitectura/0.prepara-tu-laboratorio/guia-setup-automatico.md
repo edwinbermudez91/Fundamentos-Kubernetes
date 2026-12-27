@@ -1,10 +1,10 @@
-# 🚀 Opción 1 — Setup Automático con `setup-lab.sh` (`v1.7`)
+# 🚀 Opción 1 — Setup Automático con `setup-lab.sh` (`v1.7.1`)
 
 > 🧭 **Navegación:** ↩️ [Elegir opción](./README.md) · 🏠 [Inicio](../../README.md) · [Ver Opción 2: Instalación Manual ➡️](./guia-instalacion-manual.md)
 
-![KubeCafé Lab Manager](https://img.shields.io/badge/Versión-v1.7-06B6D4?style=flat-square&logo=gnubash&logoColor=white)
+![KubeCafé Lab Manager](https://img.shields.io/badge/Versión-v1.7.1-06B6D4?style=flat-square&logo=gnubash&logoColor=white)
 ![Autor](https://img.shields.io/badge/EHBC_Tecnología-@edwinbermudez91-F97316?style=flat-square)
-![Compatibilidad](https://img.shields.io/badge/Compatible-v1.2_a_v1.7-10B981?style=flat-square)
+![Compatibilidad](https://img.shields.io/badge/Compatible-v1.2_a_v1.7.1-10B981?style=flat-square)
 
 **KubeCafé Lab Manager** ([`setup-lab.sh`](./setup-lab.sh)) es el asistente interactivo del curso en un **único archivo Bash**. Crea tu clúster local Kind, permite elegir **CNI (`Cilium`, `Calico` o `kindnet`)**, selecciona entre las **últimas 3 versiones**, prepara y valida cada **semana (`00`–`06` y `final`)**, y gestiona consolas y herramientas adicionales con tablas claras en terminal.
 
@@ -68,7 +68,7 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 
 ```text
   ╭────────────────────────────────────────────────────────────────╮
-  │  ☕ KubeCafé Lab Manager  v1.7                                 │
+  │  ☕ KubeCafé Lab Manager  v1.7.1                               │
   │  EHBC Tecnología · @edwinbermudez91                            │
   │  Cloud Native Medellín · macOS · Docker Desktop                │
   ╰────────────────────────────────────────────────────────────────╯
@@ -187,7 +187,7 @@ El flujo semanal te permite alistar, comprobar y limpiar **solo lo que necesitas
 | **`00` · Docker** | Verifica Docker Engine y BuildKit *(no requiere Kind)* | Red bridge, volumen temporal y persistencia de datos | Redes/volúmenes Docker `kc-net-*` y `kc-vol-*` |
 | **`01` · Arquitectura** | Comprueba nodos, CoreDNS e instala **Headlamp** si falta | Nodos Ready, CoreDNS, Headlamp y DNS desde Pod temporal | Pods `kc-dns-*` y `kubecafe-check-*` |
 | **`02` · Deployments** | Comprueba nodos e instala **`metrics-server`** si falta | Nodos Ready, `metrics-server` (`kubectl top`) y CoreDNS | Pods temporales en `default` |
-| **`03` · Networking** | **Cilium**: verifica CNI, Gateway API y LB. **Calico**: informa que LB/GatewayClass requieren Cilium | **Cilium**: CNI, CRDs Gateway API, IPPool y CoreDNS. **Calico**: CNI y CoreDNS | Pods temporales en `default` |
+| **`03` · Networking** | **Cilium**: verifica CNI, Gateway API y LB. **Calico**: indica cómo usar MetalLB para LoadBalancer | **Cilium**: CNI, CRDs Gateway API, IPPool y CoreDNS. **Calico**: CNI, CoreDNS y MetalLB si está instalado | Pods temporales en `default` |
 | **`04` · Storage** | Verifica que exista una **`StorageClass`** y nodos Ready | `StorageClass` por defecto, PVC en estado `Bound` y lectura y escritura desde un Pod temporal | Pods `kc-storage-*` y PVCs `kc-pvc-*` |
 | **`05` · Seguridad** | Verifica CNI compatible (**Cilium o Calico**) y `metrics-server` | CNI (`NetworkPolicy`), `metrics-server` y RBAC (`auth can-i`) | Pods temporales en `default` |
 | **`06` · Helm** | Verifica **Helm CLI** *(no requiere Kind)* | Helm CLI, `helm lint` y `helm template` sobre `kubecafe-chart` | Sin recursos temporales locales |
@@ -205,7 +205,7 @@ Consulta el catálogo sin iniciar Docker o añade el nombre del clúster para ve
 ./setup-lab.sh install --name kubecafe --component loadbalancer --dry-run
 ```
 
-La columna de versión muestra la referencia del laboratorio. El estado puede ser `OK`, `disponible`, `reparar` o `bloqueado`. La simulación muestra los requisitos declarados sin modificar recursos. Durante la instalación se comprueba el CNI y se preparan las dependencias necesarias. LoadBalancer requiere Cilium y no cambia la red de un clúster Calico.
+La columna de versión muestra la referencia del laboratorio. El estado puede ser `OK`, `disponible`, `reparar` o `bloqueado`. La simulación muestra los requisitos declarados sin modificar recursos. Durante la instalación se comprueba el CNI y se preparan las dependencias necesarias. El componente `loadbalancer` usa Cilium. Para Calico o Kindnet elige `metallb`.
 
 **Prometheus y Grafana comparten una instalación de Helm.** Al retirar cualquiera de ellos se eliminan ambos. Usa `uninstall --component grafana --dry-run` para consultar el grupo antes de actuar.
 
@@ -241,6 +241,20 @@ El menú **[18]** pide confirmación antes de instalar. **[19]** muestra el pres
 La simulación requiere acceso al clúster, Docker y Python 3. Lee **Utilizable** y **Adicional** en milicore de CPU (1000 m = 1 CPU) y MiB de RAM. Se reserva el 10 % de la capacidad del motor. Si falta CPU o memoria, o no se pueden medir los recursos, la instalación se detiene antes de aplicar cambios. Libera recursos o aumenta la capacidad de Docker y repite la consulta.
 
 Los valores son estimaciones para prácticas locales. La carga puede cambiar y el cálculo no comprueba el disco, la ubicación de cada Pod ni los picos durante la descarga de imágenes. Para versiones personalizadas utiliza `install --component`.
+
+### Prueba de red con Calico y MetalLB
+
+En un clúster nuevo puedes probar LoadBalancer sin activar el balanceador de Cilium.
+
+```bash
+./setup-lab.sh create --name lab-calico --profile basico --cni calico --no-lb
+./setup-lab.sh install --name lab-calico --stack red-metallb
+./setup-lab.sh verify --name lab-calico --week 03
+./setup-lab.sh doctor --name lab-calico
+```
+
+En Docker Desktop, prueba la IP externa desde un contenedor conectado a la red `kind`.
+La [integración en Kind](../../.github/workflows/setup-lab-kind.yml) comprueba HTTP desde esa red y aplica una NetworkPolicy que permite un cliente y bloquea otro. Después de retirarla, comprueba que el segundo cliente recupera el acceso.
 
 ### Productos opcionales de la v1.7
 

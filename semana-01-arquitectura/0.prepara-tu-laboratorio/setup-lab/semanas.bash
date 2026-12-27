@@ -49,12 +49,16 @@ prepare_week() {
       progress_bar 1 1 "Semana 02 lista ($(elapsed))"
       ;;
     03)
-      field "Objetivo" "Cilium, Gateway API, LoadBalancer y DNS"
+      field "Objetivo" "Red, LoadBalancer y DNS"
       [[ "$EXISTS" == S ]] || fail "Crea primero tu clúster: bash $self create --name $CLUSTER_NAME --profile completo"
       connect; load_plan
       if [[ "$CNI" == calico ]]; then
-        echo "  ${good}✓${reset}  Calico CNI activo (sin LoadBalancer Cilium ni GatewayClass cilium)"
-        echo "  ${warning}ℹ️${reset}  Para Gateway API y LoadBalancer de Semana 03 recrea con --cni cilium."
+        if healthy metallb; then
+          echo "  ${good}✓${reset}  Calico y MetalLB configurados."
+        else
+          echo "  Para usar LoadBalancer con Calico: bash $self install --name $CLUSTER_NAME --component metallb"
+        fi
+        echo "  Las prácticas con GatewayClass cilium requieren un clúster con Cilium."
       else
         [[ "$INSTALL_CILIUM" == S ]] || fail "Semana 03 requiere Cilium. Usa: bash $self recreate --name $CLUSTER_NAME --profile completo"
         if healthy cilium; then
@@ -231,7 +235,11 @@ verify_week() {
       if [[ "$CNI" == calico ]]; then
         chk "Calico CNI OK" healthy calico
         chk "CoreDNS OK" healthy coredns
-        echo "  ℹ️  Con CNI Calico no se habilita LoadBalancer (Cilium L2) ni GatewayClass cilium."
+        if installed_metallb "$KUBECONFIG"; then
+          chk "MetalLB L2 OK" healthy metallb
+        else
+          echo "  ℹ️  MetalLB es opcional con Calico. Instálalo con --component metallb."
+        fi
       else
         chk "Cilium CNI OK" healthy cilium
         chk "Gateway API CRDs" kubectl get crd gateways.gateway.networking.k8s.io httproutes.gateway.networking.k8s.io

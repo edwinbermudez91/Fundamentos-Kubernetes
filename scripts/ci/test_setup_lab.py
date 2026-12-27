@@ -32,6 +32,36 @@ class Distribucion(unittest.TestCase):
                 subprocess.run(["bash", "-ec", 'source "$1"; shift; for f; do declare -F "$f" >/dev/null; done',
                                 "test", str(module), *functions], check=True)
 
+    def test_desinstalar_comprueba_helm(self):
+        module = SCRIPT.parent / "setup-lab" / "componentes.bash"
+        for state in ("absent", "remaining", "error"):
+            with self.subTest(state=state):
+                result = subprocess.run(["bash", "-ec", """
+                    source "$1"
+                    comp_namespace() { echo loki; }
+                    fail() { exit 12; }
+                    helm() {
+                        if [[ $1 == list ]]; then
+                            case "$STATE" in
+                                remaining) echo loki ;;
+                                error) return 13 ;;
+                            esac
+                        fi
+                    }
+                    cloud_remove loki
+                """, "test", str(module)], env={**os.environ, "STATE": state})
+                self.assertEqual(result.returncode, {"absent": 0, "remaining": 12, "error": 13}[state])
+
+    def test_matriz_kind_cubre_catalogo_cloud(self):
+        import yaml
+        workflow = SCRIPT.parents[2] / ".github/workflows/setup-lab-kind.yml"
+        jobs = yaml.safe_load(workflow.read_text())["jobs"]
+        matrix = jobs["productos"]["strategy"]["matrix"]["include"]
+        products = [name for group in matrix for name in group["productos"].split()]
+        lines = (SCRIPT.parent / "setup-lab/catalogo.txt").read_text().splitlines()
+        expected = [row[0] for row in map(str.split, lines) if len(row) > 1 and row[1] == "cloud"]
+        self.assertCountEqual(products, expected)
+
     def test_grafana_comparte_release_con_prometheus(self):
         modules = SCRIPT.parent / "setup-lab"
         for lb, service in (("S", "LoadBalancer"), ("N", "NodePort")):
@@ -260,7 +290,7 @@ uninstall_{name}() {{ echo unexpected >> "$HOME/order"; }}
 
     def test_v17_catalogo_y_stacks(self):
         catalog = self.cli("catalog")
-        self.assertIn("v1.7", catalog)
+        self.assertIn("v1.7.1", catalog)
         for product in ("hubble", "loki", "alloy", "tempo", "cert-manager", "kyverno",
                         "keda", "argo-rollouts", "metallb", "cloudnative-pg"):
             self.assertRegex(catalog, rf"(?m)^  {product} +")
