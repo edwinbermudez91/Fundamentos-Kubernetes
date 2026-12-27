@@ -3,11 +3,27 @@ import os
 import pty
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
 
 SCRIPT = Path(__file__).resolve().parents[2] / "semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh"
+
+
+class Distribucion(unittest.TestCase):
+    def test_script_sincronizado(self):
+        build = SCRIPT.parent / "setup-lab" / "build.py"
+        subprocess.run([sys.executable, str(build), "--check"], check=True)
+
+    def test_script_independiente(self):
+        with tempfile.TemporaryDirectory() as directory:
+            script = Path(directory) / SCRIPT.name
+            script.write_bytes(SCRIPT.read_bytes())
+            result = subprocess.run(["bash", str(script), "--help"], cwd=directory,
+                                    env=dict(os.environ, HOME=directory, KUBECAFE_NO_UPDATE_CHECK="1"),
+                                    text=True, capture_output=True, check=True, timeout=10)
+            self.assertIn("doctor", result.stdout)
 
 
 class SetupLab(unittest.TestCase):

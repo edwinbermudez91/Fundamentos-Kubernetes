@@ -3,6 +3,7 @@
 # Por Edwin Bermúdez · EHBC Tecnología (@edwinbermudez91) · Cloud Native Medellín
 # https://github.com/edwinbermudez91/Fundamentos-Kubernetes
 # Compatible 100% con comandos y perfiles de v1.2–v1.5.
+# Generado por setup-lab/build.py. Edita los módulos de setup-lab/.
 set -Eeuo pipefail
 
 # El color es opcional. No enviar secuencias ANSI a archivos o tuberías.
