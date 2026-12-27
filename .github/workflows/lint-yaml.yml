@@ -88,6 +88,9 @@ jobs:
     name: Workflows, Bash, secretos y esquemas Kubernetes
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    env:
+      KUBECONFORM_VERSION: v0.7.0
+      KUBERNETES_VERSION: "1.34.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -99,7 +102,7 @@ jobs:
           mkdir -p "$GOBIN"
           echo "$GOBIN" >> "$GITHUB_PATH"
           go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
-          go install github.com/yannh/kubeconform/cmd/kubeconform@v0.7.0
+          go install github.com/yannh/kubeconform/cmd/kubeconform@"$KUBECONFORM_VERSION"
           go install github.com/zricethezav/gitleaks/v8@v8.24.3
 
       - name: Comprobar workflows y scripts oficiales
@@ -113,11 +116,23 @@ jobs:
           git archive HEAD | tar -x -C "$RUNNER_TEMP/fuentes"
           gitleaks dir --redact --no-banner "$RUNNER_TEMP/fuentes"
 
-      - name: Verificar los recursos de ambos charts contra Kubernetes 1.34
+      # Las entradas son inmutables. Al cambiar los charts, reutilizar los
+      # esquemas compatibles y guardar también los nuevos tras validar.
+      - name: Restaurar esquemas estrictos de Kubernetes
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/kubeconform-schemas
+          key: kubeconform-${{ env.KUBECONFORM_VERSION }}-strict-${{ env.KUBERNETES_VERSION }}-${{ hashFiles('semana-06-helm/1.ejemplos/kubecafe-chart/**', 'proyecto-final/chart/kubecafe-express/**') }}
+          restore-keys: |
+            kubeconform-${{ env.KUBECONFORM_VERSION }}-strict-${{ env.KUBERNETES_VERSION }}-
+
+      - name: Verificar los recursos de ambos charts contra Kubernetes
         shell: bash
         run: |
+          cache="$RUNNER_TEMP/kubeconform-schemas"
+          mkdir -p "$cache"
           validar_chart() {
-            helm template kubecafe "$@" | kubeconform -strict -summary -kubernetes-version 1.34.0
+            helm template kubecafe "$@" | kubeconform -strict -summary -cache "$cache" -kubernetes-version "$KUBERNETES_VERSION"
           }
           chart=semana-06-helm/1.ejemplos/kubecafe-chart
           validar_chart "$chart"
