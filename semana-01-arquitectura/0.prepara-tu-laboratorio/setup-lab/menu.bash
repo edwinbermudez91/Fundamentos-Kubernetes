@@ -213,8 +213,6 @@ menu() {
           st="${good}● instalado${reset} (ns $ns_label)"
         elif ! compatible_product "$comp" "$detected_cni"; then
           st="${muted}⊘ bloqueado (CNI actual: $detected_cni)${reset}"
-        elif [[ ( "$comp" == cilium || "$comp" == loadbalancer ) && "$detected_cni" != cilium ]]; then
-          st="${muted}⊘ bloqueado (CNI actual: $detected_cni)${reset}"
         else
           st="${bad}○ disponible${reset} (ns $ns_label)"
         fi
@@ -237,7 +235,7 @@ menu() {
     fi
     check_back "$c_pick"
     COMPONENT="${c_pick%% *}"
-    if [[ "$ACTION" == install && "$COMPONENT" != loadbalancer ]]; then
+    if [[ "$ACTION" == install && "$COMPONENT" != loadbalancer && "${PRODUCT_TYPE[$(product_index "$COMPONENT")]}" != cloud ]]; then
       local use_default
       use_default="$(ask_yes_no "  ¿Usar la versión recomendada del curso? [S/n]: ")"
       if [[ "$use_default" == N ]]; then

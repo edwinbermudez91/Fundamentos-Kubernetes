@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# 🚀 KubeCafé Lab Manager v1.6 — Asistente por semanas, diagnóstico y componentes Cloud Native
+# 🚀 KubeCafé Lab Manager v1.7 — Asistente por semanas, diagnóstico y componentes Cloud Native
 # Por Edwin Bermúdez · EHBC Tecnología (@edwinbermudez91) · Cloud Native Medellín
 # https://github.com/edwinbermudez91/Fundamentos-Kubernetes
-# Compatible 100% con comandos y perfiles de v1.2–v1.5.
+# Compatible con comandos y perfiles de v1.2–v1.6.
 # Generado por setup-lab/build.py. Edita los módulos de setup-lab/.
 set -Eeuo pipefail
 
@@ -27,7 +27,7 @@ if [[ -t 0 && -t 1 && -z "${NO_COLOR:-}" ]] && command -v gum >/dev/null 2>&1; t
   HAS_GUM=S
 fi
 
-SCRIPT_VERSION="1.6"
+SCRIPT_VERSION="1.7"
 CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/kubecafe/config"
 CACHE_DIR="${KUBECAFE_CACHE_DIR:-}"
 DEFAULT_CLUSTER_CFG="kubecafe"

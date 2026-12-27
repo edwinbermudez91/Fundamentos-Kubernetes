@@ -19,20 +19,6 @@ fetch() {
   curl -fsSL --retry 3 --connect-timeout 15 --max-time 120 "$url" -o "$dest"
   if [[ -n "$cached" ]]; then cp "$dest" "$cached"; fi
 }
-helm_pull_cached() {
-  local chart="$1" repo="$2" ver="$3" dest_dir="$4"
-  local tgz="$dest_dir/$chart-$ver.tgz" cached=""
-  if [[ -n "$CACHE_DIR" ]]; then
-    mkdir -p "$CACHE_DIR"
-    cached="$CACHE_DIR/$chart-$ver.tgz"
-    if [[ -s "$cached" ]]; then
-      cp "$cached" "$tgz"
-      return 0
-    fi
-  fi
-  helm pull "$chart" --repo "$repo" --version "$ver" --destination "$dest_dir"
-  if [[ -n "$cached" && -s "$tgz" ]]; then cp "$tgz" "$cached"; fi
-}
 if [[ "$DO_LB" == S ]]; then
   python3 -c 'import ipaddress' || fail "Instala Python 3 para calcular el rango IPv4."
 fi

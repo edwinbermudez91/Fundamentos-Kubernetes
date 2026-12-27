@@ -21,6 +21,7 @@ Comandos principales:
   prepare --week W    Prepara solo lo necesario para la semana W (00..06 o final).
   verify  [--week W]  Valida DNS y salud del clúster, o los requisitos de la semana W.
   guide   --week W    Muestra la guía, ejemplo y reto de la semana W (y URL de GitHub).
+  verify --component C   Comprueba el producto y sus dependencias sin modificarlos.
   install --component C  Instala un componente si no está sano.
   repair  --component C  Reinstala o corrige un componente.
   uninstall --component C  Desinstala un componente (no aplica al CNI activo).

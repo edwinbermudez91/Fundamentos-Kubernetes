@@ -2,7 +2,7 @@
 
 > 🧭 **Navegación:** ↩️ [Semana 01](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Ejemplos ➡️](../1.ejemplos/README.md)
 
-![Versión](https://img.shields.io/badge/KubeCafé_Lab_Manager-v1.6-06B6D4?style=flat-square&logo=kubernetes&logoColor=white)
+![Versión](https://img.shields.io/badge/KubeCafé_Lab_Manager-v1.7-06B6D4?style=flat-square&logo=kubernetes&logoColor=white)
 ![CNI](https://img.shields.io/badge/CNI-Cilium_%7C_Calico_%7C_kindnet-F97316?style=flat-square)
 ![Plataformas](https://img.shields.io/badge/SO-macOS_%7C_Linux_%7C_WSL2-10B981?style=flat-square)
 
@@ -16,7 +16,7 @@
 flowchart LR
     A["💻 ¿Puedes instalar<br/>Docker en tu equipo?"] -->|"No / poca RAM"| B["☁️ Cloud Playgrounds<br/>iximiuz · KodeKloud"]
     A -->|"Sí"| C{"⚙️ ¿Cómo prefieres<br/>preparar el clúster?"}
-    C -->|"Rápido y guiado"| D["🚀 Opción 1<br/>setup-lab.sh v1.6"]
+    C -->|"Rápido y guiado"| D["🚀 Opción 1<br/>setup-lab.sh v1.7"]
     C -->|"Paso a paso"| E["🛠️ Opción 2<br/>Guía Manual"]
 
     style A fill:#0F172A,stroke:#38BDF8,color:#F8FAFC

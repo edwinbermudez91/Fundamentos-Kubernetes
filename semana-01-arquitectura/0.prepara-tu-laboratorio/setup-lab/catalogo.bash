@@ -1,6 +1,7 @@
 # Bash 3.2 (macOS): los índices son internos, nunca proceden de la CLI.
 PRODUCTS=()
 ADDONS=()
+CLOUD=()
 REMOVABLE=()
 register_product() {
   local i=${#PRODUCTS[@]}
@@ -11,6 +12,7 @@ register_product() {
   PRODUCT_CNI[i]=$5
   PRODUCT_OWNER[i]=$6
   PRODUCT_DEPS[i]=$7
+  if [[ "$2" == cloud ]]; then CLOUD+=("$1"); fi
   if [[ "$2" == extra ]]; then ADDONS+=("$1"); fi
   if [[ "$2" != red ]]; then REMOVABLE+=("$1"); fi
 }
@@ -44,6 +46,8 @@ product_call() {
 }
 
 compatible_product() {
+  # El perfil con Cilium usa su propio proveedor L2.
+  if [[ "$1" == metallb && "$2" == cilium ]]; then return 1; fi
   local i
   i=$(product_index "$1") || return 1
   [[ "${PRODUCT_CNI[i]}" == - || "${PRODUCT_CNI[i]}" == "$2" ]]
@@ -78,6 +82,7 @@ show_catalog() {
       req="CNI ${PRODUCT_CNI[i]}"
       if [[ -n "${PRODUCT_DEPS[i]}" ]]; then req+=" · requiere ${PRODUCT_DEPS[i]}"; fi
     fi
+    if [[ "$name" == metallb ]]; then req="Kindnet o Calico"; fi
     if [[ "$owner" != "$name" ]]; then req="junto con $owner"; fi
     state=sin-consulta
     if [[ "$1" == live ]]; then

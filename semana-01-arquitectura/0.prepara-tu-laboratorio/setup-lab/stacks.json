@@ -5,7 +5,13 @@
     "observabilidad": ["metrics-server", "prometheus", "grafana"],
     "gitops": ["argocd", "harbor"],
     "seguridad": ["trivy"],
-    "final": ["prometheus", "grafana", "argocd", "harbor", "trivy"]
+    "final": ["prometheus", "grafana", "argocd", "harbor", "trivy"],
+    "telemetria": ["alloy"],
+    "red-cilium": ["hubble", "loadbalancer"],
+    "red-metallb": ["metallb"],
+    "politicas": ["cert-manager", "kyverno"],
+    "entrega": ["argo-rollouts", "keda"],
+    "datos": ["cloudnative-pg"]
   },
   "estimaciones_mcpu_mib": {
     "metrics-server": [100, 128],
@@ -16,6 +22,16 @@
     "prometheus": [1000, 1536],
     "argocd": [600, 768],
     "harbor": [1200, 2048],
-    "trivy": [500, 768]
+    "trivy": [500, 768],
+    "hubble": [200, 256],
+    "loki": [350, 512],
+    "tempo": [300, 384],
+    "alloy": [200, 256],
+    "cert-manager": [200, 256],
+    "kyverno": [500, 768],
+    "keda": [250, 384],
+    "argo-rollouts": [200, 256],
+    "metallb": [200, 256],
+    "cloudnative-pg": [200, 256]
   }
 }

@@ -1,10 +1,10 @@
-# 🚀 Opción 1 — Setup Automático con `setup-lab.sh` (`v1.6`)
+# 🚀 Opción 1 — Setup Automático con `setup-lab.sh` (`v1.7`)
 
 > 🧭 **Navegación:** ↩️ [Elegir opción](./README.md) · 🏠 [Inicio](../../README.md) · [Ver Opción 2: Instalación Manual ➡️](./guia-instalacion-manual.md)
 
-![KubeCafé Lab Manager](https://img.shields.io/badge/Versión-v1.6-06B6D4?style=flat-square&logo=gnubash&logoColor=white)
+![KubeCafé Lab Manager](https://img.shields.io/badge/Versión-v1.7-06B6D4?style=flat-square&logo=gnubash&logoColor=white)
 ![Autor](https://img.shields.io/badge/EHBC_Tecnología-@edwinbermudez91-F97316?style=flat-square)
-![Compatibilidad](https://img.shields.io/badge/Compatible-v1.2_a_v1.6-10B981?style=flat-square)
+![Compatibilidad](https://img.shields.io/badge/Compatible-v1.2_a_v1.7-10B981?style=flat-square)
 
 **KubeCafé Lab Manager** ([`setup-lab.sh`](./setup-lab.sh)) es el asistente interactivo del curso en un **único archivo Bash**. Crea tu clúster local Kind, permite elegir **CNI (`Cilium`, `Calico` o `kindnet`)**, selecciona entre las **últimas 3 versiones**, prepara y valida cada **semana (`00`–`06` y `final`)**, y gestiona consolas y herramientas adicionales con tablas claras en terminal.
 
@@ -68,7 +68,7 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 
 ```text
   ╭────────────────────────────────────────────────────────────────╮
-  │  ☕ KubeCafé Lab Manager  v1.6                                 │
+  │  ☕ KubeCafé Lab Manager  v1.7                                 │
   │  EHBC Tecnología · @edwinbermudez91                            │
   │  Cloud Native Medellín · macOS · Docker Desktop                │
   ╰────────────────────────────────────────────────────────────────╯
@@ -241,6 +241,37 @@ El menú **[18]** pide confirmación antes de instalar. **[19]** muestra el pres
 La simulación requiere acceso al clúster, Docker y Python 3. Lee **Utilizable** y **Adicional** en milicore de CPU (1000 m = 1 CPU) y MiB de RAM. Se reserva el 10 % de la capacidad del motor. Si falta CPU o memoria, o no se pueden medir los recursos, la instalación se detiene antes de aplicar cambios. Libera recursos o aumenta la capacidad de Docker y repite la consulta.
 
 Los valores son estimaciones para prácticas locales. La carga puede cambiar y el cálculo no comprueba el disco, la ubicación de cada Pod ni los picos durante la descarga de imágenes. Para versiones personalizadas utiliza `install --component`.
+
+### Productos opcionales de la v1.7
+
+Los diez productos nuevos se instalan a demanda. `prepare --week final` conserva los cinco complementos del proyecto final. Para una primera práctica, elige un stack de la tabla y comprueba el presupuesto antes de instalar.
+
+| Stack | Productos | Requisito o resultado |
+| --- | --- | --- |
+| `red-cilium` | Hubble UI y Relay, Cilium y su LoadBalancer | Clúster con Cilium. Consulta el mapa de tráfico con `access`. |
+| `red-metallb` | MetalLB | Clúster con Kindnet o Calico. Configura un pool de 16 direcciones en la red Docker de Kind. |
+| `telemetria` | Loki, Tempo y Grafana Alloy | Alloy envía los logs seleccionados a Loki y las trazas OTLP a Tempo. |
+| `politicas` | cert-manager y Kyverno | Instala los controladores. Crea después tus emisores y políticas. |
+| `entrega` | Argo Rollouts y KEDA | Permite crear recursos `Rollout` y `ScaledObject`. |
+| `datos` | CloudNativePG | Instala el operador. Crea un recurso `Cluster` de PostgreSQL para iniciar una base de datos. |
+
+```bash
+./setup-lab.sh install --name kubecafe --stack telemetria --dry-run
+./setup-lab.sh install --name kubecafe --stack telemetria
+./setup-lab.sh verify --name kubecafe --stack telemetria
+
+# Un solo producto, con verificación de sus dependencias
+./setup-lab.sh install --name kubecafe --component cert-manager
+./setup-lab.sh verify --name kubecafe --component cert-manager
+```
+
+**Red.** Usa `hubble` para activar la consola en Cilium sin añadir un LoadBalancer. Abre el túnel con `kubectl --context kind-kubecafe -n kube-system port-forward svc/hubble-ui 12000:80` y visita `http://localhost:12000`. Si Docker cambia la IP del control plane, comprueba `doctor` y ejecuta `repair --component cilium` en el clúster afectado. Para probar `metallb` crea otro laboratorio con `./setup-lab.sh create --name lab-l2 --profile basico` y usa `--name lab-l2` en cada comando. Comprueba que el rango elegido no se solape con pools de otros clústeres de la misma red. En Docker Desktop la IP puede ser accesible solo desde la red de Kind.
+
+**Telemetría local.** Alloy solo recoge logs de Pods de `default` etiquetados con `kubecafe.io/logs=true`. Usa aplicaciones de prueba que no registren datos sensibles. Envía trazas OTLP HTTP a `http://alloy.alloy.svc:4318/v1/traces`. Si usas Grafana, añade Loki en `http://loki.loki.svc:3100` y Tempo en `http://tempo.tempo.svc:3200`. Los servicios son internos, sin autenticación de aplicación ni persistencia garantizada. No los expongas a Internet.
+
+**Políticas.** Kyverno 1.20 usa `policies.kyverno.io/v1`. Para una validación limitada a un namespace usa `NamespacedValidatingPolicy`. La API antigua `kyverno.io/v1 Policy` rechaza nuevas políticas en esta versión.
+
+**Retirada.** Usa `uninstall --component NOMBRE`. Retira primero Alloy antes de Loki o Tempo. Antes de desinstalar operadores, revisa sus recursos personalizados y respalda los datos que desees conservar. La retirada de un release puede dejar namespaces y CRD en el clúster.
 
 ### Base del curso (`kube-system`)
 

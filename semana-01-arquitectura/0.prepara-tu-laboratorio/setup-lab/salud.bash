@@ -29,6 +29,22 @@ diagnose() {
       items+=("$extra")
     fi
   done
+  for extra in "${CLOUD[@]}"; do
+    if product_call installed "$extra" "$KUBECONFIG"; then items+=("$extra"); fi
+  done
+  # Al volver el CNI, los demás Pods tardan en recuperar red y métricas.
+  if [[ "$ACTION" == repair && ( "$COMPONENT" == cilium || "$COMPONENT" == calico ) ]]; then
+    local deadline=$((SECONDS + 120)) pending
+    while (( SECONDS < deadline )); do
+      pending=""
+      for item in "${items[@]}"; do
+        if ! healthy "$item" >/dev/null 2>&1; then pending=$item; break; fi
+      done
+      [[ -n "$pending" ]] || break
+      echo "  Esperando la recuperación de $pending tras reparar la red..."
+      sleep 5
+    done
+  fi
   total=${#items[@]}
   PHASE="diagnosticar componentes"
   local c1=16 c2=13 c3=11 c4=26
