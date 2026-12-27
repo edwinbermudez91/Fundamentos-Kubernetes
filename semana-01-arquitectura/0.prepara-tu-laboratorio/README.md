@@ -6,7 +6,15 @@
 ![CNI](https://img.shields.io/badge/CNI-Cilium_%7C_Calico_%7C_kindnet-F97316?style=flat-square)
 ![Plataformas](https://img.shields.io/badge/SO-macOS_%7C_Linux_%7C_WSL2-10B981?style=flat-square)
 
-¡Bienvenido al punto de partida del curso! Aquí elegirás **cómo preparar tu clúster local de Kubernetes** en minutos, según tu equipo y tu forma favorita de aprender.
+Para empezar, elige cómo preparar tu clúster local. Si ya tienes un laboratorio, puedes añadir productos sin recrearlo siempre que sean compatibles con su red.
+
+| Quiero… | Por dónde empezar |
+| --- | --- |
+| Seguir una clase grabada con la v1.2 | Abre el [menú clásico](./guia-setup-automatico.md#-2-cómo-ejecutarlo) con `bash setup-lab.sh menu-v1.2`. |
+| Elegir entre Cilium, Calico y Kindnet | Compara [redes y balanceadores](./guia-setup-automatico.md#opciones-de-cni---cni). |
+| Probar una IP externa y bloquear tráfico entre Pods | Sigue la [práctica de Calico y MetalLB](./guia-setup-automatico.md#prueba-de-red-con-calico-y-metallb). |
+| Añadir herramientas al clúster | Elige entre [seis stacks con diez productos opcionales](./guia-setup-automatico.md#productos-opcionales-de-la-v17). |
+| Contribuir al script | Consulta las [pruebas de integración en Kind](./setup-lab/README.md#integración-en-kind). |
 
 ---
 

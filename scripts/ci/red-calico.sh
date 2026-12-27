@@ -34,6 +34,8 @@ access() {
 }
 blocked() {
   # Una caída de kubectl o un error HTTP no demuestran aislamiento.
+  # El shell del Pod expande $1 y $result, no el shell del runner.
+  # shellcheck disable=SC2016
   k exec bloqueado -- sh -c '
     if result=$(wget -T 2 -qO- "http://$1/" 2>&1); then exit 1; fi
     echo "$result" | grep -F "timed out"

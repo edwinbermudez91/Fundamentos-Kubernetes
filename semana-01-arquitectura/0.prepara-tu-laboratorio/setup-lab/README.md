@@ -16,7 +16,7 @@ Edita los archivos `.bash` de esta carpeta. El generador une los módulos en el 
 | Curso | `guias`, `semanas`, `limpieza` |
 | Operaciones | `acciones`, `aprovisionamiento`, `componentes` |
 
-Si agregas un módulo que no sea un producto, registra su nombre sin extensión en `MODULES`. Desde la raíz del repositorio ejecuta los siguientes comandos con Python 3 y Bash.
+Si agregas un módulo que no sea un producto, registra su nombre sin extensión en `MODULES`. Desde la raíz del repositorio ejecuta los siguientes comandos con Bash y Python 3 con PyYAML instalado. Puedes usar el [entorno de CI](../../../scripts/README.md#entorno-de-python-para-ci).
 
 ```bash
 lab=semana-01-arquitectura/0.prepara-tu-laboratorio
@@ -66,3 +66,48 @@ Define la lista de productos por stack en [stacks.json](stacks.json). En `estima
 El generador resuelve los requisitos del catálogo, descarta instalaciones duplicadas y rechaza los stacks con productos desconocidos, redes incompatibles o estimaciones ausentes. [stacks.bash](stacks.bash) ejecuta el plan y reutiliza el instalador de cada producto. Los cambios ya aplicados se conservan si un paso posterior falla.
 
 [recursos.py](recursos.py) se integra en el archivo distribuido. Usa una muestra de `docker stats` y las solicitudes de los Pods, incluidas las de inicialización y las pendientes. Solo cuenta la capacidad asignable de nodos Ready habilitados. Limita la suma de nodos Kind al motor compartido y descuenta las solicitudes del presupuesto global. Para cada recurso toma el menor valor entre la capacidad libre de Kubernetes y la capacidad de Docker tras restar el uso actual. Resta un 10 % del total como margen. La estimación no necesita Metrics Server. El plan se evalúa antes de iniciar la primera instalación.
+
+## Integración en Kind
+
+El [workflow de integración](../../../.github/workflows/setup-lab-kind.yml) se ejecuta en PR y pushes a `main` que coinciden con sus filtros de rutas. También puedes iniciarlo desde **Actions → KubeCafé · integración de setup-lab → Run workflow**. Cada fila de la matriz usa un clúster independiente de un nodo.
+
+| CNI | Productos que se instalan dos veces | Qué comprueba además |
+| --- | --- | --- |
+| Calico | `metallb` | IP externa, HTTP, aislamiento, recuperación y semana 03 |
+| Cilium | `hubble` | Al retirar UI y Relay, Cilium sigue operativo |
+| Kindnet | `loki tempo alloy` | Alloy se retira antes de sus dependencias |
+| Kindnet | `cert-manager kyverno keda argo-rollouts cloudnative-pg` | Disponibilidad de los controladores tras la reinstalación |
+
+[El ciclo de productos](../../../scripts/ci/ciclo-productos.sh) instala y verifica cada producto, desinstala en orden inverso y comprueba la retirada antes de reinstalar y volver a verificar. Cada trabajo termina con `doctor` e intenta eliminar el clúster incluso si falla una prueba. Para los operadores se comprueba la disponibilidad de los controladores. Por ejemplo, la prueba de CloudNativePG no crea una base de datos.
+
+### Reproducir la prueba de Calico
+
+Ejecuta este bloque en Bash desde la raíz del repositorio con Docker, Kind, Helm y kubectl disponibles. Usa un kubeconfig temporal y crea un clúster desechable. Los scripts comprueban que el nombre empiece por `kc171-` y coincida con el contexto activo. No los ejecutes en un laboratorio con datos que quieras conservar.
+
+```bash
+(
+  set -e
+  lab=semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
+  tmp=$(mktemp -d)
+  export KUBECONFIG="$tmp/config"
+  cluster="kc171-red-$$"
+  existentes=$(kind get clusters)
+  if grep -Fxq "$cluster" <<< "$existentes"; then exit 1; fi
+  trap 'kind delete cluster --name "$cluster"; rm -f "$KUBECONFIG"; rmdir "$tmp"' EXIT
+  bash "$lab" create --name "$cluster" --profile basico --workers 0 --cni calico --no-lb --no-headlamp --no-metrics
+  bash scripts/ci/ciclo-productos.sh "$cluster" metallb
+  bash scripts/ci/red-calico.sh "$cluster"
+  bash "$lab" verify --name "$cluster" --week 03
+  bash "$lab" doctor --name "$cluster"
+)
+```
+
+[La prueba de red](../../../scripts/ci/red-calico.sh) usa dos rutas distintas. Primero comprueba la IP externa desde Docker. Después envía peticiones a la IP interna del Service desde dos Pods.
+
+| Momento | Pod `permitido` | Pod `bloqueado` |
+| --- | --- | --- |
+| Antes de la política | Recibe `kc171-ok` | Recibe `kc171-ok` |
+| Con la política `solo-permitido` | Recibe `kc171-ok` | Se agota el tiempo de espera |
+| Después de retirar la política | Sin nueva consulta | Vuelve a recibir `kc171-ok` |
+
+El mensaje `wget: download timed out` es el resultado esperado solo durante el bloqueo. Busca al final `Calico OK: restricción selectiva y recuperación`. Ante un fallo en Actions, abre **Recopilar eventos ante fallos** y revisa los Pods y eventos antes de repetir el trabajo.
