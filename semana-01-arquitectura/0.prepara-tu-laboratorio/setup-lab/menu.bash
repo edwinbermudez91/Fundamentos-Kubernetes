@@ -159,16 +159,16 @@ menu() {
       local c="$1"
       [[ -n "$tmp_kc" ]] || return 1
       case "$c" in
-        metrics-server) kubectl --kubeconfig "$tmp_kc" -n kube-system get deployment metrics-server >/dev/null 2>&1 ;;
-        headlamp)       kubectl --kubeconfig "$tmp_kc" -n kube-system get deployment headlamp >/dev/null 2>&1 ;;
-        cilium)         kubectl --kubeconfig "$tmp_kc" -n kube-system get daemonset cilium >/dev/null 2>&1 ;;
-        calico)         kubectl --kubeconfig "$tmp_kc" -n kube-system get daemonset calico-node >/dev/null 2>&1 ;;
-        loadbalancer)   kubectl --kubeconfig "$tmp_kc" get ciliumloadbalancerippool kubecafe-docker-pool >/dev/null 2>&1 ;;
-        prometheus)     kubectl --kubeconfig "$tmp_kc" -n "$PROMETHEUS_NS" get pods -l app.kubernetes.io/name=prometheus --no-headers 2>/dev/null | grep . >/dev/null ;;
-        grafana)        kubectl --kubeconfig "$tmp_kc" -n "$PROMETHEUS_NS" get deployment "${PROMETHEUS_RELEASE}-grafana" >/dev/null 2>&1 ;;
-        argocd)         kubectl --kubeconfig "$tmp_kc" -n "$ARGOCD_NS" get deployment argocd-server >/dev/null 2>&1 ;;
-        harbor)         kubectl --kubeconfig "$tmp_kc" -n "$HARBOR_NS" get deployment harbor-core >/dev/null 2>&1 ;;
-        trivy)          kubectl --kubeconfig "$tmp_kc" -n "$TRIVY_NS" get deployment trivy-operator >/dev/null 2>&1 ;;
+        metrics-server) installed_metrics_server "$tmp_kc" ;;
+        headlamp) installed_headlamp "$tmp_kc" ;;
+        cilium) installed_cilium "$tmp_kc" ;;
+        calico) installed_calico "$tmp_kc" ;;
+        loadbalancer) installed_loadbalancer "$tmp_kc" ;;
+        prometheus) installed_prometheus "$tmp_kc" ;;
+        grafana) installed_grafana "$tmp_kc" ;;
+        argocd) installed_argocd "$tmp_kc" ;;
+        harbor) installed_harbor "$tmp_kc" ;;
+        trivy) installed_trivy "$tmp_kc" ;;
         *) return 1 ;;
       esac
     }

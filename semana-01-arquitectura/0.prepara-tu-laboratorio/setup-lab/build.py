@@ -9,8 +9,18 @@ SOURCE = Path(__file__).resolve().parent
 OUTPUT = SOURCE.parent / "setup-lab.sh"
 # El orden importa. Algunos módulos inicializan variables o procesan argumentos.
 MODULES = (
-    "inicio", "interfaz", "entorno", "ayuda", "preferencias", "cli", "menu",
+    "inicio", "interfaz", "entorno", "ayuda", "preferencias", "cli", "menu", "menu-v12",
     "perfiles", "cluster", "salud", "guias", "informe", "semanas", "componentes",
+    "components/cilium",
+    "components/calico",
+    "components/loadbalancer",
+    "components/metrics-server",
+    "components/headlamp",
+    "components/prometheus",
+    "components/grafana",
+    "components/argocd",
+    "components/harbor",
+    "components/trivy",
     "limpieza", "acciones", "aprovisionamiento",
 )
 
@@ -20,7 +30,7 @@ def main():
     parser.add_argument("--check", action="store_true", help="Verificar sin escribir")
     args = parser.parse_args()
     files = [SOURCE / (name + ".bash") for name in MODULES]
-    extra = set(SOURCE.glob("*.bash")) - set(files)
+    extra = set(SOURCE.rglob("*.bash")) - set(files)
     if extra:
         sys.exit("Módulos sin registrar en MODULES: " + ", ".join(sorted(p.name for p in extra)))
     content = b"\n".join(path.read_bytes() for path in files)

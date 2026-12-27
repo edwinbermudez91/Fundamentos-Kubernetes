@@ -3,6 +3,7 @@ usage() {
 KubeCafé Lab Manager v$SCRIPT_VERSION · sin argumentos abre el menú interactivo
 
 Comandos principales:
+  menu-v1.2           Menú clásico del curso (8 elimina con confirmación, 9 verifica).
   create | recreate   Crea o recrea el clúster Kind (requiere confirmación al recrear).
                       Opciones: --profile basico|completo|personalizado
                                 --cni cilium|calico|kindnet

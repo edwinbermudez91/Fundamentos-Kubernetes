@@ -37,10 +37,10 @@ section() {
 }
 # printf mide bytes en algunas versiones de Bash. Separar el relleno del texto.
 field() { printf '  %s%s%s%*s%s%s%s\n' "$muted" "$1" "$reset" "$((16-${#1} > 0 ? 16-${#1} : 1))" '' "$bold" "$2" "$reset"; }
-option() { printf '  %s[%2s]%s %s\n' "${3:-$accent}" "$1" "$reset" "$2"; }
+option() { printf '  %s[%*s]%s %s\n' "${3:-$accent}" "${OPTION_WIDTH:-2}" "$1" "$reset" "$2"; }
 pair() {
   if (( cols >= 68 )); then
-    printf '  %s[%2s]%s %s%*s' "${5:-$accent}" "$1" "$reset" "$2" "$((28-${#2} > 0 ? 28-${#2} : 1))" ''
+    printf '  %s[%*s]%s %s%*s' "${5:-$accent}" "${OPTION_WIDTH:-2}" "$1" "$reset" "$2" "$((28-${#2} > 0 ? 28-${#2} : 1))" ''
   else
     option "$1" "$2" "${5:-$accent}"
   fi

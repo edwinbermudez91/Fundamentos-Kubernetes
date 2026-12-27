@@ -12,30 +12,17 @@ healthy() {
       states=$(kubectl get nodes -o jsonpath='{range .items[*]}{.status.conditions[?(@.type=="Ready")].status}{" "}{end}') || return 1
       [[ "$states" =~ ^(True[[:space:]])+$ && $(wc -w <<< "$states") -eq $((WORKER_COUNT + 1)) ]] ;;
     coredns) ready deployment/coredns ;;
-    cilium) ready daemonset/cilium && ready deployment/cilium-operator &&
-      [[ "$(kubectl get gatewayclass cilium --ignore-not-found -o jsonpath='{.status.conditions[?(@.type=="Accepted")].status}' 2>/dev/null)" == True ]] ;;
-    calico) ready daemonset/calico-node && ready deployment/calico-kube-controllers ;;
-    loadbalancer)
-      kubectl get ciliuml2announcementpolicy kubecafe-l2-policy >/dev/null 2>&1 &&
-      [[ "$(kubectl get ciliumloadbalancerippool kubecafe-docker-pool --ignore-not-found -o jsonpath='{.status.conditions[?(@.type=="cilium.io/PoolConflict")].status}' 2>/dev/null)" == False ]] ;;
-    metrics-server) ready deployment/metrics-server && kubectl top nodes --request-timeout=10s >/dev/null ;;
-    headlamp) ready deployment/headlamp && kubectl -n kube-system get svc headlamp >/dev/null 2>&1 &&
-      { [[ "$INSTALL_LB" == N ]] || [[ -n "$(kubectl -n kube-system get svc headlamp -o jsonpath='{.status.loadBalancer.ingress[0].ip}')" ]]; } ;;
-    prometheus)
-      kubectl get ns "$PROMETHEUS_NS" >/dev/null 2>&1 &&
-      kubectl -n "$PROMETHEUS_NS" get pods -l app.kubernetes.io/name=prometheus --no-headers 2>/dev/null | grep "Running" >/dev/null ;;
-    grafana)
-      kubectl get ns "$PROMETHEUS_NS" >/dev/null 2>&1 &&
-      ready "deployment/${PROMETHEUS_RELEASE}-grafana" "$PROMETHEUS_NS" ;;
-    argocd)
-      kubectl get ns "$ARGOCD_NS" >/dev/null 2>&1 &&
-      ready deployment/argocd-server "$ARGOCD_NS" ;;
-    harbor)
-      kubectl get ns "$HARBOR_NS" >/dev/null 2>&1 &&
-      ready deployment/harbor-core "$HARBOR_NS" ;;
-    trivy)
-      kubectl get ns "$TRIVY_NS" >/dev/null 2>&1 &&
-      ready deployment/trivy-operator "$TRIVY_NS" ;;
+    cilium) healthy_cilium ;;
+    calico) healthy_calico ;;
+    loadbalancer) healthy_loadbalancer ;;
+    metrics-server) healthy_metrics_server ;;
+    headlamp) healthy_headlamp ;;
+    prometheus) healthy_prometheus ;;
+    grafana) healthy_grafana ;;
+    argocd) healthy_argocd ;;
+    harbor) healthy_harbor ;;
+    trivy) healthy_trivy ;;
+    *) return 1 ;;
   esac
 }
 

@@ -11,7 +11,10 @@ profile() {
     personalizado)
       if [[ "$INTERACTIVE" == S ]]; then
         read -r -p "Workers (0 = solo control plane) [2]: " WORKER_COUNT
-        if [[ -z "$CNI" && -z "$INSTALL_CILIUM" ]]; then
+        if [[ "$LEGACY_MENU" == S ]]; then
+          INSTALL_CILIUM="$(ask_yes_no "¿Instalar Cilium y Gateway API? [S/n]: ")"
+          if [[ "$INSTALL_CILIUM" == S ]]; then CNI=cilium; else CNI=kindnet; fi
+        elif [[ -z "$CNI" && -z "$INSTALL_CILIUM" ]]; then
           local cni_pick
           cni_pick="$(pick_item "Selecciona el CNI (red del clúster)" \
             "cilium · Recomendada (Gateway API + LoadBalancer)" \
@@ -25,7 +28,7 @@ profile() {
         fi
         INSTALL_METRICS="$(ask_yes_no "¿Instalar metrics-server? [S/n]: ")"
         INSTALL_HEADLAMP="$(ask_yes_no "¿Instalar Headlamp? [S/n]: ")"
-        if [[ "$(ask_yes_no "¿Usar las versiones recomendadas del curso? [S/n]: ")" == N ]]; then
+        if [[ "$LEGACY_MENU" != S ]] && [[ "$(ask_yes_no "¿Usar las versiones recomendadas del curso? [S/n]: ")" == N ]]; then
           apply_k8s_version "$(pick_version "Kubernetes (Kind)" "v1.36.4" "v1.35.8" "v1.34.11")"
           if [[ "$CNI" == cilium || "$INSTALL_CILIUM" == S ]]; then
             CILIUM_VERSION="$(pick_version "Cilium" "1.20.5" "1.20.4" "1.20.3")"

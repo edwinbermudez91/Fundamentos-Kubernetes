@@ -16,6 +16,36 @@ class Distribucion(unittest.TestCase):
         build = SCRIPT.parent / "setup-lab" / "build.py"
         subprocess.run([sys.executable, str(build), "--check"], check=True)
 
+    def test_contrato_productos(self):
+        products = ("cilium", "calico", "loadbalancer", "metrics-server", "headlamp",
+                    "prometheus", "grafana", "argocd", "harbor", "trivy")
+        for product in products:
+            with self.subTest(product=product):
+                module = SCRIPT.parent / "setup-lab" / "components" / (product + ".bash")
+                operations = ["install", "healthy", "installed"]
+                if product not in ("cilium", "calico", "loadbalancer"):
+                    operations.append("uninstall")
+                functions = [op + "_" + product.replace("-", "_") for op in operations]
+                subprocess.run(["bash", "-ec", 'source "$1"; shift; for f; do declare -F "$f" >/dev/null; done',
+                                "test", str(module), *functions], check=True)
+
+    def test_grafana_comparte_release_con_prometheus(self):
+        modules = SCRIPT.parent / "setup-lab"
+        for lb, service in (("S", "LoadBalancer"), ("N", "NodePort")):
+            with self.subTest(lb=lb):
+                result = subprocess.run(["bash", "-euc", """
+                    source componentes.bash
+                    source components/prometheus.bash
+                    source components/grafana.bash
+                    ensure_namespace() { :; }
+                    helm() { echo "$*"; }
+                    PROMETHEUS_NS=monitoring PROMETHEUS_RELEASE=demo PROMETHEUS_VERSION=1.0
+                    INSTALL_LB=$1 good='' reset='' GRAFANA_PASSWORD=dummy
+                    install_addon grafana
+                """, "test", lb], cwd=modules, text=True, capture_output=True, check=True)
+                self.assertEqual(result.stdout.count("upgrade --install demo "), 1)
+                self.assertIn("grafana.service.type=" + service, result.stdout)
+
     def test_script_independiente(self):
         with tempfile.TemporaryDirectory() as directory:
             script = Path(directory) / SCRIPT.name
@@ -81,6 +111,17 @@ esac
         out = self.cli("clean", "--name", "demo", "--week", "04")
         self.assertIn("Recursos temporales", out)
         self.assertIn("kind get kubeconfig --name demo", (self.root / "calls").read_text())
+
+    def test_menu_v12(self):
+        for cols in (40, 80):
+            menu = self.cli("menu-v1.2", stdin="0\n", cols=cols)
+            self.assertIn("[8] Eliminar clúster", menu)
+            self.assertIn("[9] Verificar DNS", menu)
+            row = next(line for line in menu.splitlines() if "[1]" in line)
+            self.assertEqual("[2]" in row, cols == 80)
+        out = self.cli("menu-v1.2", stdin="8\ndemo\nELIMINAR otro\n")
+        self.assertIn("cancelada", out)
+        self.assertNotIn("kind delete", (self.root / "calls").read_text())
 
     def test_perfiles(self):
         for perfil, nodos, omitidos in [
