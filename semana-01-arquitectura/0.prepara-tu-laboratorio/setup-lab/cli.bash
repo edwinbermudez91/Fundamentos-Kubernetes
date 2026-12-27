@@ -109,7 +109,7 @@ _kubecafe_setup_lab() {
   if [[ "$cur" == -* ]]; then
     COMPREPLY=( $(compgen -W "--name --component --week --output --workers --profile --cni --cilium --no-cilium --lb --no-lb --metrics --no-metrics --headlamp --no-headlamp --k8s-version --cilium-version --calico-version --gateway-version --metrics-version --headlamp-version --prometheus-version --argocd-version --harbor-version --trivy-version --dry-run --help" -- "$cur") )
   else
-    COMPREPLY=( $(compgen -W "menu create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "menu menu-v1.2 create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
   fi
 }
 complete -F _kubecafe_setup_lab setup-lab.sh ./setup-lab.sh
@@ -122,6 +122,7 @@ _kubecafe_setup_lab() {
   local -a cmds
   cmds=(
     'menu:Menú interactivo'
+    'menu-v1.2:Menú clásico del curso'
     'create:Crear clúster Kind'
     'recreate:Recrear clúster Kind'
     'status:Consultar estado'
@@ -154,6 +155,6 @@ case "$ACTION" in
   config) run_config_cmd ${CONFIG_ARGS[@]+"${CONFIG_ARGS[@]}"}; exit 0 ;;
   diagnostico) ACTION=doctor ;;
   exportar|export|report) ACTION=export-diagnostics ;;
-  menu|create|recreate|status|doctor|verify|prepare|clean|guide|export-diagnostics|access|headlamp|delete|install|repair|uninstall) ;;
+  menu-v1.2|menu|create|recreate|status|doctor|verify|prepare|clean|guide|export-diagnostics|access|headlamp|delete|install|repair|uninstall) ;;
   *) fail "Comando desconocido: $ACTION. Consulta --help." ;;
 esac

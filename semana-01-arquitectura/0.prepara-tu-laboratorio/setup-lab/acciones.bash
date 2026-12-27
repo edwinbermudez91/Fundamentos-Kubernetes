@@ -15,7 +15,11 @@ client_info="$(kubectl version --client)"
 helm_info="$(helm version --short)"
 
 EXISTING_CLUSTERS="$(run_kind get clusters)"
-if [[ "$ACTION" == menu ]]; then
+LEGACY_MENU=N
+if [[ "$ACTION" == menu-v1.2 ]]; then
+  LEGACY_MENU=S
+  menu_v12
+elif [[ "$ACTION" == menu ]]; then
   if [[ -t 0 && -t 1 && "${KUBECAFE_IN_MENU:-0}" != 1 ]]; then
     SCRIPT_SELF="$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")"
     while true; do
@@ -209,7 +213,7 @@ else
         echo "$COMPONENT ya funciona. Sin cambios."
         exit 0
       fi
-      install_v14_component "$COMPONENT"
+      install_addon "$COMPONENT"
       echo "  ${good}✓${reset}  $COMPONENT listo ($(elapsed))."
       exit 0 ;;
     cilium|loadbalancer)
