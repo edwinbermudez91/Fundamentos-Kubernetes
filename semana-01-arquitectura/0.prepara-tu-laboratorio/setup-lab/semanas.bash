@@ -116,8 +116,11 @@ prepare_week() {
       field "Objetivo" "Prometheus, Grafana, Argo CD, Harbor y Trivy"
       [[ "$EXISTS" == S ]] || fail "Crea primero tu clúster con --profile completo."
       connect; load_plan
-      for c in prometheus argocd harbor trivy; do
-        if healthy "$c" >/dev/null 2>&1; then
+      local idx
+      for idx in "${!PRODUCTS[@]}"; do
+        c=${PRODUCTS[idx]}
+        [[ "${PRODUCT_TYPE[idx]}" == extra && "${PRODUCT_OWNER[idx]}" == "$c" ]] || continue
+        if release_healthy "$c" >/dev/null 2>&1; then
           echo "  ${good}✓${reset}  $c ya instalado y sano"
         else
           echo "  ${warning}→${reset}  Instalando $c..."
@@ -261,11 +264,10 @@ verify_week() {
       fi
       ;;
     final)
-      chk "Prometheus OK" healthy prometheus
-      chk "Grafana OK" healthy grafana
-      chk "Argo CD OK" healthy argocd
-      chk "Harbor OK" healthy harbor
-      chk "Trivy Operator OK" healthy trivy
+      local extra
+      for extra in "${ADDONS[@]}"; do
+        chk "$extra OK" healthy "$extra"
+      done
       ;;
   esac
   progress_bar "$ok" "$total" "Semana $w verificada ($(elapsed))"

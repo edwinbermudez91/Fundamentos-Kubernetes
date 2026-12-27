@@ -3,6 +3,8 @@ usage() {
 KubeCafé Lab Manager v$SCRIPT_VERSION · sin argumentos abre el menú interactivo
 
 Comandos principales:
+  catalog             Lista los productos sin necesitar Docker.
+  catalog --name N    Muestra el estado y las restricciones del clúster N.
   menu-v1.2           Menú clásico del curso (8 elimina con confirmación, 9 verifica).
   create | recreate   Crea o recrea el clúster Kind (requiere confirmación al recrear).
                       Opciones: --profile basico|completo|personalizado
@@ -28,11 +30,7 @@ Comandos principales:
   delete              Elimina un clúster (pide escribir: ELIMINAR <nombre>).
 
 Componentes válidos (--component):
-  Base (curso):   cilium, calico, loadbalancer, metrics-server, headlamp
-  Extras (v1.4):  prometheus, grafana (NodePort :30300, namespace monitoring)
-                  argocd (namespace argocd)
-                  harbor (NodePort :30002, namespace harbor, incluye Trivy)
-                  trivy  (trivy-operator en trivy-system, acotado a default)
+  @PRODUCT_NAMES@
 
 Opciones de versión (opcionales · por defecto usa las recomendadas del curso):
   --k8s-version V        Imagen de Kind (ej. v1.36.4, v1.35.8, v1.34.11).

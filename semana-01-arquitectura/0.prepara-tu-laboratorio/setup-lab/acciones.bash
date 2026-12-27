@@ -78,10 +78,8 @@ if [[ "$EXISTS" == S ]]; then field "Estado" "Ya existe"; else field "Estado" "N
 case "$ACTION" in
   create|recreate) profile ;;
   install|repair|uninstall)
-    case "$COMPONENT" in
-      cilium|calico|metrics-server|headlamp|loadbalancer|prometheus|grafana|argocd|harbor|trivy) field "Componente" "$COMPONENT" ;;
-      *) fail "Selecciona --component metrics-server, headlamp, cilium, calico, loadbalancer, prometheus, grafana, argocd, harbor o trivy." ;;
-    esac ;;
+    [[ -z "$WEEK" ]] || fail "--week no corresponde a $ACTION."
+    product_plan "$COMPONENT" ;;
 esac
 if [[ "$ACTION" != create && "$ACTION" != export-diagnostics && "$ACTION" != guide && "$WEEK" != "00" && "$WEEK" != "06" && "$EXISTS" == N ]]; then
   fail "No existe $CLUSTER_NAME. Consulta kind get clusters."
@@ -98,7 +96,9 @@ if [[ "$DRY" == S ]]; then
       fi ;;
     recreate|delete) echo "  Se pedirá confirmar el borrado de $CLUSTER_NAME." ;;
     install|repair) echo "  Se revisará $COMPONENT y se actuará solo si hace falta." ;;
-    uninstall) echo "  Se desinstalará $COMPONENT sin eliminar el clúster." ;;
+    uninstall)
+      echo "  Se retirarán los siguientes componentes sin eliminar el clúster."
+      release_members "$COMPONENT" | sed 's/^/    - /' ;;
     prepare) echo "  Se prepararán los componentes necesarios para la semana $WEEK." ;;
     clean) echo "  Se limpiarán los recursos temporales de la semana $WEEK sin borrar el clúster." ;;
     guide) echo "  Se mostrará la guía, el reto y los enlaces de la semana $WEEK." ;;
@@ -169,6 +169,10 @@ else
   requested_start=$LB_START requested_stop=$LB_STOP
   load_plan
   case "$ACTION" in
+    install|repair|uninstall) check_product_plan "$COMPONENT" ;;
+  esac
+  case "$ACTION" in
+    catalog) show_catalog live; exit 0 ;;
     status) status_table; exit 0 ;;
     access) access; exit 0 ;;
     headlamp)
@@ -176,7 +180,7 @@ else
       access; exit 0 ;;
     uninstall)
       if [[ "$INTERACTIVE" == S ]]; then
-        if [[ "$(ask_yes_no "¿Confirmas desinstalar '$COMPONENT' de '$CLUSTER_NAME'? [s/N]: " "N")" != S ]]; then
+        if [[ "$(ask_yes_no "¿Confirmas desinstalar '$(release_members "$COMPONENT" | paste -sd ' ' -)' de '$CLUSTER_NAME'? [s/N]: " "N")" != S ]]; then
           echo "Operación cancelada."
           exit 0
         fi
@@ -207,20 +211,19 @@ else
       diagnose
       exit 0 ;;
   esac
+  ensure_dependencies "$COMPONENT"
+  product_id=$(product_index "$COMPONENT")
+  if [[ "${PRODUCT_TYPE[product_id]}" == extra ]]; then
+    if [[ "$ACTION" == install ]] && release_healthy "$COMPONENT"; then
+      echo "$COMPONENT ya funciona. Sin cambios."
+      exit 0
+    fi
+    product_call install "$COMPONENT"
+    echo "  ${good}✓${reset}  $COMPONENT listo ($(elapsed))."
+    exit 0
+  fi
   case "$COMPONENT" in
-    prometheus|grafana|argocd|harbor|trivy)
-      if [[ "$ACTION" == install ]] && healthy "$COMPONENT"; then
-        echo "$COMPONENT ya funciona. Sin cambios."
-        exit 0
-      fi
-      install_addon "$COMPONENT"
-      echo "  ${good}✓${reset}  $COMPONENT listo ($(elapsed))."
-      exit 0 ;;
-    cilium|loadbalancer)
-      [[ "$CNI" == cilium ]] || fail "LoadBalancer y Gateway API (Cilium L2) requieren --cni cilium. Cambiar el CNI exige recrear el clúster."
-      if [[ "$COMPONENT" == loadbalancer ]]; then INSTALL_LB=S; fi ;;
-    calico)
-      [[ "$CNI" == calico ]] || fail "Cambiar el CNI exige recrear el clúster con --cni calico. Se conserva el laboratorio." ;;
+    loadbalancer) INSTALL_LB=S ;;
     metrics-server) INSTALL_METRICS=S ;;
     headlamp) INSTALL_HEADLAMP=S ;;
   esac

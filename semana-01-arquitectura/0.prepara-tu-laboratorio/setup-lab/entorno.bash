@@ -12,7 +12,7 @@ detect_platform() {
       fi ;;
     MINGW*|MSYS*|CYGWIN*) os="Windows (Git Bash)" ;;
   esac
-  if command -v docker >/dev/null 2>&1; then
+  if [[ "${1:-}" != catalog && "${1:-}" != catalogo ]] && command -v docker >/dev/null 2>&1; then
     local dinfo
     dinfo="$(docker info --format '{{.OperatingSystem}}' 2>/dev/null || true)"
     if [[ "$dinfo" == *"Docker Desktop"* ]]; then
@@ -28,7 +28,7 @@ detect_platform() {
   fi
 }
 
-PLATFORM="$(detect_platform)"
+PLATFORM="$(detect_platform "${1:-}")"
 # En el proceso padre del menú interactivo no imprimimos el banner (lo dibuja cada iteración del subproceso).
 if [[ "${1:-menu}" != menu || ! -t 0 || ! -t 1 || "${KUBECAFE_IN_MENU:-0}" == 1 ]]; then
   if [[ "${KUBECAFE_IN_MENU:-0}" == 1 && -t 1 && -n "$accent" ]]; then
@@ -57,11 +57,7 @@ ARGOCD_VERSION=v3.6.7
 HARBOR_VERSION=1.20.0
 TRIVY_VERSION=0.39.0
 CUSTOM_VERSIONS=N
-PROMETHEUS_NS=monitoring
 PROMETHEUS_RELEASE=kube-prometheus-stack
-ARGOCD_NS=argocd
-HARBOR_NS=harbor
-TRIVY_NS=trivy-system
 PHASE="comprobar el entorno"
 CREATED=N
 

@@ -10,13 +10,13 @@ Edita los archivos `.bash` de esta carpeta. El generador une los módulos en el 
 
 | Área | Módulos |
 | --- | --- |
-| Inicio y argumentos | `inicio`, `entorno`, `cli`, `ayuda` |
+| Inicio y argumentos | `catalogo`, `inicio`, `entorno`, `cli`, `ayuda` |
 | Experiencia de terminal | `interfaz`, `menu`, `preferencias`, `perfiles` |
 | Conexión y diagnóstico | `cluster`, `salud`, `informe` |
 | Curso | `guias`, `semanas`, `limpieza` |
 | Operaciones | `acciones`, `aprovisionamiento`, `componentes` |
 
-Si agregas un módulo, registra su nombre sin extensión en `MODULES`. Desde la raíz del repositorio ejecuta los siguientes comandos con Python 3 y Bash.
+Si agregas un módulo que no sea un producto, registra su nombre sin extensión en `MODULES`. Desde la raíz del repositorio ejecuta los siguientes comandos con Python 3 y Bash.
 
 ```bash
 lab=semana-01-arquitectura/0.prepara-tu-laboratorio
@@ -39,6 +39,20 @@ El directorio `components/` agrupa el ciclo de vida de cada producto. Los nombre
 | `prometheus.bash`, `grafana.bash` | Gestionar una única instalación de kube-prometheus-stack. Desinstalar cualquiera de los dos retira ambos. |
 | `argocd.bash`, `harbor.bash`, `trivy.bash` | Instalar, comprobar y retirar los complementos del proyecto final. |
 
-Para incorporar un producto, registra `components/nombre` en `build.py`. Define `install_nombre`, `installed_nombre` y `healthy_nombre` en su módulo. El menú pasa la ruta de kubeconfig a `installed_nombre` para detectar una instalación aunque esté averiada. La función de salud devuelve cero si el producto funciona. Conecta la comprobación en `salud.bash` y las operaciones admitidas en `acciones.bash` y `componentes.bash`. Actualiza el menú, la ayuda, el autocompletado y las pruebas de la CLI.
+## Registrar un producto
+
+Para añadir un complemento, crea `components/nombre.bash` y una fila en [catalogo.txt](catalogo.txt). El generador incorpora el módulo y su registro al script autónomo. El orden de las filas determina el orden del menú.
+
+| Campo | Uso |
+| --- | --- |
+| producto | Nombre de CLI y de archivo sin extensión. |
+| tipo | `extra` para complementos del proyecto final. Los tipos `base` y `red` requieren además integración en el aprovisionamiento inicial. |
+| namespace | Espacio de nombres del componente. |
+| versión | Variable definida en `entorno.bash`. |
+| CNI | `-` para cualquier red, o el CNI requerido. |
+| requiere | Nombres separados por comas sin espacios, o `-` si no hay dependencias. |
+| instalación | Producto que gestiona la instalación. Usa su propio nombre salvo que comparta instalación, como Grafana con Prometheus. |
+
+Define `install_nombre`, `healthy_nombre`, `installed_nombre` y, salvo para la red, `uninstall_nombre`. La detección recibe la ruta del kubeconfig como primer argumento. La función de salud devuelve cero si el producto funciona. El generador rechaza ciclos, dependencias ausentes y grupos incompatibles. El script resuelve primero los requisitos y comprueba los consumidores instalados antes de retirar un producto.
 
 Los productos del perfil inicial se descargan antes de recrear el clúster. Conserva este orden en `aprovisionamiento.bash`. Las funciones `access_*` añaden filas y comandos a las variables locales de `access`. El script generado incorpora todos los módulos sin cargar archivos en tiempo de ejecución.

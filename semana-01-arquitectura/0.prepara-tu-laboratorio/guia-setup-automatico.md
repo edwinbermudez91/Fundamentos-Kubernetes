@@ -14,7 +14,7 @@
 
 - [1. Prerrequisitos](#-1-prerrequisitos)
 - [2. Cómo ejecutarlo](#-2-cómo-ejecutarlo)
-- [3. Vista previa del menú interactivo (`0–16`)](#-3-vista-previa-del-menú-interactivo-016)
+- [3. Vista previa del menú interactivo (`0–17`)](#-3-vista-previa-del-menú-interactivo-017)
 - [4. Qué hace cada opción del menú](#-4-qué-hace-cada-opción-del-menú)
 - [5. Perfiles de clúster y elección de CNI](#-5-perfiles-de-clúster-y-elección-de-cni)
 - [6. Selector de últimas 3 versiones](#-6-selector-de-últimas-3-versiones)
@@ -64,7 +64,7 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 
 ---
 
-## 🖥️ 3. Vista previa del menú interactivo (`0–16`)
+## 🖥️ 3. Vista previa del menú interactivo (`0–17`)
 
 ```text
   ╭────────────────────────────────────────────────────────────────╮
@@ -91,6 +91,7 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
   ▸ Mantenimiento y zona de riesgo ──────────────────────────────
   [13] ➖ Desinstalar componente      [14] 🔄 Recrear clúster
   [15] 🔥 Eliminar clúster            [16] 🔧 Preferencias (config)
+  [17] 📦 Catálogo de productos
 
   ────────────────────────────────────────────────────────────────
   [ 0] 🚪 Salir
@@ -123,6 +124,7 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 | **`[14]`** | Riesgo | Descarga dependencias primero, confirma **`ELIMINAR nombre`**, borra y recrea el clúster. | **Sí (borra)** | `bash setup-lab.sh recreate --name NOMBRE` |
 | **`[15]`** | Riesgo | Lista los clústeres Kind detectados, confirma **`ELIMINAR nombre`** y lo elimina. | **Sí (borra)** | `bash setup-lab.sh delete --name NOMBRE` |
 | **`[16]`** | Mantenimiento | Consulta, edita o restablece `~/.config/kubecafe/config`. | Config local | `bash setup-lab.sh config` |
+| **`[17]`** | Consulta | Catálogo y estado de los productos en el clúster seleccionado. | No | `bash setup-lab.sh catalog --name NOMBRE` |
 | **`[ 0]`** | — | Sale del asistente limpiamente. | No | — |
 
 ---
@@ -191,6 +193,19 @@ El flujo semanal te permite alistar, comprobar y limpiar **solo lo que necesitas
 ---
 
 ## 🔧 8. Componentes base y extras (`v1.4+`)
+
+Consulta el catálogo sin iniciar Docker o añade el nombre del clúster para ver su estado real.
+
+```bash
+./setup-lab.sh catalog
+./setup-lab.sh catalog --name kubecafe
+./setup-lab.sh install --name kubecafe --component loadbalancer --dry-run
+```
+
+La columna de versión muestra la referencia del laboratorio. El estado puede ser `OK`, `disponible`, `reparar` o `bloqueado`. La simulación muestra los requisitos declarados sin modificar recursos. Durante la instalación se comprueba el CNI y se preparan las dependencias necesarias. LoadBalancer requiere Cilium y no cambia la red de un clúster Calico.
+
+**Prometheus y Grafana comparten una instalación de Helm.** Al retirar cualquiera de ellos se eliminan ambos. Usa `uninstall --component grafana --dry-run` para consultar el grupo antes de actuar.
+
 
 ### Base del curso (`kube-system`)
 

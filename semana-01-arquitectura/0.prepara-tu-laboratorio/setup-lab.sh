@@ -34,18 +34,6 @@ DEFAULT_CLUSTER_CFG="kubecafe"
 DEFAULT_PROFILE_CFG=""
 DEFAULT_CNI_CFG=""
 
-# Metadatos centralizados de componentes (evita duplicar namespaces en todo el script).
-comp_namespace() {
-  case "$1" in
-    metrics-server|headlamp|cilium|calico|loadbalancer|nodes|coredns) echo "kube-system" ;;
-    prometheus|grafana) echo "$PROMETHEUS_NS" ;;
-    argocd) echo "$ARGOCD_NS" ;;
-    harbor) echo "$HARBOR_NS" ;;
-    trivy) echo "$TRIVY_NS" ;;
-    *) echo "default" ;;
-  esac
-}
-
 # Lectura segura de preferencias (clave=valor sin ejecutar código arbitrario).
 load_user_config() {
   [[ -f "$CONFIG_FILE" ]] || return 0
@@ -212,7 +200,7 @@ detect_platform() {
       fi ;;
     MINGW*|MSYS*|CYGWIN*) os="Windows (Git Bash)" ;;
   esac
-  if command -v docker >/dev/null 2>&1; then
+  if [[ "${1:-}" != catalog && "${1:-}" != catalogo ]] && command -v docker >/dev/null 2>&1; then
     local dinfo
     dinfo="$(docker info --format '{{.OperatingSystem}}' 2>/dev/null || true)"
     if [[ "$dinfo" == *"Docker Desktop"* ]]; then
@@ -228,7 +216,7 @@ detect_platform() {
   fi
 }
 
-PLATFORM="$(detect_platform)"
+PLATFORM="$(detect_platform "${1:-}")"
 # En el proceso padre del menú interactivo no imprimimos el banner (lo dibuja cada iteración del subproceso).
 if [[ "${1:-menu}" != menu || ! -t 0 || ! -t 1 || "${KUBECAFE_IN_MENU:-0}" == 1 ]]; then
   if [[ "${KUBECAFE_IN_MENU:-0}" == 1 && -t 1 && -n "$accent" ]]; then
@@ -257,11 +245,7 @@ ARGOCD_VERSION=v3.6.7
 HARBOR_VERSION=1.20.0
 TRIVY_VERSION=0.39.0
 CUSTOM_VERSIONS=N
-PROMETHEUS_NS=monitoring
 PROMETHEUS_RELEASE=kube-prometheus-stack
-ARGOCD_NS=argocd
-HARBOR_NS=harbor
-TRIVY_NS=trivy-system
 PHASE="comprobar el entorno"
 CREATED=N
 
@@ -358,11 +342,162 @@ ask_yes_no() {
   done
 }
 
+# Bash 3.2 (macOS): los índices son internos, nunca proceden de la CLI.
+PRODUCTS=()
+ADDONS=()
+REMOVABLE=()
+register_product() {
+  local i=${#PRODUCTS[@]}
+  PRODUCTS[i]=$1
+  PRODUCT_TYPE[i]=$2
+  PRODUCT_NS[i]=$3
+  PRODUCT_VERSION[i]=$4
+  PRODUCT_CNI[i]=$5
+  PRODUCT_OWNER[i]=$6
+  PRODUCT_DEPS[i]=$7
+  if [[ "$2" == extra ]]; then ADDONS+=("$1"); fi
+  if [[ "$2" != red ]]; then REMOVABLE+=("$1"); fi
+}
+register_product metrics-server base kube-system METRICS_VERSION - metrics-server ''
+register_product headlamp base kube-system HEADLAMP_VERSION - headlamp ''
+register_product cilium red kube-system CILIUM_VERSION cilium cilium ''
+register_product calico red kube-system CALICO_VERSION calico calico ''
+register_product loadbalancer red kube-system CILIUM_VERSION cilium loadbalancer 'cilium'
+register_product prometheus extra monitoring PROMETHEUS_VERSION - prometheus ''
+register_product grafana extra monitoring PROMETHEUS_VERSION - prometheus ''
+register_product argocd extra argocd ARGOCD_VERSION - argocd ''
+register_product harbor extra harbor HARBOR_VERSION - harbor ''
+register_product trivy extra trivy-system TRIVY_VERSION - trivy ''
+
+product_index() {
+  local i
+  for i in "${!PRODUCTS[@]}"; do
+    if [[ "${PRODUCTS[i]}" == "$1" ]]; then echo "$i"; return 0; fi
+  done
+  return 1
+}
+
+comp_namespace() {
+  local i
+  case "$1" in nodes|coredns) echo kube-system; return ;; esac
+  i=$(product_index "$1") || return 1
+  echo "${PRODUCT_NS[i]}"
+}
+
+PROMETHEUS_NS=$(comp_namespace prometheus)
+ARGOCD_NS=$(comp_namespace argocd)
+HARBOR_NS=$(comp_namespace harbor)
+TRIVY_NS=$(comp_namespace trivy)
+
+product_call() {
+  local op="$1" product="$2"
+  shift 2
+  product_index "$product" >/dev/null || return 1
+  "${op}_${product//-/_}" "$@"
+}
+
+compatible_product() {
+  local i
+  i=$(product_index "$1") || return 1
+  [[ "${PRODUCT_CNI[i]}" == - || "${PRODUCT_CNI[i]}" == "$2" ]]
+}
+
+release_members() {
+  local i j
+  i=$(product_index "$1") || return 1
+  for j in "${!PRODUCTS[@]}"; do
+    if [[ "${PRODUCT_OWNER[j]}" == "${PRODUCT_OWNER[i]}" ]]; then echo "${PRODUCTS[j]}"; fi
+  done
+}
+
+release_healthy() {
+  local member members
+  members=$(release_members "$1") || return 1
+  for member in $members; do
+    healthy "$member" || return 1
+  done
+}
+
+show_catalog() {
+  local i name version state req owner
+  section "Catálogo de productos"
+  printf '  %-16s %-12s %-15s %-12s %s\n' Producto Versión Namespace Estado Requisitos
+  for i in "${!PRODUCTS[@]}"; do
+    name=${PRODUCTS[i]}
+    version=${PRODUCT_VERSION[i]}
+    owner=${PRODUCT_OWNER[i]}
+    req=${PRODUCT_DEPS[i]:--}
+    if [[ "${PRODUCT_CNI[i]}" != - ]]; then
+      req="CNI ${PRODUCT_CNI[i]}"
+      if [[ -n "${PRODUCT_DEPS[i]}" ]]; then req+=" · requiere ${PRODUCT_DEPS[i]}"; fi
+    fi
+    if [[ "$owner" != "$name" ]]; then req="junto con $owner"; fi
+    state=sin-consulta
+    if [[ "$1" == live ]]; then
+      if ! compatible_product "$name" "$CNI"; then state=bloqueado
+      elif healthy "$name" >/dev/null 2>&1; then state=OK
+      elif product_call installed "$name" "$KUBECONFIG"; then state=reparar
+      else state=disponible
+      fi
+    fi
+    printf '  %-16s %-12s %-15s %-12s %s\n' "$name" "${!version}" "${PRODUCT_NS[i]}" "$state" "$req"
+  done
+  echo "  Versiones de referencia del laboratorio. Usa install --component PRODUCTO --dry-run para ver el plan."
+}
+
+product_plan() {
+  local i members
+  i=$(product_index "$1") || fail "Componente inválido. Consulta catalog."
+  members=$(release_members "$1" | paste -sd ' ' -)
+  field "Componente" "$1"
+  if [[ "${PRODUCT_CNI[i]}" != - ]]; then field "CNI requerido" "${PRODUCT_CNI[i]}"; fi
+  if [[ -n "${PRODUCT_DEPS[i]}" ]]; then field "Requiere" "${PRODUCT_DEPS[i]}"; fi
+  if [[ "$ACTION" == uninstall && "${PRODUCT_TYPE[i]}" == red ]]; then
+    fail "El CNI y su LoadBalancer requieren recrear el clúster."
+  fi
+  if [[ "$members" != "$1" ]]; then field "Grupo Helm" "$members"; fi
+}
+
+# Validar el plan completo antes de modificar recursos.
+check_product_plan() {
+  local i j dep member
+  i=$(product_index "$1") || fail "Producto desconocido."
+  if [[ "$ACTION" == uninstall ]]; then
+    for member in $(release_members "$1"); do
+      for j in "${!PRODUCTS[@]}"; do
+        if [[ " ${PRODUCT_DEPS[j]} " == *" $member "* ]] &&
+            product_call installed "${PRODUCTS[j]}" "$KUBECONFIG"; then
+          fail "Retira primero ${PRODUCTS[j]}, que requiere $member."
+        fi
+      done
+    done
+    return 0
+  fi
+  for dep in "$1" ${PRODUCT_DEPS[i]}; do
+    compatible_product "$dep" "$CNI" || fail "$dep no es compatible con el CNI $CNI. Se conserva el clúster."
+  done
+}
+
+ensure_dependencies() {
+  local i dep
+  i=$(product_index "$1") || return 1
+  for dep in ${PRODUCT_DEPS[i]}; do
+    if ! release_healthy "$dep"; then
+      echo "  Preparando dependencia $dep para $1"
+      bash "$SCRIPT_DIR/$(basename "${BASH_SOURCE[0]}")" install --name "$CLUSTER_NAME" --component "$dep"
+      release_healthy "$dep" || fail "La dependencia $dep no está lista."
+      load_plan
+    fi
+  done
+}
+
 usage() {
   cat <<HELP
 KubeCafé Lab Manager v$SCRIPT_VERSION · sin argumentos abre el menú interactivo
 
 Comandos principales:
+  catalog             Lista los productos sin necesitar Docker.
+  catalog --name N    Muestra el estado y las restricciones del clúster N.
   menu-v1.2           Menú clásico del curso (8 elimina con confirmación, 9 verifica).
   create | recreate   Crea o recrea el clúster Kind (requiere confirmación al recrear).
                       Opciones: --profile basico|completo|personalizado
@@ -388,11 +523,7 @@ Comandos principales:
   delete              Elimina un clúster (pide escribir: ELIMINAR <nombre>).
 
 Componentes válidos (--component):
-  Base (curso):   cilium, calico, loadbalancer, metrics-server, headlamp
-  Extras (v1.4):  prometheus, grafana (NodePort :30300, namespace monitoring)
-                  argocd (namespace argocd)
-                  harbor (NodePort :30002, namespace harbor, incluye Trivy)
-                  trivy  (trivy-operator en trivy-system, acotado a default)
+  metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy
 
 Opciones de versión (opcionales · por defecto usa las recomendadas del curso):
   --k8s-version V        Imagen de Kind (ej. v1.36.4, v1.35.8, v1.34.11).
@@ -534,6 +665,7 @@ interactive_config() {
   show_config_table
 }
 
+CATALOG_LIVE=N
 ACTION=${1:-menu}
 [[ $# == 0 ]] || shift
 load_user_config
@@ -565,7 +697,7 @@ while (( $# )); do
     --prometheus-version|--argocd-version|--harbor-version|--trivy-version)
       [[ -n "${2:-}" && "$2" != --* ]] || fail "Falta el valor de $1."
       case "$1" in
-        --name) CLUSTER_NAME=$2 ;;
+        --name) CLUSTER_NAME=$2; CATALOG_LIVE=S ;;
         --component) COMPONENT=$2 ;;
         --week) WEEK=$2 ;;
         --output) OUTPUT_FILE=$2 ;;
@@ -627,7 +759,7 @@ _kubecafe_setup_lab() {
   prev="${COMP_WORDS[COMP_CWORD-1]}"
   case "$prev" in
     --component)
-      COMPREPLY=( $(compgen -W "cilium calico loadbalancer metrics-server headlamp prometheus grafana argocd harbor trivy" -- "$cur") )
+      COMPREPLY=( $(compgen -W "metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy" -- "$cur") )
       return 0 ;;
     --week)
       COMPREPLY=( $(compgen -W "00 01 02 03 04 05 06 final" -- "$cur") )
@@ -645,7 +777,7 @@ _kubecafe_setup_lab() {
   if [[ "$cur" == -* ]]; then
     COMPREPLY=( $(compgen -W "--name --component --week --output --workers --profile --cni --cilium --no-cilium --lb --no-lb --metrics --no-metrics --headlamp --no-headlamp --k8s-version --cilium-version --calico-version --gateway-version --metrics-version --headlamp-version --prometheus-version --argocd-version --harbor-version --trivy-version --dry-run --help" -- "$cur") )
   else
-    COMPREPLY=( $(compgen -W "menu menu-v1.2 create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
+    COMPREPLY=( $(compgen -W "menu menu-v1.2 catalog create recreate status doctor diagnostico verify prepare clean guide export-diagnostics access headlamp config install repair uninstall completion delete help" -- "$cur") )
   fi
 }
 complete -F _kubecafe_setup_lab setup-lab.sh ./setup-lab.sh
@@ -656,7 +788,12 @@ BASH_COMP
 #compdef setup-lab.sh
 _kubecafe_setup_lab() {
   local -a cmds
+  if [[ "${words[CURRENT-1]}" == --component ]]; then
+    compadd -- metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy
+    return
+  fi
   cmds=(
+    'catalog:Catálogo de productos'
     'menu:Menú interactivo'
     'menu-v1.2:Menú clásico del curso'
     'create:Crear clúster Kind'
@@ -689,6 +826,10 @@ case "$ACTION" in
   --help|-h|help) usage; exit 0 ;;
   completion) emit_completion "$COMPLETION_SHELL"; exit 0 ;;
   config) run_config_cmd ${CONFIG_ARGS[@]+"${CONFIG_ARGS[@]}"}; exit 0 ;;
+  catalog|catalogo)
+    ACTION=catalog
+    [[ -z "$COMPONENT$WEEK" ]] || fail "Usa catalog o catalog --name N."
+    if [[ "$CATALOG_LIVE" == N ]]; then show_catalog offline; exit 0; fi ;;
   diagnostico) ACTION=doctor ;;
   exportar|export|report) ACTION=export-diagnostics ;;
   menu-v1.2|menu|create|recreate|status|doctor|verify|prepare|clean|guide|export-diagnostics|access|headlamp|delete|install|repair|uninstall) ;;
@@ -748,6 +889,7 @@ menu() {
       "14 · 🔄 Recrear clúster (borra datos)" \
       "15 · 🔥 Eliminar clúster (borra datos)" \
       "16 · ⚙️  Preferencias (config)" \
+      "17 · 📦 Catálogo de productos" \
       "0  · 🚪 Salir")"
     choice="${picked%% *}"
   else
@@ -766,6 +908,7 @@ menu() {
     pair 15 "🔥 Eliminar clúster" 16 "🔧 Preferencias (config)" "$warning"
 
     printf '\n  %s%s%s\n' "$muted" "$(repeat_char '─' "$(( cols >= 68 ? 64 : 34 ))")" "$reset"
+    option 17 "📦 Catálogo de productos"
     option 0 "🚪 Salir" "$muted"
     printf '\n'
     read -r -p "  ${accent}❯${reset} ${bold}Elige una opción [1] ›${reset} " choice
@@ -792,6 +935,7 @@ menu() {
     14) ACTION=recreate ;;
     15) ACTION=delete ;;
     16) interactive_config; exit 0 ;;
+    17) ACTION=catalog ;;
     *) fail "Opción inválida." ;;
   esac
 
@@ -855,19 +999,7 @@ menu() {
     _comp_installed() {
       local c="$1"
       [[ -n "$tmp_kc" ]] || return 1
-      case "$c" in
-        metrics-server) installed_metrics_server "$tmp_kc" ;;
-        headlamp) installed_headlamp "$tmp_kc" ;;
-        cilium) installed_cilium "$tmp_kc" ;;
-        calico) installed_calico "$tmp_kc" ;;
-        loadbalancer) installed_loadbalancer "$tmp_kc" ;;
-        prometheus) installed_prometheus "$tmp_kc" ;;
-        grafana) installed_grafana "$tmp_kc" ;;
-        argocd) installed_argocd "$tmp_kc" ;;
-        harbor) installed_harbor "$tmp_kc" ;;
-        trivy) installed_trivy "$tmp_kc" ;;
-        *) return 1 ;;
-      esac
+      product_call installed "$c" "$tmp_kc"
     }
 
     _comp_ns() {
@@ -875,7 +1007,7 @@ menu() {
     }
 
     if [[ "$ACTION" == uninstall ]]; then
-      comp_list=(headlamp metrics-server prometheus grafana argocd harbor trivy)
+      comp_list=("${REMOVABLE[@]}")
       for comp in "${comp_list[@]}"; do
         if _comp_installed "$comp"; then
           ns_label="$(_comp_ns "$comp")"
@@ -896,12 +1028,12 @@ menu() {
       elif _comp_installed calico; then
         detected_cni="calico"
       fi
-      comp_list=(metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy)
+      comp_list=("${PRODUCTS[@]}")
       for comp in "${comp_list[@]}"; do
         ns_label="$(_comp_ns "$comp")"
         if _comp_installed "$comp"; then
           st="${good}● instalado${reset} (ns $ns_label)"
-        elif [[ "$comp" == calico && "$detected_cni" != calico ]]; then
+        elif ! compatible_product "$comp" "$detected_cni"; then
           st="${muted}⊘ bloqueado (CNI actual: $detected_cni)${reset}"
         elif [[ ( "$comp" == cilium || "$comp" == loadbalancer ) && "$detected_cni" != cilium ]]; then
           st="${muted}⊘ bloqueado (CNI actual: $detected_cni)${reset}"
@@ -918,8 +1050,7 @@ menu() {
       fi
       check_back "$c_pick"
       COMPONENT="${c_pick%% *}"
-      if [[ ( "$COMPONENT" == calico && "$detected_cni" != calico ) ||
-            ( ( "$COMPONENT" == cilium || "$COMPONENT" == loadbalancer ) && "$detected_cni" != cilium ) ]]; then
+      if ! compatible_product "$COMPONENT" "$detected_cni"; then
         echo ""
         echo "  ${warning}ℹ️${reset}  No se puede instalar '${bold}$COMPONENT${reset}' porque '${bold}$CLUSTER_NAME${reset}' ya usa CNI '${bold}$detected_cni${reset}'."
         echo "  ${muted}Para cambiar de CNI usa [14] Recrear clúster (o CLI: create --cni cilium|calico).${reset}"
@@ -1205,17 +1336,7 @@ healthy() {
       states=$(kubectl get nodes -o jsonpath='{range .items[*]}{.status.conditions[?(@.type=="Ready")].status}{" "}{end}') || return 1
       [[ "$states" =~ ^(True[[:space:]])+$ && $(wc -w <<< "$states") -eq $((WORKER_COUNT + 1)) ]] ;;
     coredns) ready deployment/coredns ;;
-    cilium) healthy_cilium ;;
-    calico) healthy_calico ;;
-    loadbalancer) healthy_loadbalancer ;;
-    metrics-server) healthy_metrics_server ;;
-    headlamp) healthy_headlamp ;;
-    prometheus) healthy_prometheus ;;
-    grafana) healthy_grafana ;;
-    argocd) healthy_argocd ;;
-    harbor) healthy_harbor ;;
-    trivy) healthy_trivy ;;
-    *) return 1 ;;
+    *) product_call healthy "$1" ;;
   esac
 }
 
@@ -1227,7 +1348,7 @@ diagnose() {
   [[ "$INSTALL_LB" == N ]] || items+=(loadbalancer)
   [[ "$INSTALL_METRICS" == N ]] || items+=(metrics-server)
   [[ "$INSTALL_HEADLAMP" == N ]] || items+=(headlamp)
-  for extra in prometheus grafana argocd harbor trivy; do
+  for extra in "${ADDONS[@]}"; do
     if healthy "$extra" 2>/dev/null; then
       items+=("$extra")
     fi
@@ -1314,7 +1435,7 @@ status_table() {
 
   section "Componentes del curso" "$purple"
   local comp st_c st_l ns_l
-  for comp in metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy; do
+  for comp in "${PRODUCTS[@]}"; do
     ns_l="$(comp_namespace "$comp")"
     if healthy "$comp" >/dev/null 2>&1; then
       st_c="$good"; st_l="● OK"
@@ -1423,7 +1544,7 @@ export_diagnostics() {
         diag_items+=(cilium)
         if [[ "$INSTALL_LB" == S ]]; then diag_items+=(loadbalancer); fi
       fi
-      diag_items+=(metrics-server headlamp prometheus grafana argocd harbor trivy)
+      diag_items+=(metrics-server headlamp "${ADDONS[@]}")
       for item in "${diag_items[@]}"; do
         total=$((total+1))
         if healthy "$item" >/dev/null 2>&1; then
@@ -1560,8 +1681,11 @@ prepare_week() {
       field "Objetivo" "Prometheus, Grafana, Argo CD, Harbor y Trivy"
       [[ "$EXISTS" == S ]] || fail "Crea primero tu clúster con --profile completo."
       connect; load_plan
-      for c in prometheus argocd harbor trivy; do
-        if healthy "$c" >/dev/null 2>&1; then
+      local idx
+      for idx in "${!PRODUCTS[@]}"; do
+        c=${PRODUCTS[idx]}
+        [[ "${PRODUCT_TYPE[idx]}" == extra && "${PRODUCT_OWNER[idx]}" == "$c" ]] || continue
+        if release_healthy "$c" >/dev/null 2>&1; then
           echo "  ${good}✓${reset}  $c ya instalado y sano"
         else
           echo "  ${warning}→${reset}  Instalando $c..."
@@ -1705,11 +1829,10 @@ verify_week() {
       fi
       ;;
     final)
-      chk "Prometheus OK" healthy prometheus
-      chk "Grafana OK" healthy grafana
-      chk "Argo CD OK" healthy argocd
-      chk "Harbor OK" healthy harbor
-      chk "Trivy Operator OK" healthy trivy
+      local extra
+      for extra in "${ADDONS[@]}"; do
+        chk "$extra OK" healthy "$extra"
+      done
       ;;
   esac
   progress_bar "$ok" "$total" "Semana $w verificada ($(elapsed))"
@@ -1737,18 +1860,6 @@ delete_namespace_wait() {
     kubectl delete ns "$ns" --ignore-not-found --wait=true --timeout=180s || \
       kubectl wait --for=delete "ns/$ns" --timeout=180s || true
   fi
-}
-
-install_addon() {
-  local comp="$1"
-  case "$comp" in
-    prometheus) install_prometheus ;;
-    grafana) install_grafana ;;
-    argocd) install_argocd ;;
-    harbor) install_harbor ;;
-    trivy) install_trivy ;;
-    *) fail "Componente inválido: $comp." ;;
-  esac
 }
 
 access() {
@@ -1794,19 +1905,122 @@ access() {
 uninstall_component() {
   local comp="$1"
   PHASE="desinstalar $comp"
-  case "$comp" in
-    cilium|calico|loadbalancer)
-      fail "Quitar o cambiar el CNI/LoadBalancer base exige recrear el clúster. Se conserva el laboratorio." ;;
-    metrics-server) uninstall_metrics_server ;;
-    headlamp) uninstall_headlamp ;;
-    prometheus) uninstall_prometheus ;;
-    grafana) uninstall_grafana ;;
-    argocd) uninstall_argocd ;;
-    harbor) uninstall_harbor ;;
-    trivy) uninstall_trivy ;;
-    *) fail "Componente inválido para desinstalar: $comp." ;;
-  esac
+  product_call uninstall "$comp"
   echo "  ${good}✓${reset}  Componente '$comp' desinstalado ($(elapsed))."
+}
+
+fetch_metrics_server() {
+  fetch "https://github.com/kubernetes-sigs/metrics-server/releases/download/$METRICS_VERSION/components.yaml" "$WORK/metrics.yaml"
+}
+
+install_metrics_server() {
+  echo ""
+  progress_bar 4 5 "Instalando metrics-server y Headlamp"
+  echo "📊 Instalando metrics-server para Kind..."
+  PHASE="instalar metrics-server"
+  kubectl apply -f "$WORK/metrics.yaml"
+  kubectl -n kube-system scale deployment metrics-server --replicas=1
+  if ! kubectl -n kube-system get deployment metrics-server -o jsonpath='{.spec.template.spec.containers[0].args}' | grep -F -- --kubelet-insecure-tls >/dev/null; then
+    kubectl -n kube-system patch deployment metrics-server --type='json' \
+    -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+  fi
+}
+
+wait_metrics_server() {
+  local attempt
+  PHASE="validar metrics-server"
+  kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
+  kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=120s
+  for attempt in {1..24}; do
+    if kubectl top nodes --request-timeout=5s; then break; fi
+    (( attempt < 24 )) || fail "No hay métricas. Revisa kubectl logs -n kube-system deployment/metrics-server."
+    sleep 5
+  done
+}
+
+uninstall_metrics_server() {
+  kubectl -n kube-system delete deployment/metrics-server svc/metrics-server --ignore-not-found >/dev/null 2>&1 || true
+  kubectl delete apiservice v1beta1.metrics.k8s.io --ignore-not-found >/dev/null 2>&1 || true
+  INSTALL_METRICS=N
+  save_plan
+}
+
+healthy_metrics_server() {
+  ready deployment/metrics-server && kubectl top nodes --request-timeout=10s >/dev/null
+}
+
+installed_metrics_server() {
+  kubectl --kubeconfig "$1" -n kube-system get deployment metrics-server >/dev/null 2>&1
+}
+
+fetch_headlamp() {
+  helm_pull_cached headlamp https://kubernetes-sigs.github.io/headlamp/ "$HEADLAMP_VERSION" "$WORK"
+}
+
+install_headlamp() {
+  local HL_SVC_TYPE
+  echo ""
+  echo "🖥️  Instalando consola visual Headlamp..."
+  PHASE="instalar Headlamp"
+  if [[ "$INSTALL_CILIUM" == "S" && "$INSTALL_LB" == "S" ]]; then
+    HL_SVC_TYPE="LoadBalancer"
+  else
+    HL_SVC_TYPE="NodePort"
+  fi
+
+  helm upgrade --install headlamp "$WORK/headlamp-$HEADLAMP_VERSION.tgz" --set clusterRoleBinding.clusterRoleName=cluster-admin \
+    --namespace kube-system \
+    --set service.type="$HL_SVC_TYPE"
+
+  # Limpia el rol anterior de solo lectura si el clúster fue creado con una versión previa.
+  kubectl delete clusterrolebinding kubecafe-headlamp-readonly-extras --ignore-not-found >/dev/null 2>&1 || true
+  kubectl delete clusterrole kubecafe-headlamp-readonly-extras --ignore-not-found >/dev/null 2>&1 || true
+
+  if [[ "$HL_SVC_TYPE" == LoadBalancer && -n "$(kubectl -n kube-system get svc headlamp -o jsonpath='{.spec.ports[0].nodePort}')" ]]; then
+    kubectl patch svc headlamp -n kube-system --type=json \
+      -p='[{"op":"replace","path":"/spec/allocateLoadBalancerNodePorts","value":false},{"op":"remove","path":"/spec/ports/0/nodePort"}]'
+  fi
+  kubectl -n kube-system scale deployment headlamp --replicas=1
+  kubectl -n kube-system rollout status deployment/headlamp --timeout=180s
+  if [[ "$HL_SVC_TYPE" == LoadBalancer ]]; then
+    kubectl -n kube-system wait svc/headlamp --for=jsonpath='{.status.loadBalancer.ingress[0].ip}' --timeout=120s
+  fi
+}
+
+uninstall_headlamp() {
+  helm uninstall headlamp -n kube-system 2>/dev/null || true
+  kubectl delete clusterrolebinding kubecafe-headlamp-readonly-extras --ignore-not-found >/dev/null 2>&1 || true
+  kubectl delete clusterrole kubecafe-headlamp-readonly-extras --ignore-not-found >/dev/null 2>&1 || true
+  kubectl delete clusterrolebinding kubecafe-headlamp-admin --ignore-not-found >/dev/null 2>&1 || true
+  INSTALL_HEADLAMP=N
+  save_plan
+}
+
+access_headlamp() {
+  if [[ "$INSTALL_HEADLAMP" == S ]]; then
+    has_any=S
+    local hl_type hl_ip hl_url
+    hl_type="$(kubectl -n kube-system get svc headlamp -o jsonpath='{.spec.type}' 2>/dev/null || echo 'ClusterIP')"
+    hl_ip="$(kubectl -n kube-system get svc headlamp -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)"
+    if [[ -n "$hl_ip" ]]; then
+      hl_url="http://${hl_ip}"
+    else
+      hl_url="http://localhost:8080"
+    fi
+    rows+=("Headlamp|kube-system|${hl_type}|${hl_url}")
+    cmds+=("  ${bold}▸ Headlamp${reset} ${muted}(cluster-admin · acceso completo local)${reset}
+    Túnel : kubectl --context kind-$CLUSTER_NAME -n kube-system port-forward svc/headlamp 8080:80
+    Token : kubectl --context kind-$CLUSTER_NAME -n kube-system create token headlamp --duration=2h")
+  fi
+}
+
+healthy_headlamp() {
+  ready deployment/headlamp && kubectl -n kube-system get svc headlamp >/dev/null 2>&1 &&
+    { [[ "$INSTALL_LB" == N ]] || [[ -n "$(kubectl -n kube-system get svc headlamp -o jsonpath='{.status.loadBalancer.ingress[0].ip}')" ]]; }
+}
+
+installed_headlamp() {
+  kubectl --kubeconfig "$1" -n kube-system get deployment headlamp >/dev/null 2>&1
 }
 
 fetch_cilium() {
@@ -1980,120 +2194,6 @@ healthy_loadbalancer() {
 
 installed_loadbalancer() {
   kubectl --kubeconfig "$1" get ciliumloadbalancerippool kubecafe-docker-pool >/dev/null 2>&1
-}
-
-fetch_metrics_server() {
-  fetch "https://github.com/kubernetes-sigs/metrics-server/releases/download/$METRICS_VERSION/components.yaml" "$WORK/metrics.yaml"
-}
-
-install_metrics_server() {
-  echo ""
-  progress_bar 4 5 "Instalando metrics-server y Headlamp"
-  echo "📊 Instalando metrics-server para Kind..."
-  PHASE="instalar metrics-server"
-  kubectl apply -f "$WORK/metrics.yaml"
-  kubectl -n kube-system scale deployment metrics-server --replicas=1
-  if ! kubectl -n kube-system get deployment metrics-server -o jsonpath='{.spec.template.spec.containers[0].args}' | grep -F -- --kubelet-insecure-tls >/dev/null; then
-    kubectl -n kube-system patch deployment metrics-server --type='json' \
-    -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
-  fi
-}
-
-wait_metrics_server() {
-  local attempt
-  PHASE="validar metrics-server"
-  kubectl -n kube-system rollout status deployment/metrics-server --timeout=180s
-  kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=120s
-  for attempt in {1..24}; do
-    if kubectl top nodes --request-timeout=5s; then break; fi
-    (( attempt < 24 )) || fail "No hay métricas. Revisa kubectl logs -n kube-system deployment/metrics-server."
-    sleep 5
-  done
-}
-
-uninstall_metrics_server() {
-  kubectl -n kube-system delete deployment/metrics-server svc/metrics-server --ignore-not-found >/dev/null 2>&1 || true
-  kubectl delete apiservice v1beta1.metrics.k8s.io --ignore-not-found >/dev/null 2>&1 || true
-  INSTALL_METRICS=N
-  save_plan
-}
-
-healthy_metrics_server() {
-  ready deployment/metrics-server && kubectl top nodes --request-timeout=10s >/dev/null
-}
-
-installed_metrics_server() {
-  kubectl --kubeconfig "$1" -n kube-system get deployment metrics-server >/dev/null 2>&1
-}
-
-fetch_headlamp() {
-  helm_pull_cached headlamp https://kubernetes-sigs.github.io/headlamp/ "$HEADLAMP_VERSION" "$WORK"
-}
-
-install_headlamp() {
-  local HL_SVC_TYPE
-  echo ""
-  echo "🖥️  Instalando consola visual Headlamp..."
-  PHASE="instalar Headlamp"
-  if [[ "$INSTALL_CILIUM" == "S" && "$INSTALL_LB" == "S" ]]; then
-    HL_SVC_TYPE="LoadBalancer"
-  else
-    HL_SVC_TYPE="NodePort"
-  fi
-
-  helm upgrade --install headlamp "$WORK/headlamp-$HEADLAMP_VERSION.tgz" --set clusterRoleBinding.clusterRoleName=cluster-admin \
-    --namespace kube-system \
-    --set service.type="$HL_SVC_TYPE"
-
-  # Limpia el rol anterior de solo lectura si el clúster fue creado con una versión previa.
-  kubectl delete clusterrolebinding kubecafe-headlamp-readonly-extras --ignore-not-found >/dev/null 2>&1 || true
-  kubectl delete clusterrole kubecafe-headlamp-readonly-extras --ignore-not-found >/dev/null 2>&1 || true
-
-  if [[ "$HL_SVC_TYPE" == LoadBalancer && -n "$(kubectl -n kube-system get svc headlamp -o jsonpath='{.spec.ports[0].nodePort}')" ]]; then
-    kubectl patch svc headlamp -n kube-system --type=json \
-      -p='[{"op":"replace","path":"/spec/allocateLoadBalancerNodePorts","value":false},{"op":"remove","path":"/spec/ports/0/nodePort"}]'
-  fi
-  kubectl -n kube-system scale deployment headlamp --replicas=1
-  kubectl -n kube-system rollout status deployment/headlamp --timeout=180s
-  if [[ "$HL_SVC_TYPE" == LoadBalancer ]]; then
-    kubectl -n kube-system wait svc/headlamp --for=jsonpath='{.status.loadBalancer.ingress[0].ip}' --timeout=120s
-  fi
-}
-
-uninstall_headlamp() {
-  helm uninstall headlamp -n kube-system 2>/dev/null || true
-  kubectl delete clusterrolebinding kubecafe-headlamp-readonly-extras --ignore-not-found >/dev/null 2>&1 || true
-  kubectl delete clusterrole kubecafe-headlamp-readonly-extras --ignore-not-found >/dev/null 2>&1 || true
-  kubectl delete clusterrolebinding kubecafe-headlamp-admin --ignore-not-found >/dev/null 2>&1 || true
-  INSTALL_HEADLAMP=N
-  save_plan
-}
-
-access_headlamp() {
-  if [[ "$INSTALL_HEADLAMP" == S ]]; then
-    has_any=S
-    local hl_type hl_ip hl_url
-    hl_type="$(kubectl -n kube-system get svc headlamp -o jsonpath='{.spec.type}' 2>/dev/null || echo 'ClusterIP')"
-    hl_ip="$(kubectl -n kube-system get svc headlamp -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)"
-    if [[ -n "$hl_ip" ]]; then
-      hl_url="http://${hl_ip}"
-    else
-      hl_url="http://localhost:8080"
-    fi
-    rows+=("Headlamp|kube-system|${hl_type}|${hl_url}")
-    cmds+=("  ${bold}▸ Headlamp${reset} ${muted}(cluster-admin · acceso completo local)${reset}
-    Túnel : kubectl --context kind-$CLUSTER_NAME -n kube-system port-forward svc/headlamp 8080:80
-    Token : kubectl --context kind-$CLUSTER_NAME -n kube-system create token headlamp --duration=2h")
-  fi
-}
-
-healthy_headlamp() {
-  ready deployment/headlamp && kubectl -n kube-system get svc headlamp >/dev/null 2>&1 &&
-    { [[ "$INSTALL_LB" == N ]] || [[ -n "$(kubectl -n kube-system get svc headlamp -o jsonpath='{.status.loadBalancer.ingress[0].ip}')" ]]; }
-}
-
-installed_headlamp() {
-  kubectl --kubeconfig "$1" -n kube-system get deployment headlamp >/dev/null 2>&1
 }
 
 install_prometheus() {
@@ -2436,10 +2536,8 @@ if [[ "$EXISTS" == S ]]; then field "Estado" "Ya existe"; else field "Estado" "N
 case "$ACTION" in
   create|recreate) profile ;;
   install|repair|uninstall)
-    case "$COMPONENT" in
-      cilium|calico|metrics-server|headlamp|loadbalancer|prometheus|grafana|argocd|harbor|trivy) field "Componente" "$COMPONENT" ;;
-      *) fail "Selecciona --component metrics-server, headlamp, cilium, calico, loadbalancer, prometheus, grafana, argocd, harbor o trivy." ;;
-    esac ;;
+    [[ -z "$WEEK" ]] || fail "--week no corresponde a $ACTION."
+    product_plan "$COMPONENT" ;;
 esac
 if [[ "$ACTION" != create && "$ACTION" != export-diagnostics && "$ACTION" != guide && "$WEEK" != "00" && "$WEEK" != "06" && "$EXISTS" == N ]]; then
   fail "No existe $CLUSTER_NAME. Consulta kind get clusters."
@@ -2456,7 +2554,9 @@ if [[ "$DRY" == S ]]; then
       fi ;;
     recreate|delete) echo "  Se pedirá confirmar el borrado de $CLUSTER_NAME." ;;
     install|repair) echo "  Se revisará $COMPONENT y se actuará solo si hace falta." ;;
-    uninstall) echo "  Se desinstalará $COMPONENT sin eliminar el clúster." ;;
+    uninstall)
+      echo "  Se retirarán los siguientes componentes sin eliminar el clúster."
+      release_members "$COMPONENT" | sed 's/^/    - /' ;;
     prepare) echo "  Se prepararán los componentes necesarios para la semana $WEEK." ;;
     clean) echo "  Se limpiarán los recursos temporales de la semana $WEEK sin borrar el clúster." ;;
     guide) echo "  Se mostrará la guía, el reto y los enlaces de la semana $WEEK." ;;
@@ -2527,6 +2627,10 @@ else
   requested_start=$LB_START requested_stop=$LB_STOP
   load_plan
   case "$ACTION" in
+    install|repair|uninstall) check_product_plan "$COMPONENT" ;;
+  esac
+  case "$ACTION" in
+    catalog) show_catalog live; exit 0 ;;
     status) status_table; exit 0 ;;
     access) access; exit 0 ;;
     headlamp)
@@ -2534,7 +2638,7 @@ else
       access; exit 0 ;;
     uninstall)
       if [[ "$INTERACTIVE" == S ]]; then
-        if [[ "$(ask_yes_no "¿Confirmas desinstalar '$COMPONENT' de '$CLUSTER_NAME'? [s/N]: " "N")" != S ]]; then
+        if [[ "$(ask_yes_no "¿Confirmas desinstalar '$(release_members "$COMPONENT" | paste -sd ' ' -)' de '$CLUSTER_NAME'? [s/N]: " "N")" != S ]]; then
           echo "Operación cancelada."
           exit 0
         fi
@@ -2565,20 +2669,19 @@ else
       diagnose
       exit 0 ;;
   esac
+  ensure_dependencies "$COMPONENT"
+  product_id=$(product_index "$COMPONENT")
+  if [[ "${PRODUCT_TYPE[product_id]}" == extra ]]; then
+    if [[ "$ACTION" == install ]] && release_healthy "$COMPONENT"; then
+      echo "$COMPONENT ya funciona. Sin cambios."
+      exit 0
+    fi
+    product_call install "$COMPONENT"
+    echo "  ${good}✓${reset}  $COMPONENT listo ($(elapsed))."
+    exit 0
+  fi
   case "$COMPONENT" in
-    prometheus|grafana|argocd|harbor|trivy)
-      if [[ "$ACTION" == install ]] && healthy "$COMPONENT"; then
-        echo "$COMPONENT ya funciona. Sin cambios."
-        exit 0
-      fi
-      install_addon "$COMPONENT"
-      echo "  ${good}✓${reset}  $COMPONENT listo ($(elapsed))."
-      exit 0 ;;
-    cilium|loadbalancer)
-      [[ "$CNI" == cilium ]] || fail "LoadBalancer y Gateway API (Cilium L2) requieren --cni cilium. Cambiar el CNI exige recrear el clúster."
-      if [[ "$COMPONENT" == loadbalancer ]]; then INSTALL_LB=S; fi ;;
-    calico)
-      [[ "$CNI" == calico ]] || fail "Cambiar el CNI exige recrear el clúster con --cni calico. Se conserva el laboratorio." ;;
+    loadbalancer) INSTALL_LB=S ;;
     metrics-server) INSTALL_METRICS=S ;;
     headlamp) INSTALL_HEADLAMP=S ;;
   esac

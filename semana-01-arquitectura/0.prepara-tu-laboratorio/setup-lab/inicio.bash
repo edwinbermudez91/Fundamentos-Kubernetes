@@ -34,18 +34,6 @@ DEFAULT_CLUSTER_CFG="kubecafe"
 DEFAULT_PROFILE_CFG=""
 DEFAULT_CNI_CFG=""
 
-# Metadatos centralizados de componentes (evita duplicar namespaces en todo el script).
-comp_namespace() {
-  case "$1" in
-    metrics-server|headlamp|cilium|calico|loadbalancer|nodes|coredns) echo "kube-system" ;;
-    prometheus|grafana) echo "$PROMETHEUS_NS" ;;
-    argocd) echo "$ARGOCD_NS" ;;
-    harbor) echo "$HARBOR_NS" ;;
-    trivy) echo "$TRIVY_NS" ;;
-    *) echo "default" ;;
-  esac
-}
-
 # Lectura segura de preferencias (clave=valor sin ejecutar código arbitrario).
 load_user_config() {
   [[ -f "$CONFIG_FILE" ]] || return 0

@@ -17,18 +17,6 @@ delete_namespace_wait() {
   fi
 }
 
-install_addon() {
-  local comp="$1"
-  case "$comp" in
-    prometheus) install_prometheus ;;
-    grafana) install_grafana ;;
-    argocd) install_argocd ;;
-    harbor) install_harbor ;;
-    trivy) install_trivy ;;
-    *) fail "Componente inválido: $comp." ;;
-  esac
-}
-
 access() {
   local has_any=N
   local rows=() cmds=()
@@ -72,17 +60,6 @@ access() {
 uninstall_component() {
   local comp="$1"
   PHASE="desinstalar $comp"
-  case "$comp" in
-    cilium|calico|loadbalancer)
-      fail "Quitar o cambiar el CNI/LoadBalancer base exige recrear el clúster. Se conserva el laboratorio." ;;
-    metrics-server) uninstall_metrics_server ;;
-    headlamp) uninstall_headlamp ;;
-    prometheus) uninstall_prometheus ;;
-    grafana) uninstall_grafana ;;
-    argocd) uninstall_argocd ;;
-    harbor) uninstall_harbor ;;
-    trivy) uninstall_trivy ;;
-    *) fail "Componente inválido para desinstalar: $comp." ;;
-  esac
+  product_call uninstall "$comp"
   echo "  ${good}✓${reset}  Componente '$comp' desinstalado ($(elapsed))."
 }

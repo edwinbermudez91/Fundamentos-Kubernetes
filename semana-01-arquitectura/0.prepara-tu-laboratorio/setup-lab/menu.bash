@@ -51,6 +51,7 @@ menu() {
       "14 · 🔄 Recrear clúster (borra datos)" \
       "15 · 🔥 Eliminar clúster (borra datos)" \
       "16 · ⚙️  Preferencias (config)" \
+      "17 · 📦 Catálogo de productos" \
       "0  · 🚪 Salir")"
     choice="${picked%% *}"
   else
@@ -69,6 +70,7 @@ menu() {
     pair 15 "🔥 Eliminar clúster" 16 "🔧 Preferencias (config)" "$warning"
 
     printf '\n  %s%s%s\n' "$muted" "$(repeat_char '─' "$(( cols >= 68 ? 64 : 34 ))")" "$reset"
+    option 17 "📦 Catálogo de productos"
     option 0 "🚪 Salir" "$muted"
     printf '\n'
     read -r -p "  ${accent}❯${reset} ${bold}Elige una opción [1] ›${reset} " choice
@@ -95,6 +97,7 @@ menu() {
     14) ACTION=recreate ;;
     15) ACTION=delete ;;
     16) interactive_config; exit 0 ;;
+    17) ACTION=catalog ;;
     *) fail "Opción inválida." ;;
   esac
 
@@ -158,19 +161,7 @@ menu() {
     _comp_installed() {
       local c="$1"
       [[ -n "$tmp_kc" ]] || return 1
-      case "$c" in
-        metrics-server) installed_metrics_server "$tmp_kc" ;;
-        headlamp) installed_headlamp "$tmp_kc" ;;
-        cilium) installed_cilium "$tmp_kc" ;;
-        calico) installed_calico "$tmp_kc" ;;
-        loadbalancer) installed_loadbalancer "$tmp_kc" ;;
-        prometheus) installed_prometheus "$tmp_kc" ;;
-        grafana) installed_grafana "$tmp_kc" ;;
-        argocd) installed_argocd "$tmp_kc" ;;
-        harbor) installed_harbor "$tmp_kc" ;;
-        trivy) installed_trivy "$tmp_kc" ;;
-        *) return 1 ;;
-      esac
+      product_call installed "$c" "$tmp_kc"
     }
 
     _comp_ns() {
@@ -178,7 +169,7 @@ menu() {
     }
 
     if [[ "$ACTION" == uninstall ]]; then
-      comp_list=(headlamp metrics-server prometheus grafana argocd harbor trivy)
+      comp_list=("${REMOVABLE[@]}")
       for comp in "${comp_list[@]}"; do
         if _comp_installed "$comp"; then
           ns_label="$(_comp_ns "$comp")"
@@ -199,12 +190,12 @@ menu() {
       elif _comp_installed calico; then
         detected_cni="calico"
       fi
-      comp_list=(metrics-server headlamp cilium calico loadbalancer prometheus grafana argocd harbor trivy)
+      comp_list=("${PRODUCTS[@]}")
       for comp in "${comp_list[@]}"; do
         ns_label="$(_comp_ns "$comp")"
         if _comp_installed "$comp"; then
           st="${good}● instalado${reset} (ns $ns_label)"
-        elif [[ "$comp" == calico && "$detected_cni" != calico ]]; then
+        elif ! compatible_product "$comp" "$detected_cni"; then
           st="${muted}⊘ bloqueado (CNI actual: $detected_cni)${reset}"
         elif [[ ( "$comp" == cilium || "$comp" == loadbalancer ) && "$detected_cni" != cilium ]]; then
           st="${muted}⊘ bloqueado (CNI actual: $detected_cni)${reset}"
@@ -221,8 +212,7 @@ menu() {
       fi
       check_back "$c_pick"
       COMPONENT="${c_pick%% *}"
-      if [[ ( "$COMPONENT" == calico && "$detected_cni" != calico ) ||
-            ( ( "$COMPONENT" == cilium || "$COMPONENT" == loadbalancer ) && "$detected_cni" != cilium ) ]]; then
+      if ! compatible_product "$COMPONENT" "$detected_cni"; then
         echo ""
         echo "  ${warning}ℹ️${reset}  No se puede instalar '${bold}$COMPONENT${reset}' porque '${bold}$CLUSTER_NAME${reset}' ya usa CNI '${bold}$detected_cni${reset}'."
         echo "  ${muted}Para cambiar de CNI usa [14] Recrear clúster (o CLI: create --cni cilium|calico).${reset}"
