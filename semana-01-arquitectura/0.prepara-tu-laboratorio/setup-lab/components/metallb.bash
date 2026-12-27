@@ -1,9 +1,9 @@
 install_metallb() {
-  local range
+  local range attempt output
   range=$(kubectl -n metallb-system get ipaddresspool kubecafe -o jsonpath='{.spec.addresses[0]}' 2>/dev/null || true)
   if [[ -z "$range" ]]; then range=$(docker_pool metallb); fi
   cloud_install metallb https://metallb.github.io/metallb "$METALLB_VERSION" --set frrk8s.enabled=false --set speaker.ignoreExcludeLB=true
-  kubectl apply -f - <<EOF
+  cat > "$WORK/metallb-pool.yaml" <<EOF
 apiVersion: metallb.io/v1beta1
 kind: IPAddressPool
 metadata:
@@ -20,6 +20,20 @@ metadata:
 spec:
   ipAddressPools: [kubecafe]
 EOF
+  # Helm puede terminar antes de que el webhook acepte conexiones al reinstalar.
+  for attempt in {1..10}; do
+    if output=$(kubectl apply -f "$WORK/metallb-pool.yaml" 2>&1); then
+      printf '%s\n' "$output"
+      return 0
+    fi
+    printf '%s\n' "$output" >&2
+    if [[ "$output" != *"failed calling webhook"*"metallb.io"* ]] ||
+        [[ "$output" != *"connection refused"* && "$output" != *"no endpoints available"* ]]; then
+      return 1
+    fi
+    (( attempt < 10 )) || return 1
+    sleep 3
+  done
 }
 
 uninstall_metallb() {

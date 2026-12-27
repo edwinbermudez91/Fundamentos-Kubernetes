@@ -32,6 +32,29 @@ class Distribucion(unittest.TestCase):
                 subprocess.run(["bash", "-ec", 'source "$1"; shift; for f; do declare -F "$f" >/dev/null; done',
                                 "test", str(module), *functions], check=True)
 
+    def test_webhook_metallb(self):
+        module = SCRIPT.parent / "setup-lab/components/metallb.bash"
+        for mode, code, attempts in [("startup", 0, 2), ("invalid", 1, 1), ("down", 1, 10)]:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                result = subprocess.run(["bash", "-ec", """
+                    source "$1"
+                    cloud_install() { :; }
+                    sleep() { :; }
+                    kubectl() {
+                        if [[ $1 == -n ]]; then echo pool; return 0; fi
+                        test -s "$3" || return 2
+                        echo apply >> "$WORK/calls"
+                        if [[ $MODE == invalid ]]; then echo "denied the request"; return 1; fi
+                        if [[ $MODE == startup && $(wc -l < "$WORK/calls") -gt 1 ]]; then return 0; fi
+                        echo "failed calling webhook pool.metallb.io: connection refused" >&2
+                        return 1
+                    }
+                    install_metallb
+                """, "test", str(module)], capture_output=True,
+                    env={**os.environ, "WORK": tmp, "MODE": mode, "METALLB_VERSION": "test"})
+                self.assertEqual(result.returncode, code, result.stderr)
+                self.assertEqual(len((Path(tmp) / "calls").read_text().splitlines()), attempts)
+
     def test_desinstalar_comprueba_helm(self):
         module = SCRIPT.parent / "setup-lab" / "componentes.bash"
         for state in ("absent", "remaining", "error"):

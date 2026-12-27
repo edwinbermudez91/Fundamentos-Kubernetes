@@ -20,6 +20,9 @@
 - [6. Selector de últimas 3 versiones](#-6-selector-de-últimas-3-versiones)
 - [7. Asistente por semanas (`[9]`–`[12]`)](#-7-asistente-por-semanas-912)
 - [8. Componentes base y extras (`v1.4+`)](#-8-componentes-base-y-extras-v14)
+  - [Práctica de Calico y MetalLB](#prueba-de-red-con-calico-y-metallb)
+  - [Diez productos opcionales](#productos-opcionales-de-la-v17)
+  - [Retirar y reinstalar componentes](#retirar-y-reinstalar-componentes)
 - [9. Tablas de `status`, `doctor` y `access` (ejemplos reales)](#-9-tablas-de-status-doctor-y-access-ejemplos-reales)
 - [10. Preferencias persistentes (`config`) y caché offline](#-10-preferencias-persistentes-config-y-caché-offline)
 - [11. Recetas listas para copiar y pegar](#-11-recetas-listas-para-copiar-y-pegar)
@@ -47,17 +50,30 @@ Si te falta alguna herramienta, instálala primero en la **[🛠️ Guía Manual
 
 ## ▶️ 2. Cómo ejecutarlo
 
-**Opción A — Enlace directo (sin clonar el repositorio):**
+Elige una opción. Los ejemplos siguientes usan `./setup-lab.sh` desde la carpeta donde está el archivo.
+
+**A. Descargar solo el script de la rama principal**
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh -o /tmp/setup-lab.sh && bash /tmp/setup-lab.sh
+mkdir -p "$HOME/kubecafe-lab"
+cd "$HOME/kubecafe-lab"
+curl -fsSL https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh -o setup-lab.sh
+chmod +x setup-lab.sh
+./setup-lab.sh --help
 ```
 
-**Opción B — Desde el repositorio clonado:**
+**B. Usar una copia del repositorio**
+
+Si ya lo clonaste, empieza en la raíz del repositorio y ejecuta solo las dos últimas líneas. Para probar cambios pendientes de integración, usa la rama que contiene esos cambios.
+
 ```bash
-git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git 2>/dev/null || true
+git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
 cd Fundamentos-Kubernetes
-bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
+cd semana-01-arquitectura/0.prepara-tu-laboratorio
+./setup-lab.sh --help
 ```
+
+Comprueba la versión en la primera línea de la ayuda. Ejecuta `./setup-lab.sh` para abrir el menú actual o `./setup-lab.sh menu-v1.2` para seguir las clases antiguas. **En el menú clásico la opción 9 verifica y la 8 elimina**. En el actual la 8 exporta el diagnóstico y la 15 elimina.
 
 > [!TIP]
 > **Autocompletado en tu terminal:** añade `eval "$(bash setup-lab.sh completion zsh)"` en `~/.zshrc` (o `bash` en `~/.bashrc`). Funciona incluso con Docker apagado.
@@ -144,11 +160,13 @@ bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 
 ### Opciones de CNI (`--cni`)
 
-| CNI | Red / Capacidades | LoadBalancer (Cilium L2) | Gateway API CRDs | `NetworkPolicy` | Headlamp |
-| :--- | :--- | :-: | :-: | :-: | :--- |
-| **`cilium`** *(default)* | eBPF (`kubeProxyReplacement=true`) | ✅ Sí | ✅ Sí | ✅ Sí | `LoadBalancer` *(si LB activo)* |
-| **`calico`** | `calico-node` (`192.168.0.0/16`) | ❌ Omitido automáticamente | ❌ No | ✅ Sí | `NodePort` |
-| **`kindnet`** | Red nativa de Kind | ❌ Omitido | ❌ No | ❌ Limitado | `NodePort` |
+| CNI | Balanceador compatible | Stack de red | NetworkPolicy | GatewayClass de Cilium |
+| --- | --- | --- | --- | --- |
+| `cilium` | LB IPAM y anuncios L2 de Cilium | `red-cilium` incluye Hubble | Sí | Sí |
+| `calico` | MetalLB en modo L2 | `red-metallb` | Sí | No |
+| `kindnet` | MetalLB en modo L2 | `red-metallb` | Sin aplicación de políticas | No |
+
+Elige **Calico** para practicar aislamiento junto con MetalLB. Usa **Cilium** si necesitas Hubble o Gateway API. Con **Kindnet** puedes practicar la asignación de IP externas. La opción `--lb` activa el balanceador propio de Cilium. Con Calico o Kindnet instala MetalLB después de crear el clúster. El asistente bloquea MetalLB en Cilium.
 
 > Cambiar de CNI exige recrear el clúster (`[14]` o `recreate --cni ...`). Si intentas instalar `calico` teniendo `cilium` activo, el menú lo marca como **`⊘ bloqueado (CNI actual: cilium)`** y explica cómo cambiarlo.
 
@@ -244,17 +262,56 @@ Los valores son estimaciones para prácticas locales. La carga puede cambiar y e
 
 ### Prueba de red con Calico y MetalLB
 
-En un clúster nuevo puedes probar LoadBalancer sin activar el balanceador de Cilium.
+Usa un nombre libre. Si ya existe `lab-calico`, elige otro y sustitúyelo también en el contexto `kind-lab-calico`. Comprueba que el rango del pool no coincida con el de otro clúster en la misma red Docker.
 
 ```bash
+kind get clusters
 ./setup-lab.sh create --name lab-calico --profile basico --cni calico --no-lb
+./setup-lab.sh resources --name lab-calico --stack red-metallb
+./setup-lab.sh install --name lab-calico --stack red-metallb --dry-run
 ./setup-lab.sh install --name lab-calico --stack red-metallb
+./setup-lab.sh verify --name lab-calico --stack red-metallb
 ./setup-lab.sh verify --name lab-calico --week 03
-./setup-lab.sh doctor --name lab-calico
 ```
 
-En Docker Desktop, prueba la IP externa desde un contenedor conectado a la red `kind`.
-La [integración en Kind](../../.github/workflows/setup-lab-kind.yml) comprueba HTTP desde esa red y aplica una NetworkPolicy que permite un cliente y bloquea otro. Después de retirarla, comprueba que el segundo cliente recupera el acceso.
+Con MetalLB instalado, la semana 03 debe mostrar `Calico CNI OK`, `CoreDNS OK` y `MetalLB L2 OK`. Sin MetalLB, la semana puede aprobar porque el balanceador es opcional. Usa la verificación del stack si necesitas comprobarlo expresamente.
+
+**Prueba HTTP desde la red de Kind.** Ejecuta el bloque en Bash. El servidor de prueba devuelve `red-ok`. En Docker Desktop, la IP externa puede ser accesible solo desde la red Docker.
+
+```bash
+(
+  set -e
+  k() { kubectl --context kind-lab-calico "$@"; }
+  k create namespace demo-metal
+  k -n demo-metal run web --image=busybox:1.37 --port=8080 --command -- sh -c 'echo red-ok >/tmp/index.html; exec httpd -f -p 8080 -h /tmp'
+  k -n demo-metal wait --for=condition=Ready pod/web --timeout=120s
+  k -n demo-metal expose pod web --type=LoadBalancer --port=80 --target-port=8080
+  k -n demo-metal wait --for=jsonpath='{.status.loadBalancer.ingress[0].ip}' svc/web --timeout=120s
+  ip=$(k -n demo-metal get svc/web -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+  echo "IP asignada por MetalLB: $ip"
+  # La asignación de IP puede preceder al anuncio L2.
+  for intento in {1..10}; do
+    if docker run --rm --network kind busybox:1.37 wget -T 3 -qO- "http://$ip/" | grep -Fx red-ok; then
+      exit 0
+    fi
+    echo "Esperando respuesta HTTP ($intento/10)..."
+    sleep 2
+  done
+  exit 1
+)
+```
+
+| Si observas… | Qué revisar |
+| --- | --- |
+| `EXTERNAL-IP` en `<pending>` | Consulta `kubectl --context kind-lab-calico -n demo-metal describe svc web` y comprueba el pool con `kubectl --context kind-lab-calico -n metallb-system get ipaddresspools`. |
+| Hay IP pero HTTP no responde | Comprueba `kubectl --context kind-lab-calico -n demo-metal get pods,endpointslices`. Si el anuncio L2 acaba de crearse, repite la petición desde la red `kind` con la IP mostrada. |
+| Quieres validar NetworkPolicy | Sigue la [prueba automatizada con dos clientes](./setup-lab/README.md#integración-en-kind) en un clúster desechable. La petición HTTP anterior solo comprueba el balanceador. |
+
+Para repetir la práctica, retira únicamente el namespace que creaste en este ejercicio.
+
+```bash
+kubectl --context kind-lab-calico delete namespace demo-metal
+```
 
 ### Productos opcionales de la v1.7
 
@@ -285,7 +342,22 @@ Los diez productos nuevos se instalan a demanda. `prepare --week final` conserva
 
 **Políticas.** Kyverno 1.20 usa `policies.kyverno.io/v1`. Para una validación limitada a un namespace usa `NamespacedValidatingPolicy`. La API antigua `kyverno.io/v1 Policy` rechaza nuevas políticas en esta versión.
 
-**Retirada.** Usa `uninstall --component NOMBRE`. Retira primero Alloy antes de Loki o Tempo. Antes de desinstalar operadores, revisa sus recursos personalizados y respalda los datos que desees conservar. La retirada de un release puede dejar namespaces y CRD en el clúster.
+### Retirar y reinstalar componentes
+
+La instalación acepta `--stack`. La retirada se hace por componente. En un laboratorio de prueba con `telemetria`, retira primero Alloy porque depende de Loki y Tempo. Este ejercicio puede perder logs y trazas locales.
+
+```bash
+./setup-lab.sh catalog --name kubecafe
+./setup-lab.sh uninstall --name kubecafe --component alloy --dry-run
+./setup-lab.sh uninstall --name kubecafe --component alloy
+./setup-lab.sh uninstall --name kubecafe --component tempo
+./setup-lab.sh uninstall --name kubecafe --component loki
+./setup-lab.sh install --name kubecafe --stack telemetria
+./setup-lab.sh verify --name kubecafe --component alloy
+./setup-lab.sh doctor --name kubecafe
+```
+
+La verificación de Alloy también comprueba Loki y Tempo. Si falla, usa `catalog --name kubecafe` para localizar el componente afectado. Al retirar Hubble se desactivan UI y Relay y se conserva Cilium. Antes de retirar un operador, revisa sus recursos personalizados y respalda los datos que quieras conservar. Helm puede dejar namespaces y CRD en el clúster.
 
 ### Base del curso (`kube-system`)
 

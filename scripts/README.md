@@ -12,6 +12,23 @@ Desde la raíz, activa un entorno virtual con Python 3.12 y ejecuta `bash script
 
 Para [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) se usa temporalmente el [commit corregido de Pillow](https://github.com/python-pillow/Pillow/commit/f1d7ae17507a9131ee5f7599dd045a6ef4d40e08). El instalador verifica los hashes del código y de las herramientas de compilación. Cuando exista una versión estable corregida, vuelve a usar ruedas binarias y regenera el archivo de dependencias.
 
+### Comprobar el entorno de certificados
+
+Estas dependencias se usan al validar entregas y generar certificados. Para crear un clúster con `setup-lab.sh` puedes omitir esta sección.
+
+```bash
+# Desde la raíz del repositorio, con el entorno virtual activo
+bash scripts/ci/python/instalar.sh -r portal.txt
+python -m pip check
+python -c 'from PIL import __version__; print(__version__)'
+python scripts/test_certificados.py
+python scripts/test_aprobaciones.py
+```
+
+El commit fijado se identifica como `13.1.0.dev0`. Si falla la compilación, comprueba que tienes un compilador C/C++ y los paquetes de desarrollo `libjpeg-dev`, `zlib1g-dev` y `libwebp-dev` en Ubuntu. El instalador comprueba los formatos JPEG, PNG mediante zlib y WebP.
+
+Al migrar a una versión estable, revisa el aviso de seguridad, actualiza [requirements.in](./ci/python/requirements.in) y regenera [requirements.txt](./ci/python/requirements.txt) con hashes. Retira los pasos de compilación de [instalar.sh](./ci/python/instalar.sh) cuando ya no hagan falta. Repite las pruebas en un entorno limpio y comprueba el estado de Dependabot después de integrar el cambio en la rama principal.
+
 ## 🧩 Gamificación, Asistentes y Retos
 
 | Script | Lenguaje | Propósito |
