@@ -10,7 +10,7 @@ Para empezar, elige cómo preparar tu clúster local. Si ya tienes un laboratori
 
 | Quiero… | Por dónde empezar |
 | --- | --- |
-| Seguir una clase grabada con la v1.2 | Abre el [menú clásico](./guia-setup-automatico.md#-2-cómo-ejecutarlo) con `bash setup-lab.sh menu-v1.2`. |
+| Seguir una clase grabada con la v1.2 | Entra a `semana-01-arquitectura/0.prepara-tu-laboratorio` y abre el [menú clásico](./guia-setup-automatico.md#-2-cómo-ejecutarlo) con `bash setup-lab.sh menu-v1.2`. |
 | Elegir entre Cilium, Calico y Kindnet | Compara [redes y balanceadores](./guia-setup-automatico.md#opciones-de-cni---cni). |
 | Probar una IP externa y bloquear tráfico entre Pods | Sigue la [práctica de Calico y MetalLB](./guia-setup-automatico.md#prueba-de-red-con-calico-y-metallb). |
 | Añadir herramientas al clúster | Elige entre [seis stacks con diez productos opcionales](./guia-setup-automatico.md#productos-opcionales-de-la-v17). |
@@ -46,7 +46,7 @@ flowchart LR
 | Característica | **🚀 Opción 1 · Automática** *(Recomendada)* | **🛠️ Opción 2 · Manual** |
 | :--- | :--- | :--- |
 | **Tiempo estimado** | **3 – 5 min** | 15 – 25 min |
-| **Dificultad** | 🟢 Fácil (menú interactivo `0–16`) | 🟡 Media (comandos paso a paso) |
+| **Dificultad** | 🟢 Fácil (menú interactivo `0–19`) | 🟡 Media (comandos paso a paso) |
 | **Ideal para…** | Empezar rápido, clases en vivo, cambiar entre **Cilium** y **Calico**, y gestionar extras (`Grafana`, `Argo CD`, `Harbor`, `Trivy`) | Instalar `docker`, `kubectl`, `kind` y `helm` desde cero y entender cada pieza |
 | **Incluye** | Perfiles, selector de **últimas 3 versiones**, asistente por semanas (`00`–`06` y `final`), tablas de `status`/`doctor`/`access`, caché offline y preferencias (`config`) | Docker, `kubectl` (alias `k` + autocompletado), Kind, YAML multi-nodo/Cilium, kit CLI (`kubectx`, `kubens`, `k9s`, `stern`) y Headlamp |
 | **Guía completa** | **[➡️ Abrir Guía Automática](./guia-setup-automatico.md)** | **[➡️ Abrir Guía Manual](./guia-instalacion-manual.md)** |
@@ -55,6 +55,13 @@ flowchart LR
 
 ## ⚡ Inicio rápido en 1 comando (Opción 1)
 
+**Si clonaste el repositorio** *(ubícate primero en la carpeta del laboratorio)*:
+```bash
+cd semana-01-arquitectura/0.prepara-tu-laboratorio
+bash setup-lab.sh
+```
+
+**Sin clonar el repositorio** *(descarga y ejecuta en `/tmp`)*:
 ```bash
 curl -fsSL https://raw.githubusercontent.com/edwinbermudez91/Fundamentos-Kubernetes/main/semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh -o /tmp/setup-lab.sh && bash /tmp/setup-lab.sh
 ```

@@ -50,9 +50,30 @@ Si te falta alguna herramienta, instálala primero en la **[🛠️ Guía Manual
 
 ## ▶️ 2. Cómo ejecutarlo
 
-Elige una opción. Los ejemplos siguientes usan `./setup-lab.sh` desde la carpeta donde está el archivo.
+> [!IMPORTANT]
+> **¡Verifica tu ruta antes de ejecutar!**  
+> Todos los comandos de esta guía (`./setup-lab.sh ...` y `bash setup-lab.sh ...`) deben ejecutarse **dentro de la carpeta `semana-01-arquitectura/0.prepara-tu-laboratorio`**.  
+> Si estás en la raíz del repositorio `Fundamentos-Kubernetes`, ejecuta primero:
+> ```bash
+> cd semana-01-arquitectura/0.prepara-tu-laboratorio
+> ```
+> *(Puedes comprobar que estás en el lugar correcto con `ls setup-lab.sh`).*
 
-**A. Descargar solo el script de la rama principal**
+**A. Usar una copia del repositorio *(recomendada)***
+
+```bash
+# 1. Solo la primera vez (si aún no lo tienes clonado)
+git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
+cd Fundamentos-Kubernetes
+
+# 2. Pasa siempre a la ruta de la Semana 01 antes de ejecutar el script
+cd semana-01-arquitectura/0.prepara-tu-laboratorio
+./setup-lab.sh --help
+```
+
+*(Si ya estás en la raíz del repositorio, ejecuta solo el paso 2).*
+
+**B. Descargar solo el script (sin clonar el repositorio)**
 
 ```bash
 mkdir -p "$HOME/kubecafe-lab"
@@ -62,21 +83,14 @@ chmod +x setup-lab.sh
 ./setup-lab.sh --help
 ```
 
-**B. Usar una copia del repositorio**
-
-Si ya lo clonaste, empieza en la raíz del repositorio y ejecuta solo las dos últimas líneas. Para probar cambios pendientes de integración, usa la rama que contiene esos cambios.
-
-```bash
-git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
-cd Fundamentos-Kubernetes
-cd semana-01-arquitectura/0.prepara-tu-laboratorio
-./setup-lab.sh --help
-```
-
-Comprueba la versión en la primera línea de la ayuda. Ejecuta `./setup-lab.sh` para abrir el menú actual o `./setup-lab.sh menu-v1.2` para seguir las clases antiguas. **En el menú clásico la opción 9 verifica y la 8 elimina**. En el actual la 8 exporta el diagnóstico y la 15 elimina.
+**Abrir el menú interactivo:**
+- Menú actual (`v1.7.1`, opciones `0–19`): `./setup-lab.sh`
+- Menú clásico (`v1.2`, para seguir clases grabadas antiguas): `./setup-lab.sh menu-v1.2`  
+  *(En el menú clásico la opción **9** verifica y la **8** elimina. En el actual la **8** exporta el diagnóstico y la **15** elimina).*
 
 > [!TIP]
-> **Autocompletado en tu terminal:** añade `eval "$(bash setup-lab.sh completion zsh)"` en `~/.zshrc` (o `bash` en `~/.bashrc`). Funciona incluso con Docker apagado.
+> **Autocompletado en tu terminal** *(ejecuta dentro de `semana-01-arquitectura/0.prepara-tu-laboratorio`)*:  
+> añade `eval "$(bash setup-lab.sh completion zsh)"` en `~/.zshrc` (o `bash` en `~/.bashrc`). Funciona incluso con Docker apagado.
 
 ---
 
@@ -460,9 +474,12 @@ La verificación de Alloy también comprueba Loki y Tempo. Si falla, usa `catalo
 ## ⚙️ 10. Preferencias persistentes (`config`) y caché offline
 
 ### Archivo `~/.config/kubecafe/config` (`[16]`)
-Es **100% opcional** y las banderas CLI siempre tienen prioridad.
+Es **100% opcional** y las banderas CLI siempre tienen prioridad. Ejecuta desde `semana-01-arquitectura/0.prepara-tu-laboratorio/`:
 
 ```bash
+# Asegúrate de estar en la carpeta del script
+cd semana-01-arquitectura/0.prepara-tu-laboratorio
+
 # Ver configuración actual (no requiere Docker)
 bash setup-lab.sh config
 
@@ -495,6 +512,11 @@ bash setup-lab.sh config --reset
 
 ## 🧪 11. Recetas listas para copiar y pegar
 
+> Primero ubícate en la carpeta del script:
+> ```bash
+> cd semana-01-arquitectura/0.prepara-tu-laboratorio
+> ```
+
 ```bash
 # 💻 Equipo con poca RAM (4 GB)
 bash setup-lab.sh create --profile basico
@@ -525,6 +547,7 @@ bash setup-lab.sh export-diagnostics --name kubecafe
 
 | Síntoma | Causa | Solución |
 | :--- | :--- | :--- |
+| `No such file or directory: setup-lab.sh` | Estás ejecutando el script desde la raíz del repo u otra carpeta | Pasa primero a la ruta: `cd semana-01-arquitectura/0.prepara-tu-laboratorio`. |
 | `Inicia Docker y revisa docker context show.` | Docker Desktop o daemon apagado | Abre Docker Desktop y espera a *Engine running*. |
 | `No se puede instalar 'calico' porque ya usa CNI 'cilium'` | No se mezclan dos CNIs en el mismo clúster | Usa `[14] Recrear clúster` o `create --name otro --cni calico`. |
 | Namespace en `Terminating` al reinstalar | Borrado previo aún en curso | `v1.5+` ya espera automáticamente (`--wait=true`); reintenta cuando termine. |
