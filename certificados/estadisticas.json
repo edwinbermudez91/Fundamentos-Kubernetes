@@ -2,7 +2,7 @@
   "participantes": 60,
   "conProgreso": 25,
   "completaron": 8,
-  "retosResueltos": 440,
+  "retosResueltos": 444,
   "proyectos": 1,
   "semanas": [
     {
@@ -33,7 +33,7 @@
     {
       "semana": "semana-05",
       "tema": "Seguridad y operaci\u00f3n",
-      "completaron": 11
+      "completaron": 12
     },
     {
       "semana": "semana-06",
