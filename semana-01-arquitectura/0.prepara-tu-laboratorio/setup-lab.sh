@@ -772,6 +772,8 @@ Ejemplos rápidos
       Simula una instalación y muestra los cambios previstos.
   ./setup-lab.sh install --stack observabilidad --dry-run
       Simula la instalación del stack de observabilidad.
+  ./setup-lab.sh create --k8s-version v1.35.8 --cilium-version 1.20.4 --dry-run
+      Prueba versiones concretas sin crear el clúster.
   ./setup-lab.sh create --profile basico --workers 2 --cni kindnet --dry-run
       Previsualiza un clúster Kind básico con dos nodos Worker.
   ./setup-lab.sh export-diagnostics --output diagnostico.txt
@@ -838,6 +840,9 @@ HELP
   cat <<'HELP'
 
 Opciones de versión (opcionales; por defecto usa las recomendadas del curso)
+  En las opciones, V significa «valor de versión»: reemplázalo por una versión real.
+  No escribas la V literal. Copia el formato indicado para cada producto; la v
+  minúscula inicial forma parte de algunos tags y quitarla puede impedir la descarga.
     --k8s-version V        Imagen de Kind (ej. v1.36.4).
     --cilium-version V     Chart de Cilium (ej. 1.20.5).
     --calico-version V     Manifiesto de Calico (ej. v3.33.1).

@@ -203,6 +203,17 @@ En **`personalizado`** o al elegir **`[5] Instalar componente`**, responde **`n`
 | **Harbor (chart)** | `--harbor-version` | `1.20.0` | `1.19.5` | `1.18.6` |
 | **Trivy Operator (chart)** | `--trivy-version` | `0.39.0` | `0.38.1` | `0.37.0` |
 
+> [!IMPORTANT]
+> **`V` es un marcador, no una versión para copiar.** En la ayuda, por ejemplo,
+> `--k8s-version V` significa que debes reemplazar `V` por una versión real:
+> `--k8s-version v1.35.8`. La `v` minúscula inicial sí pertenece al nombre de
+> algunas versiones (como Kubernetes o Calico); si la quitas, la descarga puede
+> buscar un tag que no existe. Otros productos muestran la versión sin `v`, por
+> ejemplo `--cilium-version 1.20.4`. Copia el formato de la fila del producto.
+>
+> En `--k8s-version`, el script agrega la `v` si la omites. Para los demás
+> componentes, conserva el formato de la versión que elegiste.
+
 ---
 
 ## 📚 7. Asistente por semanas (`[9]`–`[12]`)
