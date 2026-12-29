@@ -14,6 +14,14 @@ def comprobar(texto, esperado, archivo):
         raise SystemExit(f"{archivo}: falta o está desactualizado {esperado!r}")
 
 
+def comprobar_cierre(texto, archivo):
+    titulos = ("### Resultado esperado", "### Auto-chequeo rápido")
+    if not any(f"{titulo}\n" in texto for titulo in titulos):
+        raise SystemExit(
+            f"{archivo}: falta uno de estos encabezados: {', '.join(titulos)}"
+        )
+
+
 def proyecto():
     ruta = Path("proyecto-final")
     guia = ruta / "README.md"
@@ -64,10 +72,11 @@ def semanas():
             raise SystemExit(f"Módulo incoherente en programa.json para {clave}")
         comprobar(matriz.read_text(), f"](../{guia})", matriz)
         for titulo in ("## 🧭 Antes de empezar", "## 🎯 Objetivos de Aprendizaje",
-                       "## Cierre de la semana", "### Resultado esperado",
+                       "## Cierre de la semana",
                        "### Autoevaluación", "### Criterios de aprobación",
                        "### Limpieza del laboratorio"):
             comprobar(texto, titulo + "\n", guia)
+        comprobar_cierre(texto, guia)
         comprobar(texto, f"**{retos} retos** (+{10 * retos} XP en total)", guia)
         comprobar(texto, f"./scripts/verificar-reto.sh TU_USUARIO {clave}", guia)
 
