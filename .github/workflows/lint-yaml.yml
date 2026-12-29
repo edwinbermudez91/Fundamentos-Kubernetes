@@ -76,6 +76,7 @@ jobs:
         run: |
           python scripts/ci/test_flujos_pr.py
           python scripts/ci/test_validar_documentacion.py
+          python scripts/ci/test_verificar_reto.py
           python scripts/ci/test_forks.py
           python scripts/ci/test_setup_lab.py
           node --check scripts/generar-asistentes.js

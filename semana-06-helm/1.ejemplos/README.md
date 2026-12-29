@@ -9,12 +9,13 @@ Aquí aprenderás a empaquetar, parametrizar, validar, desplegar, actualizar, re
 > **¿Por qué Helm?**  
 > Sin Helm, desplegar en `dev`, `qa` y `prod` obliga a duplicar y editar manualmente varios archivos YAML (`Deployment`, `Service`, `ConfigMap`...). Con Helm creas **una sola plantilla (`Chart`)** y solo cambias el archivo de configuración (`values.yaml` / `values-prod.yaml`).
 
-Los comandos de los laboratorios se ejecutan desde la raíz del repositorio (`Fundamentos-Kubernetes`). Si ya estás en esa carpeta, omite el primer comando; si tu terminal está en la carpeta que contiene el repositorio, ejecútalo para entrar:
+Los comandos de los laboratorios se ejecutan desde la raíz del repositorio (`Fundamentos-Kubernetes`). Si ya estás en esa carpeta, omite este comando; si tu terminal está en la carpeta que contiene el repositorio, ejecútalo para entrar:
 
 ```bash
 cd Fundamentos-Kubernetes
-git pull origin main
 ```
+
+Si vas a aportar retos, revisa `git status` y sigue el flujo de sincronización de la [guía de entrega](../../aportes-comunidad/soluciones-retos/README.md) antes de crear tu rama; no integres `main` sin comprobar tu rama y tus cambios.
 
 ![Diagrama Semana 06: Ciclo de Vida con Helm](./diagrama-semana06.svg)
 

@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { createHash } = require('crypto');
 const ROOT = path.resolve(__dirname, '../..');
 const {
   stripComments,
@@ -41,14 +42,23 @@ module.exports = {
             const readmePath = path.join(weekPath, reto02Dir.name, 'README.md');
             if (fs.existsSync(readmePath)) {
               const md = fs.readFileSync(readmePath, 'utf8');
+              const solutionHeading = /^## Tu solución[ \t]*$/m.exec(md);
+              if (solutionHeading) {
+                return /(-e|--env)\s+["']?APP_SECRET_TOKEN=\S+/i.test(
+                  md.slice(solutionHeading.index + solutionHeading[0].length)
+                );
+              }
               const officialPath = path.join(
                 ROOT,
                 'semana-00-fundamentos-docker/2.reto-roto/02-variable-entorno-faltante/README.md'
               );
               const normalize = s => s.replace(/\s+/g, ' ').trim();
+              // Mantiene el rechazo de la versión anterior del enunciado tras actualizar la guía.
+              const legacyHash = '763fd29f516693eae38652b421d6e7a78ddd0500f72e19b1d12081d808500a8b';
+              const isLegacyCopy = createHash('sha256').update(normalize(md)).digest('hex') === legacyHash;
               const isUnchangedCopy =
                 fs.existsSync(officialPath) && normalize(md) === normalize(fs.readFileSync(officialPath, 'utf8'));
-              return !isUnchangedCopy && /(-e|--env)\s+["']?APP_SECRET_TOKEN=\S+/i.test(md);
+              return !isLegacyCopy && !isUnchangedCopy && /(-e|--env)\s+["']?APP_SECRET_TOKEN=\S+/i.test(md);
             }
           }
         }

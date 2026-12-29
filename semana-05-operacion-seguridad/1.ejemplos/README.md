@@ -5,12 +5,13 @@
 ¡Bienvenido a los laboratorios de la **Semana 05**!  
 Esta guía está pensada paso a paso para principiantes, explicando **qué es cada campo de los manifiestos YAML**, **qué hace cada comando** y **qué respuesta debes esperar en tu terminal**.
 
-Los comandos de los laboratorios se ejecutan desde la raíz del repositorio (`Fundamentos-Kubernetes`). Si ya estás en esa carpeta, omite el primer comando; si tu terminal está en la carpeta que contiene el repositorio, ejecútalo para entrar:
+Los comandos de los laboratorios se ejecutan desde la raíz del repositorio (`Fundamentos-Kubernetes`). Si ya estás en esa carpeta, omite este comando; si tu terminal está en la carpeta que contiene el repositorio, ejecútalo para entrar:
 
 ```bash
 cd Fundamentos-Kubernetes
-git pull origin main
 ```
+
+Si vas a aportar retos, revisa `git status` y sigue el flujo de sincronización de la [guía de entrega](../../aportes-comunidad/soluciones-retos/README.md) antes de crear tu rama; no integres `main` sin comprobar tu rama y tus cambios.
 
 ![Diagrama Semana 05: Operación, Límites y Seguridad](./diagrama-semana05.svg)
 

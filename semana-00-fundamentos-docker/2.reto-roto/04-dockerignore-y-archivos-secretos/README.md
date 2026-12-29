@@ -3,7 +3,7 @@
 > 🧭 **Navegación:** ⬅️ [Reto 03](../03-contenedor-como-root/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Reto 05 ➡️](../05-puerto-y-host-desalineado/README.md)
 
 * **Dificultad:** 🟢 Principiante / 🟡 Intermedio
-* **Archivos:** [`Dockerfile`](./Dockerfile) y [`.env`](./.env)
+* **Archivos:** [`Dockerfile`](./Dockerfile) y `.env` de ejemplo (ignorado por Git en las entregas).
 
 ---
 
@@ -15,9 +15,17 @@ Al publicar la imagen a un registro público de contenedores, ¡cualquiera con a
 
 ### 💥 Síntoma
 
+Primero sigue la [guía de entrega](../../../aportes-comunidad/soluciones-retos/README.md) para copiar los retos. Desde la raíz del repositorio, reemplaza `TU-USUARIO` por tu usuario de GitHub y define la ruta de **tu copia** en esta terminal:
+
+```bash
+RETO_04="aportes-comunidad/soluciones-retos/TU-USUARIO/semana-00/04-dockerignore-y-archivos-secretos"
+```
+
+La copia local incluye un `.env` de ejemplo. No uses credenciales reales ni fuerces su inclusión en Git.
+
 1. Construye la imagen actual:
    ```bash
-   docker build -t reto-leak:v1.0 semana-00-fundamentos-docker/2.reto-roto/04-dockerignore-y-archivos-secretos
+   docker build -t reto-leak:v1.0 "$RETO_04"
    ```
 2. Inspecciona el interior del contenedor:
    ```bash
@@ -29,16 +37,16 @@ Al publicar la imagen a un registro público de contenedores, ¡cualquiera con a
 
 ## 🎯 Tu Misión
 
-1. Crea el archivo `.dockerignore` en `semana-00-fundamentos-docker/2.reto-roto/04-dockerignore-y-archivos-secretos/` para excluir:
+1. Crea el archivo `.dockerignore` en tu carpeta `$RETO_04` para excluir:
    * `.env`
    * `*.log`
    * `*.tmp`
    * `.git/`
    * `README.md`
-2. Modifica el [`Dockerfile`](./Dockerfile) para copiar de manera explícita solo el archivo `app.py` asignando la propiedad con `--chown=appuser:appgroup`.
+2. Modifica el `Dockerfile` de tu copia para copiar de manera explícita solo el archivo `app.py` asignando la propiedad con `--chown=appuser:appgroup`.
 3. Vuelve a construir la imagen:
    ```bash
-   docker build -t reto-leak:v1.0 semana-00-fundamentos-docker/2.reto-roto/04-dockerignore-y-archivos-secretos
+   docker build -t reto-leak:v1.0 "$RETO_04"
    ```
 4. Comprueba que el archivo ya no exista dentro de la imagen:
    ```bash

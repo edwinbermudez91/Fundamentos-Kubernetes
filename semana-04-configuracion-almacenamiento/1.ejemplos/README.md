@@ -9,16 +9,17 @@ Esta guía está pensada paso a paso para que cualquier persona —incluso si es
 
 ## 📦 Paso 0: Prepara tu Entorno (Clonar y Ruta de Trabajo)
 
-Los comandos de los laboratorios se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**. Si ya tienes el repositorio clonado, abre la terminal en esa carpeta y omite clonación y `cd`; si aún no lo tienes, ejecuta los dos primeros comandos desde la carpeta donde quieras guardar el clon.
+Los comandos de los laboratorios se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**. Si ya tienes el repositorio clonado, abre la terminal en esa carpeta y omite este bloque; si aún no lo tienes, ejecútalo desde la carpeta donde quieras guardar el clon.
 
 ```bash
 # 1. Clonar el repositorio oficial
 git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
 
-# 2. Entrar a la raíz del repositorio y traer los últimos cambios
+# 2. Entrar a la raíz del repositorio
 cd Fundamentos-Kubernetes
-git pull origin main
 ```
+
+Si vas a aportar retos, revisa `git status` y sigue el flujo de sincronización de la [guía de entrega](../../aportes-comunidad/soluciones-retos/README.md) antes de crear tu rama; no integres `main` sin comprobar tu rama y tus cambios.
 
 ---
 
@@ -962,20 +963,37 @@ kubectl exec deployment/kubecafe-mysql-backend -- nslookup mysql-headless.defaul
 
 ## 🧹 Limpieza de los Ejemplos
 
-Cuando termines tus pruebas, limpia todos los recursos creados esta semana (incluyendo los PVCs creados por el `StatefulSet`, ya que Kubernetes no los borra automáticamente al eliminar un `StatefulSet` para proteger tus datos):
+Antes de limpiar, confirma el contexto y namespace activos. Un namespace vacío en la salida de `jsonpath` significa `default`. Comprueba que los recursos pertenecen a tu práctica; no ejecutes la limpieza en un clúster compartido si podrían pertenecer a otra persona.
+
+```bash
+kubectl config current-context
+kubectl config view --minify -o 'jsonpath={..namespace}{"\n"}'
+kubectl get pods,deployments,statefulsets,svc,pvc
+```
+
+Cuando termines, retira los recursos de los manifiestos que hayas aplicado. El StatefulSet conserva sus PVC; los manifiestos 05, 06 y 07 también definen almacenamiento y se tratan por separado más abajo:
 
 ```bash
 kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/08-statefulset-mysql-headless-app.yaml --ignore-not-found
-kubectl delete pvc -l app=mysql --ignore-not-found
-kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/07-storageclass-dinamico-stateful.yaml --ignore-not-found
-kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/06-pv-pvc-almacenamiento-persistente.yaml --ignore-not-found
 kubectl delete svc recetario-web-svc --ignore-not-found
-kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/05-pv-pvc-paso-a-paso.yaml --ignore-not-found
 kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/04-volumen-emptydir-vs-hostpath.yaml --ignore-not-found
 kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/03-secret-credenciales.yaml --ignore-not-found
 kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/02-configmap-volumen-archivo.yaml --ignore-not-found
 kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/01-configmap-variables-entorno.yaml --ignore-not-found
 ```
+
+**Almacenamiento:** borrar un PVC o PV puede borrar datos según la política de recuperación. Si quieres conservarlos, no ejecutes estos comandos. Revisa primero `kubectl get pvc,pv` y `kubectl describe pvc NOMBRE` con el nombre real, respalda los datos y verifica que cada recurso sea de tu práctica. Solo después, si deseas eliminarlos:
+
+```bash
+kubectl delete pvc mysql-data-mysql-0 --ignore-not-found
+# Solo si creaste la segunda réplica:
+kubectl delete pvc mysql-data-mysql-1 --ignore-not-found
+kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/07-storageclass-dinamico-stateful.yaml --ignore-not-found
+kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/06-pv-pvc-almacenamiento-persistente.yaml --ignore-not-found
+kubectl delete -f semana-04-configuracion-almacenamiento/1.ejemplos/05-pv-pvc-paso-a-paso.yaml --ignore-not-found
+```
+
+Si escalaste a más réplicas, revisa y elimina cada PVC adicional por su nombre, únicamente después de verificarlo. Los PV no pertenecen a un namespace; comprueba especialmente su identidad antes de borrar los manifiestos 05 o 06.
 
 ---
 

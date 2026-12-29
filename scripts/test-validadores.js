@@ -158,6 +158,30 @@ for (const [id, weekKey, retoId, expected, relPath, content] of REGRESION) {
 // aislamos las siete semanas y simulamos una solución por cada reto oficial.
 const os = require('os');
 const { execFileSync, spawnSync } = require('child_process');
+const dockerReadmeTest = fs.mkdtempSync(path.join(os.tmpdir(), 'kubecafe-docker-readme-'));
+try {
+  const retoDir = path.join(dockerReadmeTest, '02-variable-entorno-faltante');
+  fs.mkdirSync(retoDir);
+  const readme = path.join(retoDir, 'README.md');
+  const validate = CHALLENGE_VALIDATORS['semana-00'].find(v => v.id === '02').validate;
+  for (const source of [
+    'semana-00-fundamentos-docker/2.reto-roto/02-variable-entorno-faltante/README.md',
+    'scripts/ci/fixtures/docker-reto-02-anterior.txt'
+  ]) {
+    const text = fs.readFileSync(path.join(ROOT, source), 'utf8');
+    fs.writeFileSync(readme, text);
+    assert.strictEqual(validate([], dockerReadmeTest), false, `No debe aprobar la copia original: ${source}`);
+    if (source.endsWith('README.md')) {
+      fs.writeFileSync(readme, text.replace('](../../../aportes-comunidad/', '](../../../../../aportes-comunidad/'));
+      assert.strictEqual(validate([], dockerReadmeTest), false, 'Corregir enlaces no resuelve el reto');
+      fs.writeFileSync(readme, text);
+    }
+    fs.appendFileSync(readme, '\nMi solución: docker run -e APP_SECRET_TOKEN=ejemplo imagen\n');
+    assert.strictEqual(validate([], dockerReadmeTest), true, `Debe reconocer la solución documentada: ${source}`);
+  }
+} finally {
+  fs.rmSync(dockerReadmeTest, { recursive: true, force: true });
+}
 const testUser = 'ci-test-almirante';
 const solutionsDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kubecafe-test-'));
 const testBase = path.join(solutionsDir, testUser);

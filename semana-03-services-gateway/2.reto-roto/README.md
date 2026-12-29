@@ -21,7 +21,7 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
-> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta.
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. En los ejemplos de diagnóstico, sustituye los marcadores entre `<` y `>` por nombres reales, sin incluir esos signos.
 
 1. **Reproduce e investiga el error en tu clúster:**
    ```bash
@@ -33,16 +33,12 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
    - `kubectl describe svc <nombre>` (Revisa `Selector`, `Port` y `TargetPort`)
    - `kubectl get pods --show-labels` (Compara las etiquetas reales de los Pods)
    - `kubectl describe httproute <nombre>` (Revisa condiciones `Accepted` y `ResolvedRefs`)
-3. **Copia los 4 archivos a tu carpeta personal:**
-   ```bash
-   mkdir -p aportes-comunidad/soluciones-retos/<tu-usuario-github>/semana-03
-   cp semana-03-services-gateway/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/<tu-usuario-github>/semana-03/
-   ```
+3. **Copia los 4 archivos a tu carpeta personal:** sigue la [guía de entrega](../../aportes-comunidad/soluciones-retos/README.md) y su tabla para la semana 03.
 4. **Corrige los archivos dentro de tu carpeta:**
    - Mantén los mismos nombres de archivo (`01-service-selector-roto.yaml`, `02-...`, `03-...`, `04-...`).
    - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
 5. **Envía tu Pull Request:**
-   Sigue los pasos del [Manual de la Comunidad](../../aportes-comunidad/README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
+   Sigue los pasos de la guía de entrega y revisa el resultado del evaluador.
 
 ---
 

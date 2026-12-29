@@ -2,7 +2,7 @@
 
 ¡Bienvenido al laboratorio de diagnóstico de configuración y almacenamiento de la **Semana 04**! Aquí repararás los **5 fallos más comunes** con `ConfigMaps`, `Secrets`, `Volumes` y `PV/PVC`.
 
-Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir de rango en [`ASISTENTES.md`](../../ASISTENTES.md).
+Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir de rango en [`ASISTENTES.md`](../../../../../ASISTENTES.md).
 
 ---
 
@@ -37,4 +37,4 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir d
    - Mantén los mismos nombres de archivo (`01-...`, `02-...`, `03-...`, `04-...`).
    - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
 5. **Envía tu Pull Request:**
-   Sigue los pasos del [Manual de la Comunidad](../../aportes-comunidad/README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
+   Sigue los pasos del [Manual de la Comunidad](../../../../README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!

@@ -42,7 +42,7 @@ def guardar_venta(tipo_cafe, cliente):
             json.dump(ventas, f, indent=2, ensure_ascii=False)
     except PermissionError as e:
         sys.stderr.write(f"🛑 Error de permisos al escribir en {DATA_FILE}: {e}\n")
-        sys.stderr.write("💡 Pista: Si usas Bind Mount, la carpeta del host debe tener permisos de escritura (ej: chmod 777 mis-datos-locales).\n")
+        sys.stderr.write("💡 Pista: Comprueba la carpeta del bind mount, el usuario del contenedor y los permisos de escritura; consulta la guía del laboratorio.\n")
         sys.stderr.flush()
         raise
     return nueva_venta
@@ -215,7 +215,7 @@ class StorageHandler(http.server.BaseHTTPRequestHandler):
                     "error": "Error de permisos al escribir en el almacenamiento",
                     "archivo": DATA_FILE,
                     "detalle": str(e),
-                    "solucion": "La carpeta montada desde el host no tiene permisos de escritura para el usuario sin privilegios del contenedor (UID 10001). Ejecuta en el host: chmod 777 mis-datos-locales"
+                    "solucion": "Comprueba la carpeta del bind mount, el usuario del contenedor y los permisos de escritura; consulta la guía del laboratorio."
                 }
                 self.wfile.write(json.dumps(error_resp, indent=2, ensure_ascii=False).encode("utf-8"))
                 return

@@ -74,6 +74,8 @@ ls aportes-comunidad/soluciones-retos/TU-USUARIO/semana-00/
 
 Verás cinco carpetas de retos (`01-...` a `05-...`) y un `README.md`. Corrige **solo las copias** dentro de tu carpeta personal: no modifiques los originales, las carpetas de otras personas ni archivos compartidos como `ASISTENTES.md`, `README.md` o `asistentes.json`. La copia incluye un `.env` de ejemplo para practicar; Git ignora los archivos `.env`. No fuerces su inclusión ni subas credenciales reales o secretos.
 
+Si incluyes README copiados en tu PR, revisa y corrige sus enlaces relativos: al cambiar de carpeta pueden dejar de funcionar. También puedes omitir los README que no necesites; para la solución con `docker run -e` del reto 02 debes conservar el README de tu copia y documentar allí tu solución.
+
 ### 4. Resuelve y verifica
 
 Lee el enunciado y las instrucciones de cada reto, corrige los archivos copiados y prueba el resultado con Docker para la semana 00 o con las herramientas indicadas para la semana posterior. Si un comando del enunciado usa una ruta original, sustitúyela por la ruta de tu copia. Explica brevemente qué estaba roto y cómo lo corregiste.
@@ -120,7 +122,7 @@ mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01
 cp semana-01-arquitectura/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01/
 ```
 
-Luego repite los pasos 4–6 usando `semana-01` en el verificador, las rutas, el commit y el PR. Sigue en orden hasta la semana 06, con una rama y un PR por semana. Para las semanas 01–05 usa `cp` con los YAML de la tabla; para la 06 copia los directorios con `cp -R` y `/.` como en la semana 00. Cada semana tiene sus propias instrucciones y herramientas de laboratorio.
+Luego repite los pasos 4–6 usando `semana-01` en el verificador, las rutas, el commit y el PR. Sigue en orden hasta la semana 06, con una rama y un PR por semana. Para las semanas 01–05 usa `cp` con los YAML de la tabla; para la 06 copia el **contenido** del directorio con `cp -R` y `/.` como en la semana 00. Las carpetas `01-...` a `06-...` deben quedar directamente dentro de `semana-06/`, sin `2.reto-roto/` intermedio, para que el evaluador y `helm lint` las reconozcan. Cada semana tiene sus propias instrucciones y herramientas de laboratorio.
 
 ---
 

@@ -157,7 +157,7 @@ trivy config semana-00-fundamentos-docker/1.ejemplos/03-redes-comunicacion-conte
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL greca-backend:v1.0
 ```
 
-> 🛡️ **Resultado esperado:** Ambos microservicios usan `python:3.12-alpine`, por lo que obtendrás un reporte limpio con **0 vulnerabilidades de severidad alta o crítica**. Consulta la [Guía de Seguridad con Trivy](../../../recursos/guia-trivy-seguridad.md).
+> 🛡️ **Resultado esperado:** Trivy muestra las vulnerabilidades conocidas de cada imagen y los hallazgos de configuración que detecte. El número depende de la imagen y de la base de datos de Trivy; revisa ambos reportes para decidir cómo actuar. Consulta la [Guía de Seguridad con Trivy](../../../recursos/guia-trivy-seguridad.md).
 
 ---
 

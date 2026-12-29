@@ -111,7 +111,7 @@ trivy config semana-00-fundamentos-docker/1.ejemplos/01-servidor-web-html
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL mi-web-estatica:v1.0
 ```
 
-> 🛡️ **Resultado esperado:** Gracias a `nginx:alpine`, Trivy mostrará **0 vulnerabilidades de severidad ALTA o CRÍTICA**. Consulta la [Guía de Seguridad con Trivy](../../../recursos/guia-trivy-seguridad.md) para más opciones de filtrado.
+> 🛡️ **Resultado esperado:** Trivy muestra las vulnerabilidades conocidas y los hallazgos de configuración que detecte. El número depende de la imagen y de la base de datos de Trivy; revisa el reporte para decidir cómo actuar. Consulta la [Guía de Seguridad con Trivy](../../../recursos/guia-trivy-seguridad.md) para más opciones de filtrado.
 
 ---
 

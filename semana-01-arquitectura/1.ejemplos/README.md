@@ -5,7 +5,7 @@
 En esta guía tienes **7 laboratorios progresivos de Pods** listos para ejecutar paso a paso, más una sección opcional de referencia rápida sobre **modo imperativo vs. declarativo**, `--dry-run` y `kubectl explain`.
 
 > [!TIP]
-> En los comandos verás `kubectl` y su alias corto **`k`** (`alias k=kubectl`). Ambos funcionan exactamente igual.
+> En los comandos verás el alias corto **`k`** de `kubectl`. Configúralo en la terminal actual como se indica abajo; también puedes sustituir `k` por `kubectl`.
 
 ---
 
@@ -20,8 +20,14 @@ git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
 cd Fundamentos-Kubernetes
 ```
 
+En cada terminal nueva, define el alias antes de usar los comandos con `k`:
+
+```bash
+alias k=kubectl
+```
+
 > ⚠️ **¡Ojo con los nombres!**  
-> El **archivo `.yaml`** se usa con `-f` (ej: `k apply -f 01-mi-primer-pod.yaml`).  
+> El **archivo `.yaml`** se usa con `-f` (ej: `k apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml`).
 > El **nombre del Pod (`metadata.name`)** se usa para inspeccionarlo (ej: `k get pod hola-medellin`, `k logs`, `k port-forward`).
 
 | # | Ejemplo (síguelos en orden) | Archivo YAML | Nombre del Pod | Concepto clave |
@@ -132,7 +138,7 @@ k run mi-servidor --image=nginx:alpine --port=80 --dry-run=client -o yaml > mi-s
 k run tarea-batch --image=busybox:1.36 --env="CIUDAD=Medellin" --dry-run=client -o yaml -- sh -c "echo Hola && sleep 3600" > tarea-batch.yaml
 
 # 4. Validar contra el servidor un archivo YAML existente:
-k apply -f 01-mi-primer-pod.yaml --dry-run=server
+k apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml --dry-run=server
 
 # 5. Exportar el manifiesto completo de un Pod que YA está corriendo:
 k get pod hola-medellin -o yaml > hola-medellin-backup.yaml
@@ -179,13 +185,13 @@ k explain pod.spec --recursive | grep -i -C 3 "probe"
 | **Eliminar** | `k delete -f archivo.yaml` | Borra únicamente los recursos definidos en ese archivo `.yaml`. |
 
 ```bash
-# Desde semana-01-arquitectura/1.ejemplos/:
-k apply -f 01-mi-primer-pod.yaml
-k label -f 01-mi-primer-pod.yaml ambiente=desarrollo --overwrite
+# Desde la raíz del repositorio:
+k apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml
+k label -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml ambiente=desarrollo --overwrite
 k set image pod/hola-medellin servidor-web=nginx:1.27-alpine
 k edit pod hola-medellin
-k replace --force -f 01-mi-primer-pod.yaml
-k delete -f 01-mi-primer-pod.yaml
+k replace --force -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml
+k delete -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml
 ```
 
 </details>

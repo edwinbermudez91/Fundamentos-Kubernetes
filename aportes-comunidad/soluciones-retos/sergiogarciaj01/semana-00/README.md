@@ -73,5 +73,5 @@
 ## 🏆 ¿Cómo enviar tu solución?
 1. Corrige los archivos en tu máquina.
 2. Cópialos a `aportes-comunidad/soluciones-retos/tu-usuario/semana-00/` con un comentario explicando qué causaba la falla.
-3. Envía tu **Pull Request** siguiendo la guía de [`CONTRIBUTING.md`](../../CONTRIBUTING.md) para subir de rango en [`ASISTENTES.md`](../../ASISTENTES.md).
+3. Envía tu **Pull Request** siguiendo la guía de [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md) para subir de rango en [`ASISTENTES.md`](../../../../ASISTENTES.md).
 

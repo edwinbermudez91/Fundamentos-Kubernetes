@@ -219,7 +219,7 @@ Al ingresar a **[http://localhost:8082](http://localhost:8082)** observarás:
 > # O usando Docker Scout (si está disponible en tu cliente Docker):
 > docker scout cves mi-api-cnm:v1.0
 > ```
-> Verás el reporte completo en consola confirmando que, gracias a `python:3.12-alpine`, obtienes **0 vulnerabilidades de severidad alta o crítica**.
+> Verás en consola las vulnerabilidades conocidas que detecte la herramienta. El resultado depende de la imagen y de la base de datos utilizada; revisa el reporte para decidir cómo actuar.
 
 #### ⚓ En la Web de Harbor Empresarial (Opción A)
 Si tu empresa o laboratorio cuenta con una instancia completa de Harbor:

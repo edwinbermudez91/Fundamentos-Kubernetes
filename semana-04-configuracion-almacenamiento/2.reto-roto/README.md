@@ -22,7 +22,7 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
-> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta.
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. En los ejemplos de diagnóstico, sustituye los marcadores entre `<` y `>` por nombres reales, sin incluir esos signos.
 
 1. **Reproduce e investiga cada fallo en tu clúster:**
    ```bash
@@ -32,16 +32,12 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir d
    - `kubectl get pods,cm,secrets,pv,pvc`
    - `kubectl describe pod <nombre-pod>` (revisa `Events` para ver `CreateContainerConfigError`)
    - `kubectl describe pvc <nombre-pvc>` (revisa por qué queda en `Pending`)
-3. **Copia los 4 archivos a tu carpeta personal:**
-   ```bash
-   mkdir -p aportes-comunidad/soluciones-retos/<tu-usuario-github>/semana-04
-   cp semana-04-configuracion-almacenamiento/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/<tu-usuario-github>/semana-04/
-   ```
+3. **Copia los 5 archivos a tu carpeta personal:** sigue la [guía de entrega](../../aportes-comunidad/soluciones-retos/README.md) y su tabla para la semana 04.
 4. **Corrige los archivos dentro de tu carpeta:**
-   - Mantén los mismos nombres de archivo (`01-...`, `02-...`, `03-...`, `04-...`).
+   - Mantén los mismos nombres de archivo (`01-...` a `05-...`).
    - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
 5. **Envía tu Pull Request:**
-   Sigue los pasos del [Manual de la Comunidad](../../aportes-comunidad/README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
+   Sigue los pasos de la guía de entrega y revisa el resultado del evaluador.
 
 ---
 

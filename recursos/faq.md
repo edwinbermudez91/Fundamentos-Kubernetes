@@ -106,6 +106,7 @@ Guía rápida con los **23 problemas más frecuentes** en los laboratorios, reto
 
 </details>
 
+<a id="cambio-inmutable-pod"></a>
 <details>
 <summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>5. <code>kubectl apply</code> rechaza un cambio al Pod o dice <code>Forbidden</code></b></summary>
 <br>
@@ -190,6 +191,7 @@ Guía rápida con los **23 problemas más frecuentes** en los laboratorios, reto
 
 </details>
 
+<a id="port-forward-balanceo"></a>
 <details>
 <summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>9. <code>port-forward</code> funciona, pero el Service no reparte tráfico como esperaba</b></summary>
 <br>

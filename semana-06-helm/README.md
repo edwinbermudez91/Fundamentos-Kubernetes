@@ -70,7 +70,7 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 | **05** | [`05-helm-hook-test-roto/`](./2.reto-roto/05-helm-hook-test-roto) | El hook `helm.sh/hook: test` falla consultando `:9999`. | Corrige el puerto hasta ver `Phase: Succeeded`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
 | **06** | [`06-helm-cli-upgrade-rollback/`](./2.reto-roto/06-helm-cli-upgrade-rollback) | Interactivo: `upgrade`, `history`, `rollback` y `solucion.sh`. | Entrega `values-prod.yaml` + `solucion.sh` corregidos. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
 
-> 🚀 **Entrega:** copia la carpeta `2.reto-roto/` a `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-06/` y envía tu Pull Request.
+> 🚀 **Entrega:** copia el contenido de `2.reto-roto/` directamente dentro de tu carpeta `semana-06/`, sin crear otra carpeta `2.reto-roto/`. Sigue la [guía de entrega](../aportes-comunidad/soluciones-retos/README.md) y su tabla para la semana 06.
 
 ---
 
