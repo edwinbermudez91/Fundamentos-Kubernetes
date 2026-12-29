@@ -125,9 +125,15 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 
 ## Cierre de la semana
 
-### Resultado esperado
+### Auto-chequeo rápido
 
-En el ejemplo 01, `kubectl get endpointslices -l kubernetes.io/service-name=cocina-svc` muestra direcciones de los Pods de cocina.
+Con el ejemplo 01 aplicado, inspecciona los destinos del Service:
+
+```bash
+kubectl get endpointslices -l kubernetes.io/service-name=cocina-svc
+```
+
+**Esperado:** la columna `ENDPOINTS` contiene direcciones de los dos Pods de cocina.
 
 ### Autoevaluación
 

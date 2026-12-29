@@ -4,6 +4,8 @@
 
 ¡Bienvenido a la primera semana! Hoy pasaremos de entender qué hace Kubernetes en teoría a levantar nuestro propio clúster local y desplegar nuestra primera aplicación.
 
+Consulta el [glosario inicial](../README.md#glosario-inicial) para repasar los términos de Docker y Kubernetes que aparecen en la ruta.
+
 ---
 
 ## 🧭 Antes de empezar
@@ -209,9 +211,15 @@ Cuando ejecutes `kubectl get pods`, el estado (`STATUS`) te dará la primera pis
 
 ## Cierre de la semana
 
-### Resultado esperado
+### Auto-chequeo rápido
 
-En el ejemplo 01, `kubectl get pod hola-medellin` muestra `1/1` en READY.
+Con el Pod del ejemplo 01 aplicado, consulta su estado:
+
+```bash
+kubectl get pod hola-medellin
+```
+
+**Esperado:** `READY` muestra `1/1` y `STATUS` muestra `Running`.
 
 ### Autoevaluación
 

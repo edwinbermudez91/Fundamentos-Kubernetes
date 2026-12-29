@@ -39,9 +39,16 @@
 
 | 🧩 7 módulos progresivos | 🧪 32 retos rotos + 13 videos | 🌐 Sin instalar nada | 🎓 Proyecto Final E2E |
 | :--- | :--- | :--- | :--- |
-| Docker, Pods, Deployments, Services, Gateway API, Storage, RBAC y Helm | Validación automática en GitHub Actions y sesiones grabadas paso a paso | 🧪 [**Abrir laboratorios iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)<br>☕ [**Probar simulador KubeCafé**](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html)<br><sub>En el navegador, sin instalar nada.</sub> | **KubeCafé Express:** Harbor, PostgreSQL, Helm, Argo CD y Prometheus |
+| Docker, Pods, Deployments, Services, Gateway API, Storage, RBAC y Helm | Validación automática en GitHub Actions y sesiones grabadas paso a paso | Laboratorios y simulador interactivo en el navegador, sin instalación local | **KubeCafé Express:** Harbor, PostgreSQL, Helm, Argo CD y Prometheus |
 
 **¿Empiezas desde cero?** Sigue la ruta en orden: [Semana 00 · Fundamentos de Docker](./semana-00-fundamentos-docker/README.md) y después [Semana 01 · Kubernetes y tu primer Pod](./semana-01-arquitectura/README.md).
+
+**🌐 Practica en el navegador sin instalar nada en tu equipo:**
+
+- 🧪 **[Laboratorios de Docker y Kubernetes en iximiuz Labs](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)** — prácticas guiadas.
+- ☕ **[Simulador interactivo KubeCafé](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html)** — explora conceptos de Kubernetes.
+
+¿Alguna sigla nueva? Repásala en el [glosario inicial](#glosario-inicial).
 
 **¿Ya tienes experiencia con Docker y quieres ir directo al clúster?** El inicio rápido de abajo requiere Docker en ejecución (2 vCPU, 4 GB de RAM y 15 GB libres), Kind, `kubectl`, Helm y `curl`. Python 3 solo se necesita si eliges LoadBalancer. Consulta la [guía para preparar el laboratorio](./semana-01-arquitectura/0.prepara-tu-laboratorio/README.md) para ver opciones y requisitos completos.
 
@@ -305,21 +312,24 @@ KubeCafé Express · +250 XP"]
 
 </details>
 
+<a id="glosario-inicial"></a>
+
 <details>
-<summary><img src="./recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>☕ Glosario rápido: analogía de KubeCafé</b></summary>
+<summary><img src="./recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>☕ Glosario inicial: conceptos esenciales y analogía de KubeCafé</b></summary>
 <br>
 
 La analogía completa con diagramas y trivia vive en [**`recursos/de-un-tinto-a-kubernetes.md`**](./recursos/de-un-tinto-a-kubernetes.md).
 
-| Concepto | Analogía | Concepto | Analogía |
+| Concepto | En sencillo · KubeCafé | Concepto | En sencillo · KubeCafé |
 | :--- | :--- | :--- | :--- |
-| `Dockerfile` | Receta del tostador | `Pod` | Bandeja de servicio |
-| Imagen Docker | Bolsa de café sellada | `Worker Node` | Mesa de barismo |
-| Contenedor | Taza servida | `kubelet` | Barista de la mesa |
-| `kube-apiserver` | Caja / Mostrador | `etcd` | Libro contable |
-| `Service` | Mesero de barra fija | `Gateway API` | Puerta y Recepción |
-| `ConfigMap` | Azúcar y especias | `Secret` | Caja fuerte |
-| `PersistentVolume` | Bodega externa | `Helm Chart` | Kit de franquicia |
+| `Dockerfile` | Instrucciones para construir una imagen; receta del tostador | `Pod` | Unidad que agrupa contenedores y se programa en un nodo; bandeja de servicio |
+| Imagen Docker | Paquete de la aplicación y sus dependencias; bolsa de café sellada | `Worker Node` | Máquina donde se ejecutan los Pods; mesa de barismo |
+| Contenedor | Proceso aislado que ejecuta una imagen; taza servida | `kubelet` | Agente que supervisa los Pods del nodo; barista |
+| `kubectl` | Herramienta de línea de comandos para administrar Kubernetes; orden al mostrador | `kube-apiserver` | API que recibe las operaciones del clúster; caja |
+| `Deployment` | Mantiene el número deseado de Pods; supervisor de salón | `etcd` | Almacén del estado del clúster; libro contable |
+| `Service` | Acceso estable a un grupo de Pods; mesero de barra fija | `Gateway API` | Recursos para definir entrada y rutas de tráfico; puerta y recepción |
+| `ConfigMap` | Configuración no sensible separada de la imagen; azúcar y especias | `Secret` | Recurso para datos sensibles; su lectura depende de los permisos, como una caja fuerte |
+| `PersistentVolume` | Almacenamiento que puede sobrevivir a un Pod; bodega externa | `Helm Chart` | Plantillas y valores para instalar una aplicación; kit de franquicia |
 
 </details>
 

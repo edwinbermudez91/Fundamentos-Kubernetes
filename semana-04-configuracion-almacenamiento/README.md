@@ -108,9 +108,16 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 
 ## Cierre de la semana
 
-### Resultado esperado
+### Auto-chequeo rápido
 
-En el ejemplo 01, `kubectl exec barista-config-env -- printenv MONEDA` devuelve `COP`. En la práctica de persistencia, vuelve a leer un dato tras reemplazar el Pod que usa el mismo PVC.
+Comprueba la variable del ejemplo 01 y, si hiciste el laboratorio de persistencia, lee el archivo desde el segundo Pod:
+
+```bash
+kubectl exec barista-config-env -- printenv MONEDA
+kubectl exec recetario-web -- wget -qO- http://localhost
+```
+
+**Esperado:** el primer comando devuelve `COP`; el segundo muestra la receta guardada por el Pod anterior.
 
 ### Autoevaluación
 

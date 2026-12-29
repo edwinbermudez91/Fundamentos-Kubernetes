@@ -6,6 +6,8 @@
 
 En este módulo aprenderás qué es un contenedor, cómo escribir un `Dockerfile`, cómo construir y correr imágenes con Docker y cómo se conecta todo con Kubernetes.
 
+Consulta el [glosario inicial](../README.md#glosario-inicial) si encuentras términos nuevos.
+
 ---
 
 ## 🧭 Antes de empezar
@@ -239,9 +241,15 @@ Docker es excelente para empaquetar y correr contenedores en **una sola máquina
 
 ## Cierre de la semana
 
-### Resultado esperado
+### Auto-chequeo rápido
 
-El servidor del ejemplo 01 devuelve tu página HTML en el puerto publicado.
+Con el servidor del ejemplo 01 ejecutándose, verifica la respuesta en el puerto publicado:
+
+```bash
+curl -I http://localhost:8080
+```
+
+**Esperado:** una respuesta `HTTP/1.1 200 OK` de Nginx.
 
 ### Autoevaluación
 

@@ -73,9 +73,16 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 
 ## Cierre de la semana
 
-### Resultado esperado
+### Auto-chequeo rápido
 
-Tras aplicar 05a, 05b y 05c, ejecuta `kubectl auth can-i list pods -n default --as=system:serviceaccount:default:barista-readonly` con permiso de suplantación. Espera `yes`. Repite con `delete` en lugar de `list` y espera `no` en un laboratorio aislado.
+En un laboratorio aislado, con 05a–05c aplicados y permiso para suplantar identidades, comprueba los permisos:
+
+```bash
+kubectl auth can-i list pods -n default --as=system:serviceaccount:default:barista-readonly
+kubectl auth can-i delete pods -n default --as=system:serviceaccount:default:barista-readonly
+```
+
+**Esperado (en orden):** `yes` y `no`.
 
 ### Autoevaluación
 

@@ -76,9 +76,16 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 
 ## Cierre de la semana
 
-### Resultado esperado
+### Auto-chequeo rápido
 
-Desde la carpeta de esta semana, `helm lint 1.ejemplos/kubecafe-chart` termina sin errores. Compara `helm template demo 1.ejemplos/kubecafe-chart` con el mismo comando añadiendo `-f 1.ejemplos/kubecafe-chart/values-prod.yaml`.
+Desde la carpeta de esta semana, valida el Chart y renderiza los valores de producción:
+
+```bash
+helm lint 1.ejemplos/kubecafe-chart
+helm template demo 1.ejemplos/kubecafe-chart -f 1.ejemplos/kubecafe-chart/values-prod.yaml
+```
+
+**Esperado:** `helm lint` no reporta errores y el Service renderizado muestra `type: NodePort` y `nodePort: 30087`.
 
 ### Autoevaluación
 

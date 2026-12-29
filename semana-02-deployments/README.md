@@ -255,9 +255,15 @@ En la carpeta [`2.reto-roto/`](./2.reto-roto/) encontrarás 4 manifiestos dañad
 
 ## Cierre de la semana
 
-### Resultado esperado
+### Auto-chequeo rápido
 
-En el ejemplo 01, `kubectl get deployment cafecito-app` vuelve a mostrar `3/3` tras eliminar un Pod.
+Después de que el Deployment del ejemplo 01 recupere un Pod eliminado, consulta sus réplicas:
+
+```bash
+kubectl get deployment cafecito-app
+```
+
+**Esperado:** `READY` vuelve a mostrar `3/3`, como declara el manifiesto.
 
 ### Autoevaluación
 
