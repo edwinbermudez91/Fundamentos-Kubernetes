@@ -70,7 +70,7 @@ jobs:
               return reject('No se pudo comprobar la lista completa de archivos del PR.');
             }
             if (prUser === 'dependabot[bot]' && pr.user.type === 'Bot') {
-              const allowed = /^(?:scripts\/ci\/python\/requirements\.(?:in|txt)|proyecto-final\/app\/caja\/requirements\.txt|scripts\/ci\/git\/Dockerfile|proyecto-final\/app\/(?:barista|caja|mostrador)\/Dockerfile|\.github\/workflows\/[\w-]+\.ya?ml)$/;
+              const allowed = /^(?:scripts\/ci\/python\/requirements\.(?:in|txt)|scripts\/ci\/python\/portal\.txt|proyecto-final\/app\/caja\/requirements\.txt|scripts\/ci\/git\/Dockerfile|proyecto-final\/app\/(?:barista|caja|mostrador)\/Dockerfile|\.github\/workflows\/[\w-]+\.ya?ml)$/;
               if (pr.head.repo?.id !== pr.base.repo.id || !pr.head.ref.startsWith('dependabot/') ||
                   !files.length || !files.every(f => f.status === 'modified' && allowed.test(f.filename))) {
                 return reject('La actualización automática excede las rutas de dependencias permitidas.');
