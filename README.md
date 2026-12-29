@@ -35,16 +35,28 @@
 
 ---
 
-### ⚡ Qué incluye y cómo empezar en 3 comandos
+### ⚡ Elige tu ruta: desde cero o inicio rápido
 
 | 🧩 7 módulos progresivos | 🧪 32 retos rotos + 13 videos | 🌐 Sin instalar nada | 🎓 Proyecto Final E2E |
 | :--- | :--- | :--- | :--- |
 | Docker, Pods, Deployments, Services, Gateway API, Storage, RBAC y Helm | Validación automática en GitHub Actions y sesiones grabadas paso a paso | [iximiuz Labs](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) y [Simulador KubeCafé](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) en el navegador | **KubeCafé Express:** Harbor, PostgreSQL, Helm, Argo CD y Prometheus |
 
+**¿Empiezas desde cero?** Sigue la ruta en orden: [Semana 00 · Fundamentos de Docker](./semana-00-fundamentos-docker/README.md) y después [Semana 01 · Kubernetes y tu primer Pod](./semana-01-arquitectura/README.md).
+
+**¿Ya tienes experiencia con Docker y quieres ir directo al clúster?** El inicio rápido de abajo requiere Docker en ejecución (2 vCPU, 4 GB de RAM y 15 GB libres), Kind, `kubectl`, Helm y `curl`. Python 3 solo se necesita si eliges LoadBalancer. Consulta la [guía para preparar el laboratorio](./semana-01-arquitectura/0.prepara-tu-laboratorio/README.md) para ver opciones y requisitos completos.
+
 ```bash
 git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git && cd Fundamentos-Kubernetes
 bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
-kubectl apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml && kubectl get pods
+kubectl apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml
+kubectl wait --for=condition=Ready pod/hola-medellin --timeout=120s
+kubectl get pod hola-medellin
+```
+
+El primer Pod está listo cuando `kubectl get pod hola-medellin` muestra `1/1` y `Running`. Para comprobar que Nginx responde, ejecuta `kubectl port-forward pod/hola-medellin 8080:80` y abre [http://localhost:8080](http://localhost:8080); presiona `Ctrl+C` para cerrar el túnel. Al terminar, elimina el Pod con:
+
+```bash
+kubectl delete -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml
 ```
 
 > [!TIP]
