@@ -21,6 +21,8 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta.
+
 1. **Reproduce e investiga el error en tu clúster:**
    ```bash
    kubectl apply -f semana-03-services-gateway/2.reto-roto/01-service-selector-roto.yaml

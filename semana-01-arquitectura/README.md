@@ -116,9 +116,9 @@ Si usas **Kind**, puedes crear un clúster básico con:
 ```bash
 kind create cluster --name cnm-lab
 ```
-O si quieres el **clúster completo del workshop en 1 solo comando** (multi-nodo configurable, **Cilium CNI**, **Gateway API CRDs**, **LoadBalancer IPPool** basado en Docker, **`metrics-server`** y **Headlamp**), clona el repo y ejecuta el script interactivo:
+O si quieres el **clúster completo del workshop en 1 solo comando** (multi-nodo configurable, **Cilium CNI**, **Gateway API CRDs**, **LoadBalancer IPPool** basado en Docker, **`metrics-server`** y **Headlamp**), clona el repo desde la carpeta donde quieras guardarlo y entra a su raíz. Si ya tienes el repositorio clonado, abre una terminal en su raíz y ejecuta solo el último comando:
 ```bash
-git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git 2>/dev/null || true
+git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
 cd Fundamentos-Kubernetes
 bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 ```

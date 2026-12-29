@@ -138,6 +138,8 @@ semana-02-deployments/
 <summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🚀 Ejecutar resumen rápido (Self-Healing + Rolling Update + Rollback)</b></summary>
 <br>
 
+> Ejecuta los comandos de esta vista desde la raíz del repositorio (`Fundamentos-Kubernetes`); las rutas de los manifiestos son relativas a esa carpeta.
+
 ### 1. Asegurar tu clúster local activo
 Si utilizas **Kind** o **Minikube**:
 ```bash

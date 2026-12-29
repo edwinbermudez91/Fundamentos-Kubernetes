@@ -8,7 +8,7 @@
 
 ## 🧭 Antes de empezar
 
-**Nivel** Intermedio · **Duración estimada** 90–120 min de práctica guiada + tiempo de retos · **Requisito** Pods, variables de entorno y volúmenes (`kubectl get storageclass`).
+**Nivel** Intermedio · **Duración estimada** 90–120 min de práctica guiada + tiempo de retos · **Requisito** Pods, variables de entorno y volúmenes. Los Labs 07–08 usan almacenamiento dinámico; comprueba `kubectl get storageclass` y sigue la guía si tu clúster no trae uno.
 
 ### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
 

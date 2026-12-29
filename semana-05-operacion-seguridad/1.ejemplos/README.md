@@ -5,7 +5,7 @@
 ¡Bienvenido a los laboratorios de la **Semana 05**!  
 Esta guía está pensada paso a paso para principiantes, explicando **qué es cada campo de los manifiestos YAML**, **qué hace cada comando** y **qué respuesta debes esperar en tu terminal**.
 
-Todos los comandos se ejecutan desde la raíz del repositorio (`Fundamentos-Kubernetes`):
+Los comandos de los laboratorios se ejecutan desde la raíz del repositorio (`Fundamentos-Kubernetes`). Si ya estás en esa carpeta, omite el primer comando; si tu terminal está en la carpeta que contiene el repositorio, ejecútalo para entrar:
 
 ```bash
 cd Fundamentos-Kubernetes

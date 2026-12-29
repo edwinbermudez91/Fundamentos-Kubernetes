@@ -9,11 +9,11 @@ Esta guía está pensada paso a paso para que cualquier persona —incluso si es
 
 ## 📦 Paso 0: Prepara tu Entorno (Clonar y Ruta de Trabajo)
 
-Todos los comandos de esta semana se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**:
+Los comandos de los laboratorios se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**. Si ya tienes el repositorio clonado, abre la terminal en esa carpeta y omite clonación y `cd`; si aún no lo tienes, ejecuta los dos primeros comandos desde la carpeta donde quieras guardar el clon.
 
 ```bash
-# 1. Clonar el repositorio oficial (si aún no lo tienes)
-git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git 2>/dev/null || true
+# 1. Clonar el repositorio oficial
+git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
 
 # 2. Entrar a la raíz del repositorio y traer los últimos cambios
 cd Fundamentos-Kubernetes

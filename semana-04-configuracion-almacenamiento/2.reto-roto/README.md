@@ -22,6 +22,8 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta.
+
 1. **Reproduce e investiga cada fallo en tu clúster:**
    ```bash
    kubectl apply -f semana-04-configuracion-almacenamiento/2.reto-roto/01-configmap-clave-inexistente.yaml

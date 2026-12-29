@@ -8,7 +8,7 @@ En esta carpeta encontrarás los **6 laboratorios prácticos oficiales** de la S
 
 ## 📦 Paso 0: Prepara tu Entorno (Clonar y Ruta de Trabajo)
 
-Todos los comandos de esta semana se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**:
+Los comandos de los laboratorios se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**. Si ya tienes el repositorio clonado, abre la terminal en esa carpeta y omite este bloque; si no, ejecútalo desde la carpeta donde quieras guardar el clon:
 
 ```bash
 # 1. Clonar el repositorio oficial del workshop

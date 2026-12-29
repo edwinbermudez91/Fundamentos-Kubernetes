@@ -50,7 +50,9 @@
 
 ¿Alguna sigla nueva? Repásala en el [glosario inicial](#glosario-inicial).
 
-**¿Ya tienes experiencia con Docker y quieres ir directo al clúster?** El inicio rápido de abajo requiere Docker en ejecución (2 vCPU, 4 GB de RAM y 15 GB libres), Kind, `kubectl`, Helm y `curl`. Python 3 solo se necesita si eliges LoadBalancer. Consulta la [guía para preparar el laboratorio](./semana-01-arquitectura/0.prepara-tu-laboratorio/README.md) para ver opciones y requisitos completos.
+**¿Ya tienes experiencia con Docker y quieres ir directo al clúster?** El inicio rápido de abajo requiere Docker en ejecución (2 vCPU, 4 GB de RAM y 15 GB libres), Kind, `kubectl`, Helm y `curl`. Python 3 se necesita para configurar LoadBalancer o estimar recursos de stacks opcionales. Consulta la [guía para preparar el laboratorio](./semana-01-arquitectura/0.prepara-tu-laboratorio/README.md) para ver opciones y requisitos completos.
+
+Si ya tienes el repositorio clonado, abre la terminal en su raíz y omite la primera línea. Si aún no lo tienes, ejecuta el bloque desde la carpeta donde quieras guardarlo.
 
 ```bash
 git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git && cd Fundamentos-Kubernetes

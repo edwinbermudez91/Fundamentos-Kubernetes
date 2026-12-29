@@ -41,7 +41,7 @@ Si te falta alguna herramienta, instálala primero en la **[🛠️ Guía Manual
 | **kubectl** | Aplica manifiestos, CRDs, tokens, RBAC y consultas de estado. | `kubectl version --client` |
 | **Helm** | Despliega **Cilium**, **Headlamp**, **Prometheus/Grafana**, **Harbor** y **Trivy**. | `helm version` |
 | **curl** | Descarga CRDs de Gateway API, Calico y `metrics-server`. | `curl --version` |
-| **Python 3** | Solo para LoadBalancer: calcula un rango IPv4 libre en la red `kind`. | `python3 --version` |
+| **Python 3** | Para LoadBalancer calcula un rango IPv4 libre; al consultar o instalar stacks opcionales estima CPU y memoria. | `python3 --version` |
 | **Gum** *(opcional)* | Habilita navegación con flechas `↑↓ + Enter` en el menú. | `gum --version` |
 
 > **Versiones de referencia del curso:** Kubernetes **`v1.36.4`** (imagen fijada por *digest*), Cilium **`1.20.5`**, Calico **`v3.33.1`**, Gateway API **`v1.6.3`**, `metrics-server` **`v0.9.2`** y Headlamp **`0.46.0`**. Consulta también [COMPATIBILIDAD.md](../../COMPATIBILIDAD.md).

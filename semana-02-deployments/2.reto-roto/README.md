@@ -21,6 +21,8 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta.
+
 1. **Investiga el error en tu clúster local:**
    Aplica cada archivo para reproducir el fallo:
    ```bash

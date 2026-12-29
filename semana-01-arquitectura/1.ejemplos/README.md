@@ -13,7 +13,7 @@ En esta guía tienes **7 laboratorios progresivos de Pods** listos para ejecutar
 
 ## 🧭 Empieza aquí: Catálogo de los 7 Ejemplos
 
-Primero asegúrate de estar en la **raíz del repositorio**:
+Los comandos de los ejemplos se ejecutan desde la **raíz del repositorio**. Si ya tienes el repositorio clonado, abre la terminal en esa carpeta y omite este bloque; si no, ejecútalo desde la carpeta donde quieras guardar el clon:
 
 ```bash
 git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
