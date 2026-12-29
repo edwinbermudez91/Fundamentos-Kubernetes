@@ -39,7 +39,7 @@
 
 | 🧩 7 módulos progresivos | 🧪 32 retos rotos + 13 videos | 🌐 Sin instalar nada | 🎓 Proyecto Final E2E |
 | :--- | :--- | :--- | :--- |
-| Docker, Pods, Deployments, Services, Gateway API, Storage, RBAC y Helm | Validación automática en GitHub Actions y sesiones grabadas paso a paso | [iximiuz Labs](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) y [Simulador KubeCafé](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) en el navegador | **KubeCafé Express:** Harbor, PostgreSQL, Helm, Argo CD y Prometheus |
+| Docker, Pods, Deployments, Services, Gateway API, Storage, RBAC y Helm | Validación automática en GitHub Actions y sesiones grabadas paso a paso | 🧪 [**Abrir laboratorios iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)<br>☕ [**Probar simulador KubeCafé**](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html)<br><sub>En el navegador, sin instalar nada.</sub> | **KubeCafé Express:** Harbor, PostgreSQL, Helm, Argo CD y Prometheus |
 
 **¿Empiezas desde cero?** Sigue la ruta en orden: [Semana 00 · Fundamentos de Docker](./semana-00-fundamentos-docker/README.md) y después [Semana 01 · Kubernetes y tu primer Pod](./semana-01-arquitectura/README.md).
 
