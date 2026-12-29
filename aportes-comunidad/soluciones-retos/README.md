@@ -36,6 +36,8 @@ git clone https://github.com/TU-USUARIO/Fundamentos-Kubernetes.git
 cd Fundamentos-Kubernetes
 ```
 
+**Si ya clonaste el repositorio oficial para seguir los laboratorios, no necesitas otra copia:** crea primero tu fork y continúa con la comprobación de `origin` de abajo; allí se explica cómo cambiarlo para que apunte a tu fork.
+
 El fork y el clon se crean una sola vez; para las siguientes semanas reutiliza esa carpeta. En adelante ejecuta los comandos desde la raíz de tu clon, la carpeta `Fundamentos-Kubernetes`. Comprueba que `origin` apunte a **tu fork**, no al repositorio oficial:
 
 ```bash

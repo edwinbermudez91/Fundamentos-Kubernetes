@@ -21,7 +21,9 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
-> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. En los ejemplos de diagnóstico, sustituye los marcadores entre `<` y `>` por nombres reales, sin incluir esos signos.
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. Sustituye `NOMBRE_SVC` o `NOMBRE` en los comandos de diagnóstico por el nombre real del recurso.
+
+> **Requisito del reto 04:** el clúster debe tener instaladas las CRD de Gateway API para aceptar el recurso `HTTPRoute`. La [guía de ejemplos de Semana 03](../1.ejemplos/README.md) muestra cómo instalarlas en el Laboratorio 8; también explica cuándo se necesita un controlador para comprobar el enrutamiento.
 
 1. **Reproduce e investiga el error en tu clúster:**
    ```bash
@@ -29,16 +31,11 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
    ```
 2. **Usa tus herramientas de diagnóstico de red:**
    - `kubectl get svc,endpoints` (¿Tiene IPs en `ENDPOINTS` o dice `<none>`?)
-   - `kubectl get endpointslices -l kubernetes.io/service-name=<nombre-svc>` (Inspección moderna de los destinos del Service)
-   - `kubectl describe svc <nombre>` (Revisa `Selector`, `Port` y `TargetPort`)
+   - `kubectl get endpointslices -l kubernetes.io/service-name=NOMBRE_SVC` (Inspección moderna de los destinos del Service)
+   - `kubectl describe svc NOMBRE_SVC` (Revisa `Selector`, `Port` y `TargetPort`)
    - `kubectl get pods --show-labels` (Compara las etiquetas reales de los Pods)
-   - `kubectl describe httproute <nombre>` (Revisa condiciones `Accepted` y `ResolvedRefs`)
-3. **Copia los 4 archivos a tu carpeta personal:** sigue la [guía de entrega](../../aportes-comunidad/soluciones-retos/README.md) y su tabla para la semana 03.
-4. **Corrige los archivos dentro de tu carpeta:**
-   - Mantén los mismos nombres de archivo (`01-service-selector-roto.yaml`, `02-...`, `03-...`, `04-...`).
-   - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
-5. **Envía tu Pull Request:**
-   Sigue los pasos de la guía de entrega y revisa el resultado del evaluador.
+   - `kubectl describe httproute NOMBRE` (Revisa condiciones `Accepted` y `ResolvedRefs`)
+3. **Entrega tus soluciones:** la [guía paso a paso](../../aportes-comunidad/soluciones-retos/README.md) indica qué copiar para la semana 03, cómo corregirlo y verificarlo, y cómo abrir el Pull Request.
 
 ---
 

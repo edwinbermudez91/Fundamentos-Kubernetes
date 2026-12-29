@@ -49,10 +49,21 @@ Abre **`http://$NODE_IP:$ARGO_PORT`** desde el navegador Firefox del playground 
 
 ## 3️⃣ Conectar tu Fork con Argo CD (Multi-Source)
 
+Ejecuta estos comandos desde la raíz de tu clon de `Fundamentos-Kubernetes`.
+
 > [!IMPORTANT]
 > **Antes de aplicar tu `Application`, verifica tus imágenes para evitar `ImagePullBackOff`:**
 > 1. **Con Harbor Registry (recomendado en iximiuz Labs / multi-nodo):** confirma que completaste [**`registry/install-harbor.md`**](../registry/install-harbor.md), que `mi-sucursal.yaml` apunta a `harbor.local:30002/kubecafe/kubecafe-*` *(sin duplicar `barista:`)* y que hiciste `git push` a **tu propio Fork**.
-> 2. **En Kind (Local sin Harbor):** confirma que cargaste las imágenes en el clúster con `kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name "$KIND_CLUSTER"`.
+> 2. **En Kind (Local sin Harbor):** carga las imágenes desde la raíz del repositorio en el clúster del contexto activo:
+>    ```bash
+>    KIND_CONTEXT="$(kubectl config current-context)"
+>    if [[ "$KIND_CONTEXT" != kind-* ]]; then
+>      echo "El contexto activo no es de Kind; comprueba el clúster antes de continuar." >&2
+>      exit 1
+>    fi
+>    KIND_CLUSTER="${KIND_CONTEXT#kind-}"
+>    kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name "$KIND_CLUSTER"
+>    ```
 
 ```bash
 # 1. Aplicar el AppProject restrictivo de KubeCafé
@@ -64,9 +75,6 @@ kubectl apply -f aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-f
 # 3. Ver el estado de sincronización (debe llegar a Synced / Healthy)
 kubectl get applications -n argocd
 ```
-
-> 💡 **¿Estás probando en local antes de hacer merge a `main`?**  
-> Solo cambia `targetRevision: main` por el nombre de tu rama en `argocd-application.yaml` y vuelve a aplicar.
 
 ---
 

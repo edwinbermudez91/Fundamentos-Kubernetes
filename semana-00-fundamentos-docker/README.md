@@ -200,8 +200,8 @@ En [`2.reto-roto/`](./2.reto-roto/README.md) encontrarás 5 desafíos reales con
 | Síntoma en Docker | Causa más probable | Cómo solucionarlo |
 | :--- | :--- | :--- |
 | **El contenedor se apaga solo al segundo de iniciarlo** | El proceso principal (PID 1) terminó o se envió a segundo plano (ej: `nginx` sin `daemon off;` o un script que no se queda escuchando). | Asegúrate de que el comando en `CMD` o `ENTRYPOINT` corra en primer plano (*foreground*). |
-| **El contenedor termina con `Exited (1)` de inmediato** | Falta una variable de entorno requerida o la app arrojó una excepción al iniciar. | Revisa con `docker logs <contenedor>` e inyecta la variable con `ENV` o `docker run -e`. |
-| **`docker run --rm <img:> whoami` responde `root`** | La imagen no declaró la directiva `USER`, por lo que corre con los máximos privilegios de superusuario. | Crea un usuario y grupo no-root en el `Dockerfile` y define `USER <usuario>`. |
+| **El contenedor termina con `Exited (1)` de inmediato** | Falta una variable de entorno requerida o la app arrojó una excepción al iniciar. | Revisa con `docker logs NOMBRE_CONTENEDOR` e inyecta la variable con `ENV` o `docker run -e`. |
+| **`docker run --rm NOMBRE_IMAGEN whoami` responde `root`** | La imagen no declaró la directiva `USER`, por lo que corre con los máximos privilegios de superusuario. | Crea un usuario y grupo no-root en el `Dockerfile` y define `USER NOMBRE_USUARIO`. |
 | **`curl: (52) Empty reply` o `Connection refused` (Contenedor activo)** | La app dentro del contenedor escucha en `127.0.0.1` (loopback interno) en lugar de `0.0.0.0`, o el puerto interno no coincide con el mapeo. | Enlaza el servidor a `0.0.0.0` y alinea el puerto del proceso con el puerto de la derecha en `-p <host>:<contenedor>`. |
 | **Secretos o claves privadas visibles al inspeccionar la imagen** | No existe un archivo `.dockerignore` y se copió toda la carpeta local con `COPY . .`. | Crea un `.dockerignore` excluyendo `.env`, `.git/`, logs y llaves, y copia solo archivos específicos. |
 | **`docker: Error response from daemon: Ports are not available`** | El puerto de tu máquina anfitrión ya está ocupado por otra app o por otro contenedor. | Cambia el puerto de la izquierda: `-p 8081:80` o detén el proceso que usa el puerto (`lsof -i :8080`). |
@@ -264,9 +264,9 @@ Abre `http://localhost:8080`. El primer número indica el puerto del equipo y el
 
 ### Criterios de aprobación
 
-La semana se completa al validar los **5 retos** (+50 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+La semana se completa al validar los **5 retos** (+50 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP. Para copiar y enviar tu entrega, sigue la [guía paso a paso](../aportes-comunidad/soluciones-retos/README.md).
 
-Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-00/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica la semana:
 
 ```bash
 ./scripts/verificar-reto.sh TU_USUARIO semana-00

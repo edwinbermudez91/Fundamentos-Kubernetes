@@ -78,8 +78,14 @@ Para no quemar direcciones IP en tu `mi-sucursal.yaml` de GitHub, usaremos el DN
 
 - **🅰️ Si usas Kind (Local):**
   ```bash
+  KIND_CONTEXT="$(kubectl config current-context)"
+  if [[ "$KIND_CONTEXT" != kind-* ]]; then
+    echo "El contexto activo no es de Kind; comprueba el clúster antes de continuar." >&2
+    exit 1
+  fi
+  KIND_CLUSTER="${KIND_CONTEXT#kind-}"
   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
-  for node in $(kind get nodes --name "$(kind get clusters | head -n 1)"); do
+  for node in $(kind get nodes --name "$KIND_CLUSTER"); do
     docker exec "$node" bash -c "
       sed -i '/harbor\.local/d' /etc/hosts
       echo '${NODE_IP} harbor.local' >> /etc/hosts

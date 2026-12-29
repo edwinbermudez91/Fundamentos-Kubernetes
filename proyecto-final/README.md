@@ -285,10 +285,25 @@ kubectl get pods -n kube-system -l k8s-app=cilium
 
 <img src="../recursos/titulos/pf-mision-1.svg?v=2" width="100%" alt="Misión 1: Pon tu Marca Real en el Proyecto" />
 
-1. **Asegúrate de trabajar sobre tu propio Fork sincronizado** en GitHub (`https://github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes`) y de estar en la raíz del repositorio:
+1. **Asegúrate de trabajar sobre tu propio Fork** (`https://github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes`) y de estar en la raíz del repositorio. La ruta del proyecto usa la rama `main` de tu Fork:
    ```bash
+   git status --short
    git remote -v
-   git pull origin main
+   ```
+   Si hay cambios sin guardar, consérvalos antes de cambiar de rama. `origin` debe mostrar `github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes`; si no, corrígelo ahora:
+   ```bash
+   git remote set-url origin https://github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes.git
+   git remote -v
+   ```
+   Sincroniza y asegúrate de quedar en `main`:
+   ```bash
+   git checkout main
+   git pull --ff-only origin main
+   ```
+   Si Git todavía no tiene tu identidad configurada y el commit la solicita, configúrala en este repositorio:
+   ```bash
+   git config user.name "Tu nombre"
+   git config user.email "tu-correo@ejemplo.com"
    ```
 
 2. **Ejecuta el script generador** con tu usuario exacto de GitHub:
@@ -362,6 +377,7 @@ docker compose ps
    ```bash
    docker compose down -v
    ```
+   Este comando también elimina el volumen de PostgreSQL de este Compose y los pedidos de prueba guardados allí. Úsalo solo para cerrar el laboratorio local cuando ya no necesites esos datos.
 
 > ⬅️ [Misión 1](#mision-1) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 3 — Harbor y Helm](#mision-3)
 
@@ -380,7 +396,17 @@ Sigue estos pasos desde la carpeta `proyecto-final/`:
 > [!IMPORTANT]
 > **Guía completa de Harbor:** Abre [**`registry/install-harbor.md`**](./registry/install-harbor.md), **ejecuta todos sus pasos** (instalar Harbor con Helm, configurar Docker/`containerd`, subir las 3 imágenes al proyecto público `kubecafe` y actualizar `mi-sucursal.yaml`) y luego **vuelve aquí** para continuar con el despliegue del Helm Chart.
 
-*(Si estás en **Kind local** en un solo nodo y prefieres no instalar Harbor, también puedes cargar las imágenes directamente con `kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name "$(kind get clusters | head -n 1)"`).*
+Si estás en **Kind local** y prefieres no instalar Harbor, carga las imágenes en el clúster que corresponde al contexto activo:
+
+```bash
+KIND_CONTEXT="$(kubectl config current-context)"
+if [[ "$KIND_CONTEXT" != kind-* ]]; then
+  echo "El contexto activo no es de Kind; comprueba el clúster antes de continuar." >&2
+  exit 1
+fi
+KIND_CLUSTER="${KIND_CONTEXT#kind-}"
+kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name "$KIND_CLUSTER"
+```
 
 #### 2. Valida y despliega el Helm Chart:
 
@@ -558,7 +584,7 @@ En esta misión cederás el control del despliegue a **Argo CD** para que **tu p
 </details>
 
 > [!CAUTION]
-> **¡No copies `TU-USUARIO-GITHUB` literal!** Reemplázalo por tu usuario real de GitHub en `git add aportes-comunidad/soluciones-retos/<TU-USUARIO>/proyecto-final/`. Si tu Fork remoto tiene commits nuevos, ejecuta `git pull --rebase origin main` antes de `git push`.
+> **¡No copies `TU-USUARIO-GITHUB` literal!** Reemplázalo por tu usuario real de GitHub en la ruta de `git add`. La Misión 1 deja la terminal en la rama `main` de tu Fork; esta primera subida publica los manifiestos que Argo CD necesita. En la Misión 6 añadirás la bitácora y evidencias con otro commit antes de abrir un único PR.
 
 ```bash
 # Vuelve a la raíz del repositorio (en Misión 2 entraste a proyecto-final/)
@@ -569,8 +595,6 @@ git commit -m "feat(proyecto-final): inicializar mi sucursal KubeCafé Express"
 git pull --rebase origin main
 git push origin main
 ```
-> 💡 Si estás trabajando en una rama distinta a `main`, cambia `targetRevision: main` por el nombre de tu rama dentro de `argocd-application.yaml` antes de aplicarlo.
-
 #### 2. Limpia el release manual de Helm
 *(Recomendado para una adopción limpia por Argo CD; el `PVC` del `StatefulSet` no se borra al desinstalar el release, por lo que tus datos pueden persistir si reutilizas el namespace).*
 ```bash
@@ -666,6 +690,8 @@ el verificador en modo entrega aprueba el conjunto, incluidas las dos capturas.
    git pull --rebase origin main
    git push origin main
    ```
+
+   En GitHub, abre **Pull requests → New pull request**. Elige como base `edwinbermudez91/Fundamentos-Kubernetes:main` y como comparación tu Fork (`TU-USUARIO-GITHUB:main`). En **Files changed**, comprueba que la entrega solo incluya `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/` antes de crear el PR; después escribe un título y una descripción y selecciona **Create pull request**.
 
 5. **Comparte tu logro en LinkedIn** (puedes copiar y adaptar esta plantilla):
 

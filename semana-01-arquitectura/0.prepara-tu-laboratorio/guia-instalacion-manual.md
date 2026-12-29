@@ -535,7 +535,7 @@ Una vez dentro de `k9s`, usa estos atajos de teclado:
 
 ### 📢 3. `stern` — El Megáfono de Logs Multi-Pod en Tiempo Real
 
-Cuando tienes un Deployment con 5 réplicas de tu aplicación, `kubectl logs <nombre-pod>` te obliga a revisar Pod por Pod para encontrar un error. **[stern](https://github.com/stern/stern)** te permite hacer *tail* de los logs de **todos los Pods y contenedores que coincidan con un nombre o etiqueta al mismo tiempo**, asignándole un color distinto a cada Pod.
+Cuando tienes un Deployment con 5 réplicas de tu aplicación, `kubectl logs NOMBRE_POD` te obliga a revisar Pod por Pod para encontrar un error. Sustituye `NOMBRE_POD` por el nombre real del Pod. **[stern](https://github.com/stern/stern)** te permite hacer *tail* de los logs de **todos los Pods y contenedores que coincidan con un nombre o etiqueta al mismo tiempo**, asignándole un color distinto a cada Pod.
 
 #### 📦 Cómo instalar `stern`:
 
@@ -612,7 +612,7 @@ Lee automáticamente tu archivo `~/.kube/config` sin necesidad de crear recursos
      ```
      Ingresa a **[http://localhost:8000](http://localhost:8000)** y pega el token del paso anterior.
    * **Vía NodePort directo (en Linux):**
-     Consulta el puerto `3XXXX` con `kubectl get svc -n kube-system headlamp` y la IP del nodo con `kubectl get nodes -o wide`, y abre `http://<IP_DEL_NODO>:<PUERTO_NODEPORT>`.
+     Consulta el puerto `3XXXX` con `kubectl get svc -n kube-system headlamp` y la IP del nodo con `kubectl get nodes -o wide`, y abre `http://IP_DEL_NODO:PUERTO_NODEPORT` sustituyendo los nombres en mayúsculas por los valores reales.
 
 ---
 

@@ -69,7 +69,7 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 | **03** | [`03-security-context-root-bloqueado.yaml`](./2.reto-roto/03-security-context-root-bloqueado.yaml) | `CreateContainerConfigError` (`runAsNonRoot` con imagen root). | Define un UID no-root válido (`runAsUser: 10001`). | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
 | **04** | [`04-rbac-permisos-insuficientes.yaml`](./2.reto-roto/04-rbac-permisos-insuficientes.yaml) | El `ServiceAccount` recibe `Forbidden` al listar Pods. | Alinea `Role` (`verbs`/`resources`) y `RoleBinding`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
 
-> 🚀 **Entrega:** copia los 4 archivos corregidos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-05/` y envía tu Pull Request.
+> 🚀 **Entrega:** sigue la [guía paso a paso](../aportes-comunidad/soluciones-retos/README.md) para copiar, verificar y enviar los retos de la semana 05.
 
 ## Cierre de la semana
 
@@ -99,7 +99,7 @@ El Pod deja de estar listo para recibir tráfico normal del Service. Ese fallo p
 
 La semana se completa al validar los **4 retos** (+40 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
 
-Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-05/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+Para copiar y enviar los retos, sigue la [guía paso a paso de entrega](../aportes-comunidad/soluciones-retos/README.md). Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica la semana:
 
 ```bash
 ./scripts/verificar-reto.sh TU_USUARIO semana-05

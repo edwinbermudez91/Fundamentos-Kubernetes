@@ -218,16 +218,18 @@ kubectl rollout status deployment/api-pedidos-rolling
 
 ## 🛠️ Comandos Esenciales para Deployments
 
+En estos comandos, sustituye `NOMBRE_DEPLOYMENT` por el nombre real de tu Deployment.
+
 | Comando | Descripción |
 | :--- | :--- |
 | `kubectl get deployments` | Lista los deployments y sus réplicas deseadas/actuales |
-| `kubectl describe deployment <nombre>` | Muestra eventos, estrategia, selector y réplicas |
-| `kubectl scale deployment <nombre> --replicas=5` | Escala horizontalmente el número de Pods |
-| `kubectl rollout status deployment <nombre>` | Monitorea en tiempo real el progreso de actualización |
-| `kubectl rollout history deployment <nombre>` | Muestra las revisiones del historial de despliegue |
-| `kubectl rollout undo deployment <nombre>` | Vuelve a la versión anterior inmediatamente |
-| `kubectl rollout undo deployment <nombre> --to-revision=1` | Vuelve a una revisión específica |
-| `kubectl rollout restart deployment <nombre>` | Reinicia todos los Pods en secuencia ordenada |
+| `kubectl describe deployment NOMBRE_DEPLOYMENT` | Muestra eventos, estrategia, selector y réplicas |
+| `kubectl scale deployment NOMBRE_DEPLOYMENT --replicas=5` | Escala horizontalmente el número de Pods |
+| `kubectl rollout status deployment NOMBRE_DEPLOYMENT` | Monitorea en tiempo real el progreso de actualización |
+| `kubectl rollout history deployment NOMBRE_DEPLOYMENT` | Muestra las revisiones del historial de despliegue |
+| `kubectl rollout undo deployment NOMBRE_DEPLOYMENT` | Vuelve a la versión anterior inmediatamente |
+| `kubectl rollout undo deployment NOMBRE_DEPLOYMENT --to-revision=1` | Vuelve a una revisión específica |
+| `kubectl rollout restart deployment NOMBRE_DEPLOYMENT` | Reinicia todos los Pods en secuencia ordenada |
 
 ---
 
@@ -282,7 +284,7 @@ El ReplicaSet crea un Pod nuevo para recuperar el número deseado. Comprueba su 
 
 La semana se completa al validar los **4 retos** (+40 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
 
-Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-02/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+Para copiar y enviar los retos, sigue la [guía paso a paso de entrega](../aportes-comunidad/soluciones-retos/README.md). Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica la semana:
 
 ```bash
 ./scripts/verificar-reto.sh TU_USUARIO semana-02

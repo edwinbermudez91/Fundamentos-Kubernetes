@@ -103,7 +103,7 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 | **04** | [`04-volumen-mountpath-roto.yaml`](./2.reto-roto/04-volumen-mountpath-roto.yaml) | `volumeMounts.name` != `volumes.name` | Ambos nombres deben ser idénticos. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
 | **05** | [`05-configmap-volumen-roto.yaml`](./2.reto-roto/05-configmap-volumen-roto.yaml) | `MountVolume.SetUp failed` (`items.key`) | Verifica que `items[].key` exista en el `ConfigMap`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
 
-> 🚀 **Entrega:** copia los 5 archivos corregidos en `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-04/` y envía tu Pull Request.  
+> 🚀 **Entrega:** sigue la [guía paso a paso](../aportes-comunidad/soluciones-retos/README.md) para copiar, verificar y enviar los retos de la semana 04.
 > 📝 **Bitácora opcional (+10 XP):** [Formulario de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) eligiendo `semana-04`.
 
 ## Cierre de la semana
@@ -134,7 +134,7 @@ Las variables se toman al iniciar el contenedor. Recrea el Pod y vuelve a consul
 
 La semana se completa al validar los **5 retos** (+50 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
 
-Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-04/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+Para copiar y enviar los retos, sigue la [guía paso a paso de entrega](../aportes-comunidad/soluciones-retos/README.md). Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica la semana:
 
 ```bash
 ./scripts/verificar-reto.sh TU_USUARIO semana-04

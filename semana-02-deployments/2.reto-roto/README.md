@@ -21,7 +21,7 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
-> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. En los ejemplos de diagnóstico, sustituye los marcadores entre `<` y `>` por nombres reales, sin incluir esos signos.
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. Sustituye `NOMBRE_DEPLOYMENT` en los comandos de diagnóstico por el nombre real del Deployment.
 
 1. **Investiga el error en tu clúster local:**
    Aplica cada archivo para reproducir el fallo:
@@ -31,14 +31,9 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
 2. **Usa tus herramientas de diagnóstico:**
    - Lee el mensaje de error inmediato que arroja la terminal.
    - `kubectl get deployments,replicasets,pods`
-   - `kubectl describe deployment <nombre>`
-   - `kubectl rollout status deployment <nombre>`
-3. **Copia los 4 archivos a tu carpeta personal:** sigue la [guía de entrega](../../aportes-comunidad/soluciones-retos/README.md) y su tabla para la semana 02.
-4. **Corrige los archivos dentro de tu carpeta:**
-   - Mantén los mismos nombres de archivo (`01-deployment-selector-roto.yaml`, `02-...`, `03-...`, `04-...`).
-   - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
-5. **Envía tu Pull Request:**
-   Sigue los pasos de la guía de entrega y revisa el resultado del evaluador.
+   - `kubectl describe deployment NOMBRE_DEPLOYMENT`
+   - `kubectl rollout status deployment NOMBRE_DEPLOYMENT`
+3. **Entrega tus soluciones:** la [guía paso a paso](../../aportes-comunidad/soluciones-retos/README.md) indica qué copiar para la semana 02, cómo corregirlo y verificarlo, y cómo abrir el Pull Request.
 
 ---
 

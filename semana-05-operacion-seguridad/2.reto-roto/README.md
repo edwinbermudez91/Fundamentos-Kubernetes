@@ -2,8 +2,7 @@
 
 > 🧭 **Navegación:** ⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 05](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 06 ➡️](../../semana-06-helm/README.md)
 
-Aquí tienes **4 incidentes reales** puestos a propósito en Kubernetes.  
-Copia los 4 archivos a `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-05/`, diagnostica cada fallo y envía tu Pull Request (recuerda validar antes con `./scripts/verificar-reto.sh <tu-usuario> semana-05`).
+Aquí tienes **4 incidentes reales** puestos a propósito en Kubernetes. Diagnostica cada fallo y, cuando estés listo para entregar, sigue la [guía paso a paso](../../aportes-comunidad/soluciones-retos/README.md), que indica cómo copiar, validar y enviar los retos de la semana 05.
 
 | # | Archivo | Síntoma | XP |
 | :-: | :--- | :--- | :-: |

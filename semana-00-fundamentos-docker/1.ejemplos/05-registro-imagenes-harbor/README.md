@@ -99,15 +99,10 @@ Tienes dos formas de realizar este laboratorio:
 Para interactuar con un registro remoto o protegido, debes iniciar sesión desde tu terminal:
 
 ```bash
-# Formato general:
-docker login <host-del-registro> -u <usuario> -p <contraseña>
-
-# Ejemplo con Harbor:
-docker login harbor.cloudnative.local:8080 -u "admin" -p "Harbor12345"
-
-# O usando el token de una Cuenta Robot (Buena práctica de seguridad):
-docker login harbor.cloudnative.local:8080 -u "robot$ci-deployer" -p "tu-token-secreto"
+docker login HOST_DEL_REGISTRO --username TU_USUARIO
 ```
+
+Sustituye `HOST_DEL_REGISTRO` y `TU_USUARIO` por los datos que te asignaron. Docker te pedirá la contraseña o el token de la cuenta robot en una solicitud separada; no los incluyas como argumento `-p` en el comando.
 
 > ✅ **Resultado exitoso:**
 > ```text

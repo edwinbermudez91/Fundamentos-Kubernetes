@@ -22,7 +22,7 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
-> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. En los ejemplos de diagnóstico, sustituye los marcadores entre `<` y `>` por nombres reales, sin incluir esos signos.
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. Sustituye `NOMBRE_POD` y `NOMBRE_PVC` en los comandos de diagnóstico por los nombres reales de los recursos.
 
 1. **Reproduce e investiga cada fallo en tu clúster:**
    ```bash
@@ -30,14 +30,9 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir d
    ```
 2. **Usa tus herramientas de diagnóstico:**
    - `kubectl get pods,cm,secrets,pv,pvc`
-   - `kubectl describe pod <nombre-pod>` (revisa `Events` para ver `CreateContainerConfigError`)
-   - `kubectl describe pvc <nombre-pvc>` (revisa por qué queda en `Pending`)
-3. **Copia los 5 archivos a tu carpeta personal:** sigue la [guía de entrega](../../aportes-comunidad/soluciones-retos/README.md) y su tabla para la semana 04.
-4. **Corrige los archivos dentro de tu carpeta:**
-   - Mantén los mismos nombres de archivo (`01-...` a `05-...`).
-   - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
-5. **Envía tu Pull Request:**
-   Sigue los pasos de la guía de entrega y revisa el resultado del evaluador.
+   - `kubectl describe pod NOMBRE_POD` (revisa `Events` para ver `CreateContainerConfigError`)
+   - `kubectl describe pvc NOMBRE_PVC` (revisa por qué queda en `Pending`)
+3. **Entrega tus soluciones:** la [guía paso a paso](../../aportes-comunidad/soluciones-retos/README.md) indica qué copiar para la semana 04, cómo corregirlo y verificarlo, y cómo abrir el Pull Request.
 
 ---
 

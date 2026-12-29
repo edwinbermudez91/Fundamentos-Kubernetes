@@ -78,11 +78,11 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 
 ### Auto-chequeo rápido
 
-Desde la carpeta de esta semana, valida el Chart y renderiza los valores de producción:
+Desde la raíz del repositorio, valida el Chart y renderiza los valores de producción:
 
 ```bash
-helm lint 1.ejemplos/kubecafe-chart
-helm template demo 1.ejemplos/kubecafe-chart -f 1.ejemplos/kubecafe-chart/values-prod.yaml
+helm lint semana-06-helm/1.ejemplos/kubecafe-chart
+helm template demo semana-06-helm/1.ejemplos/kubecafe-chart -f semana-06-helm/1.ejemplos/kubecafe-chart/values-prod.yaml
 ```
 
 **Esperado:** `helm lint` no reporta errores y el Service renderizado muestra `type: NodePort` y `nodePort: 30087`.
@@ -102,7 +102,7 @@ Consulta `helm history RELEASE -n NAMESPACE` e identifica la última revisión q
 
 La semana se completa al validar los **6 retos** (+60 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
 
-Guarda tus soluciones en `aportes-comunidad/soluciones-retos/TU_USUARIO/semana-06/`. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica tu entrega antes de abrir el PR.
+Para copiar y enviar los retos, sigue la [guía paso a paso de entrega](../aportes-comunidad/soluciones-retos/README.md), especialmente la estructura especial para Helm de la semana 06. Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica la semana:
 
 ```bash
 ./scripts/verificar-reto.sh TU_USUARIO semana-06
