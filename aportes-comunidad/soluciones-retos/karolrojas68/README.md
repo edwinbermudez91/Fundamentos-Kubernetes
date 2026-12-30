@@ -13,6 +13,10 @@
 
 <a href="https://github.com/karolrojas68"><img src="../../../recursos/insignias/botones/icon-github.svg" width="16" height="16" alt="GitHub"/> <b>GitHub (<code>@karolrojas68</code>)</b></a>
 
+[![🎓 Descargar mi certificado](../../../certificados/descargar.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/releases/download/kcf-certificados-52783318743/KCF-60CFC3B892904F3EB567CAF621FD2D54.pdf)
+
+[Verificar credencial](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/certificados/KCF-60CFC3B892904F3EB567CAF621FD2D54/) · [Agregar a LinkedIn](https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=Fundamentos+de+Docker+y+Kubernetes+%C2%B7+De+Cero+a+Capit%C3%A1n&organizationId=96950735&certId=KCF-60CFC3B892904F3EB567CAF621FD2D54&certUrl=https%3A%2F%2Fedwinbermudez91.github.io%2FFundamentos-Kubernetes%2Fcertificados%2FKCF-60CFC3B892904F3EB567CAF621FD2D54%2F&issueYear=2026&issueMonth=12)
+
 ---
 
 ### 🎖️ Rango Verificado • Cloud Native Medellín
