@@ -110,7 +110,7 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 
 ### Auto-chequeo rápido
 
-Comprueba la variable del ejemplo 01 y, si hiciste el laboratorio de persistencia, lee el archivo desde el segundo Pod:
+Antes de limpiar los laboratorios, comprueba la variable del [ejemplo 01](./1.ejemplos/README.md#lab-01) y, si hiciste el [laboratorio de persistencia](./1.ejemplos/README.md#lab-05), lee el archivo desde el segundo Pod. Si ya limpiaste, vuelve a seguir el laboratorio correspondiente:
 
 ```bash
 kubectl exec barista-config-env -- printenv MONEDA

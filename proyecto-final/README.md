@@ -149,7 +149,7 @@ Las etiquetas de la tabla corresponden a las imágenes base. Consulta el digest 
 | **API** | **🧾 Caja** | `Deployment` (2) · `ClusterIP` · `PDB` | `python:3.15-alpine` | `:8000` → `bodega-db:5432` | `UID 10001`, RO FS, `initContainer`, 3 probes, `API_KEY` + SQL param. |
 | **Worker** | **👨‍🍳 Barista** | `Deployment` (1) · `HPA` (1–4 réplicas) | `python:3.15-alpine` | Consume `caja:8000` | `UID 10001`, RO FS, `INTERNAL_API_KEY`, `SKIP LOCKED`. |
 | **Datos** | **🐘 Bodega DB** | `StatefulSet` · `Headless` · `PVC` | `postgres:16-alpine` | `:5432` (solo `caja`) | `UID 999`, RO FS + `emptyDir`, `StorageClass` dinámico. |
-| **Red** | **🧱 NetworkPolicies** | 6 `NetworkPolicy` (Cilium) | Nativo K8s | `default-deny-all` | Solo tráfico mínimo por `app` y DNS `:53`. |
+| **Red** | **🧱 NetworkPolicies** | 7 `NetworkPolicy` (Cilium) | Nativo K8s | `default-deny-all` | Solo tráfico mínimo por `app` y DNS `:53`. |
 | **Gobierno** | **🔐 Identidad** | `SA`, `Quota`, `LimitRange`, `PSS` | Nativo K8s | Namespace `kubecafe-express` | `PSS: restricted`, sin token SA, límites CPU/RAM. |
 | **Registry** | **🐳 Harbor** | `Helm` · `PVCs` · `NodePort` | Harbor + Trivy | `harbor.local:30002` | Proyecto público `kubecafe`, escaneo Trivy, persistente. |
 | **Métricas** | **📊 Observabilidad** | `kube-prometheus-stack` | Prom + Grafana | `:30090` / `:30300` | `ServiceMonitor` scrape `/metrics` cada `15s`. |
@@ -219,7 +219,7 @@ Si cambias el enlace se vuelve a evaluar. Una publicación no puntúa dos veces.
 
 > [!TIP]
 > ### 🅰️ Opción A — Clúster Local (Kind + Cilium)
-> Usa tu clúster local de `semana-01-arquitectura/0.prepara-tu-laboratorio`:
+> Usa tu clúster local de `semana-01-arquitectura/0.prepara-tu-laboratorio`. Crea primero tu Fork en GitHub; clónalo con `git clone https://github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes.git` si todavía no lo tienes y abre una terminal en la raíz del clon:
 
 ```bash
 # 1. Verifica versiones de herramientas
@@ -228,9 +228,6 @@ kind --version
 kubectl version --client
 helm version
 python3 --version
-# Desde la raíz, con compilador C/C++ y bibliotecas de desarrollo JPEG, zlib y WebP
-python3 -m venv .venv
-PATH="$PWD/.venv/bin:$PATH" bash scripts/ci/python/instalar.sh
 git --version
 
 # 2. Verifica tu clúster Kind, nodos Ready y StorageClass por defecto
@@ -277,6 +274,15 @@ kubectl get pods -n kube-system -l k8s-app=cilium
    helm version
    ```
 
+**En cualquiera de las dos opciones**, desde la raíz de tu clon prepara el entorno Python que usa el validador de la Misión 6. Necesitas Python 3.12 con soporte para `venv`, compilador C/C++ y bibliotecas de desarrollo JPEG, zlib y WebP. Crea `.venv` solo si aún no existe; si ya existe, verifica que use Python 3.12 antes de instalar dependencias:
+
+```bash
+python3.12 -m venv .venv
+PATH="$PWD/.venv/bin:$PATH" bash scripts/ci/python/instalar.sh
+```
+
+El verificador también requiere Helm. Si `venv` o alguna biblioteca falta en el playground, instálala en ese entorno antes de repetir los comandos; no continúes si la instalación informa un error.
+
 > ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 1 — Tu Sucursal](#mision-1)
 
 ---
@@ -295,7 +301,7 @@ kubectl get pods -n kube-system -l k8s-app=cilium
    git remote set-url origin https://github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes.git
    git remote -v
    ```
-   Sincroniza y asegúrate de quedar en `main`:
+   En GitHub, sincroniza primero tu Fork con el repositorio oficial mediante **Sync fork → Update branch** si aparece. Luego sincroniza el clon con tu Fork y asegúrate de quedar en `main`:
    ```bash
    git checkout main
    git pull --ff-only origin main
@@ -307,10 +313,11 @@ kubectl get pods -n kube-system -l k8s-app=cilium
    ```
 
 2. **Ejecuta el script generador** con tu usuario exacto de GitHub:
+   El generador sobrescribe los archivos de la carpeta de entrega y `proyecto-final/.env` si ya existen. Si estás retomando el proyecto, conserva tus cambios y no lo ejecutes de nuevo sin revisarlos.
    ```bash
    ./proyecto-final/scripts/preparar-mi-sucursal.sh TU-USUARIO-GITHUB
    ```
-   Esto lee automáticamente tu perfil desde `asistentes.json` (nombre, rol, rango, XP y motivación original) y detecta tus semanas completadas en `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/`.
+   Esto lee tu perfil desde `asistentes.json` (nombre, rol, rango, XP y motivación original) y detecta tus semanas completadas en `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/`. Si aún no estás en `asistentes.json`, genera un perfil base que puedes editar.
 
 3. **Revisa los archivos generados** en `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/`:
    - `mi-sucursal.yaml` → valores Helm personalizados con tu perfil, nombre de cafetería, ciudad y bebida estrella.
@@ -320,7 +327,7 @@ kubectl get pods -n kube-system -l k8s-app=cilium
    - `comunidad-bonus.json` → plantilla opcional para sumar hasta **+250 XP** de bonus de comunidad (video demo, LinkedIn, peer review, PR).
    - `evidencias/` → carpeta donde guardarás tus capturas `.png`.
 
-4. **Personaliza tu sucursal (opcional):** abre `mi-sucursal.yaml` y ajusta `cafeName`, `city` o `signatureDrink`. Si vas por el **Bonus Producción (+100 XP)**, también puedes activar `hpa.enabled: true`, `monitoring.serviceMonitor.enabled: true` o `gateway.enabled: true`.
+4. **Personaliza tu sucursal (opcional):** abre `mi-sucursal.yaml` y ajusta `cafeName`, `city` o `signatureDrink`. Estos valores son para Helm; Compose usa el archivo `proyecto-final/.env` generado por el script. Si quieres ver los mismos cambios en Compose, edita allí `CAFE_NAME`, `CITY` y `SIGNATURE_DRINK`. No publiques ese archivo ni incluyas credenciales reales.
 
 > ⬅️ [Misión 0](#mision-0) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 2 — Contenedores](#mision-2)
 
@@ -400,12 +407,12 @@ Si estás en **Kind local** y prefieres no instalar Harbor, carga las imágenes 
 
 ```bash
 KIND_CONTEXT="$(kubectl config current-context)"
-if [[ "$KIND_CONTEXT" != kind-* ]]; then
+if [[ "$KIND_CONTEXT" == kind-* ]]; then
+  KIND_CLUSTER="${KIND_CONTEXT#kind-}"
+  kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name "$KIND_CLUSTER"
+else
   echo "El contexto activo no es de Kind; comprueba el clúster antes de continuar." >&2
-  exit 1
 fi
-KIND_CLUSTER="${KIND_CONTEXT#kind-}"
-kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name "$KIND_CLUSTER"
 ```
 
 #### 2. Valida y despliega el Helm Chart:
@@ -421,9 +428,13 @@ kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostr
 # Valida la sintaxis y el renderizado del Helm Chart con tu mi-sucursal.yaml
 helm lint ./chart/kubecafe-express
 helm template kubecafe ./chart/kubecafe-express \
-  -f ../aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/mi-sucursal.yaml >/dev/null
-echo "✅ Chart válido"
+  -f ../aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/mi-sucursal.yaml >/dev/null &&
+  echo "✅ Chart válido"
+```
 
+Si `helm lint` o `helm template` informa un error, corrígelo antes de continuar:
+
+```bash
 # Despliega o actualiza KubeCafé Express (usando las imágenes configuradas en mi-sucursal.yaml)
 helm upgrade --install kubecafe ./chart/kubecafe-express \
   --namespace kubecafe-express \
@@ -488,6 +499,7 @@ de CPU y Helm omite `spec.replicas`. Observa el comportamiento con
    kubectl scale deployment kubecafe-barista --replicas=3 -n kubecafe-express
    kubectl get pods -n kubecafe-express -l app=kubecafe-barista -w
    ```
+   Presiona `Ctrl+C` cuando hayas observado las tres réplicas para continuar.
 3. Abre los logs combinados de todos los Baristas y verifica que cada pod toma pedidos distintos sin colisiones (`FOR UPDATE SKIP LOCKED` en PostgreSQL):
    ```bash
    kubectl logs -l app=kubecafe-barista -n kubecafe-express --tail=20 --prefix=true
@@ -499,24 +511,33 @@ de CPU y Helm omite `spec.replicas`. Observa el comportamiento con
    ```bash
    kubectl delete pod kubecafe-bodega-db-0 -n kubecafe-express
    kubectl wait --for=condition=Ready pod/kubecafe-bodega-db-0 -n kubecafe-express --timeout=90s
-   kubectl get pod,pvc -n kubecafe-express -l app=kubecafe-bodega-db
+   kubectl get pod kubecafe-bodega-db-0 -n kubecafe-express
+   kubectl get pvc pgdata-kubecafe-bodega-db-0 -n kubecafe-express
    ```
 3. Recarga la URL de tu Mostrador (`http://$NODE_IP:$MOSTRADOR_PORT` o `http://localhost:8080` si usas `port-forward`): el `StatefulSet` recreó **`kubecafe-bodega-db-0`** con la misma identidad de red y re-adjuntó el mismo `PVC`, por lo que **ningún pedido se perdió**.
 
 #### 3. 🧱 Zero Trust — `NetworkPolicy` bloqueando acceso a la BD (`:5432`) y endpoints internos
-1. Intenta conectarte a PostgreSQL directamente desde un Pod intruso en el mismo namespace (debe expirar por timeout gracias a `default-deny-all` + `allow-caja-to-db-only`):
+1. Intenta conectarte a la IP del Pod de PostgreSQL desde un Pod intruso en el mismo namespace. El intento debe expirar por la política de red:
+   ```bash
+   DB_IP="$(kubectl get pod kubecafe-bodega-db-0 -n kubecafe-express -o jsonpath='{.status.podIP}')"
+   echo "IP de PostgreSQL: $DB_IP"
+   ```
+   Comprueba que se haya mostrado una IP antes de ejecutar:
    ```bash
    kubectl run intruso --rm -i --restart=Never --image=busybox:1.36 -n kubecafe-express -- \
-     sh -c "nc -zv -w 3 kubecafe-bodega-db 5432 || echo '✅ Bloqueado por NetworkPolicy'"
+     sh -c 'nc -zv -w 3 "$1" 5432' sh "$DB_IP"
    ```
+   Una conexión exitosa indica que no se bloqueó. Si el Pod no arranca, falla la descarga de la imagen o aparece otro error, investígalo: no demuestra el bloqueo. `kubectl run` termina con error cuando `nc` agota el tiempo; ese fallo es esperado en esta prueba.
 2. Confirma también que el proxy del Mostrador bloquea cualquier intento externo hacia `/api/internal/claim` (debe devolver `HTTP 403`):
+   Si accedes mediante `port-forward`, mantenlo activo en otra terminal y usa:
    ```bash
    curl -s -o /dev/null -w "HTTP %{http_code} (esperado: 403)\n" \
-     -X POST "http://${NODE_IP:-localhost}:${MOSTRADOR_PORT:-8080}/api/internal/claim"
+     -X POST "http://localhost:8080/api/internal/claim"
    ```
+   Si usas `NodePort`, reemplaza `localhost:8080` por la IP y el puerto obtenidos en la Misión 3.
 
 #### 4. 🛡️ Sello `Pod Security Standards: restricted` (Nivel CKS)
-Todos los Pods de KubeCafé Express (`caja`, `barista`, `mostrador`, `bodega-db` y `test-connection`) cumplen el estándar más estricto de Kubernetes (**`restricted`**): `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: ["ALL"]` y `seccompProfile: RuntimeDefault`.
+Todos los Pods de KubeCafé Express (`caja`, `barista`, `mostrador`, `bodega-db` y `test-connection`) están configurados para cumplir **`restricted`**, con `runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `capabilities.drop: ["ALL"]` y `seccompProfile: RuntimeDefault`. También usan `readOnlyRootFilesystem: true` como protección adicional.
 
 Verifica que tu namespace cumple y **bloquea Pods inseguros a nivel de Admission Controller**:
 ```bash
@@ -533,12 +554,13 @@ kubectl get namespace kubecafe-express --show-labels
 # 3. Prueba positiva: verifica que helm test sigue pasando en verde bajo modo restricted
 helm test kubecafe -n kubecafe-express
 
-# 4. Prueba negativa (CKS): intenta lanzar un Pod privilegiado/root -> el API Server DEBE rechazarlo
+# 4. Prueba negativa: el API Server debe rechazar este Pod sin crearlo
 kubectl run pod-inseguro --image=busybox:1.36 -n kubecafe-express \
+  --dry-run=server \
   --overrides='{"spec":{"containers":[{"name":"pod-inseguro","image":"busybox:1.36","command":["sleep","30"],"securityContext":{"privileged":true,"runAsUser":0}}]}}' \
-  -- sleep 30 || echo "✅ Rechazado correctamente por Pod Security Admission (restricted)"
+  -- sleep 30
 ```
-> 💡 **Resultado esperado en el paso 4:** `Error from server (Forbidden): pods "pod-inseguro" is forbidden: violates PodSecurity "restricted:latest": privileged ...` seguido de `✅ Rechazado correctamente por Pod Security Admission (restricted)`.
+> 💡 **Resultado esperado en el paso 4:** error `Forbidden` que menciona `violates PodSecurity "restricted:..."`. Un error diferente, por ejemplo de conexión o permisos, no demuestra que la política haya rechazado el Pod.
 
 > ⬅️ [Misión 3](#mision-3) · ⬆️ [Volver a la ruta](#ruta-misiones) · ➡️ [Siguiente: Misión 5 — GitOps Argo CD](#mision-5)
 
@@ -668,12 +690,13 @@ el verificador en modo entrega aprueba el conjunto, incluidas las dos capturas.
 2. **Completa tu documentación técnica:**
    - Responde las **4 preguntas de arquitectura** en `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/README.md` (reemplazando todos los `...`).
    - Completa tu **bitácora paso a paso** en `aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/bitacora.md` (**+50 XP**).
+     Si no realizaste el bonus opcional de observabilidad, reemplaza su `...` por `No realizado (opcional)` para que el verificador no lo considere un campo pendiente.
    - *(Opcional — Ruta a `1.000 XP` / 🏆 Almirante K8s)*: rellena las URLs reales en `comunidad-bonus.json` (`video_demo_url`, `social_post_url`, `peer_review_url`, `contribucion_pr_url`) y adjunta captura del Bonus Producción en `evidencias/` si activaste HPA, **Observabilidad ([guía Prometheus + Grafana](./observability/install-monitoring.md))** o Gateway API.
 
 3. **Ejecuta el validador automático** antes de abrir tu PR *(cambia `TU-USUARIO-GITHUB` por tu usuario)*:
    ```bash
    cd "$(git rev-parse --show-toplevel)"
-   ./proyecto-final/scripts/verificar-proyecto-final.sh TU-USUARIO-GITHUB
+   VIRTUAL_ENV="$PWD/.venv" ./proyecto-final/scripts/verificar-proyecto-final.sh TU-USUARIO-GITHUB
    ```
    Asegúrate de que muestre `🏆 ¡Validación completada!` sin errores ni avisos pendientes.
    Mientras sigues trabajando puedes correrlo con `--borrador` (los pendientes de entrega generan avisos, pero los archivos obligatorios ausentes siguen causando errores). Sin esa bandera es el modo entrega: bitácora, las 4 respuestas y las 2 capturas (`sello-capitan-k8s` y `argocd-synced`) son obligatorias, y `repoURL` debe ser de tu Fork (`github.com/TU-USUARIO-GITHUB/`).
@@ -703,6 +726,14 @@ el verificador en modo entrega aprueba el conjunto, incluidas las dos capturas.
 > ✅ Aprovisionado con **Helm** y **GitOps en Argo CD (`Auto-Sync` + `Self-Heal`)** desde mi Fork  
 > 🔗 Mi Fork y bitácora: `https://github.com/TU-USUARIO-GITHUB/Fundamentos-Kubernetes`  
 > #Kubernetes #DevOps #CloudNative #ArgoCD #Helm #Docker #SRE
+
+---
+
+### 🧹 Al terminar el laboratorio
+
+Confirma `kubectl config current-context` y revisa qué recursos pertenecen a tu práctica antes de retirarlos. Si ya activaste Argo CD, no basta con desinstalar Helm: la aplicación puede reconciliar y recrear los recursos, y eliminar la `Application` generada puede borrarlos por su finalizador.
+
+El PVC de PostgreSQL puede sobrevivir a la eliminación del StatefulSet. Revísalo con `kubectl get pvc -n kubecafe-express`; borrar un PVC o PV puede borrar datos según su política de recuperación. Conserva o respalda los datos antes de decidir qué eliminar. Harbor y el stack de monitoreo tienen sus propios recursos y volúmenes: no elimines sus namespaces o el clúster si se comparten con otras prácticas.
 
 ---
 

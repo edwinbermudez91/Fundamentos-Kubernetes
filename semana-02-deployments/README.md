@@ -261,9 +261,11 @@ En la carpeta [`2.reto-roto/`](./2.reto-roto/) encontrarás 4 manifiestos dañad
 
 ### Auto-chequeo rápido
 
-Después de que el Deployment del ejemplo 01 recupere un Pod eliminado, consulta sus réplicas:
+Para repetir esta comprobación después de los laboratorios (que pueden cambiar las réplicas o limpiar el Deployment), aplica de nuevo el ejemplo 01 desde la raíz del repositorio:
 
 ```bash
+kubectl apply -f semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml
+kubectl rollout status deployment/cafecito-app --timeout=120s
 kubectl get deployment cafecito-app
 ```
 

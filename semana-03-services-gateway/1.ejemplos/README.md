@@ -18,6 +18,8 @@ git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
 cd Fundamentos-Kubernetes
 ```
 
+Usa un clúster de práctica aislado y verifica `kubectl config current-context` antes de aplicar recursos. Los ejemplos sin `-n` y los nombres DNS de esta guía asumen el namespace `default`; verifica el namespace del contexto con `kubectl config view --minify -o 'jsonpath={..namespace}{"\n"}'` (una salida vacía significa `default`). Si es otro, selecciona un contexto de práctica cuyo namespace sea `default`.
+
 ---
 
 <a id="indice"></a>
@@ -94,9 +96,8 @@ Obtén la IP de cada nodo del clúster y haz `curl` contra **cualquier nodo** (a
 # 1. Ver las IPs internas de todos los nodos (control-plane y workers)
 kubectl get nodes -o wide
 
-# 2. Probar con curl usando la INTERNAL-IP de cada nodo:
-curl -i http://<IP-NODO-1>:30080
-curl -i http://<IP-NODO-2>:30080
+# 2. Sustituye IP_NODO por una INTERNAL-IP real:
+curl -i http://IP_NODO:30080
 
 # 3. En un solo comando para probar todos los nodos automáticamente:
 for ip in $(kubectl get nodes -o jsonpath='{.items[*].status.addresses[?(@.type=="InternalIP")].address}'); do

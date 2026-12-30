@@ -21,6 +21,8 @@ cd Fundamentos-Kubernetes
 
 Si vas a aportar retos, revisa `git status` y sigue el flujo de sincronización de la [guía de entrega](../../aportes-comunidad/soluciones-retos/README.md) antes de crear tu rama; no integres `main` sin comprobar tu rama y tus cambios.
 
+Usa un clúster de práctica aislado y confirma `kubectl config current-context`. Los comandos sin `-n` y los nombres DNS de esta guía asumen el namespace `default`; verifica el namespace del contexto con `kubectl config view --minify -o 'jsonpath={..namespace}{"\n"}'` (vacío significa `default`). Si es otro, selecciona un contexto de práctica cuyo namespace sea `default`.
+
 ---
 
 <a id="indice"></a>

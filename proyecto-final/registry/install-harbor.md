@@ -6,6 +6,8 @@ En entornos multi-nodo o con máquina pivote (como `dev-machine` en **iximiuz La
 
 Para resolverlo de forma profesional, instalaremos **Harbor** (registro OCI/Docker empresarial) **dentro del clúster Kubernetes usando Helm** y publicaremos ahí nuestras 3 imágenes (`caja`, `barista`, `mostrador`). Así funcionará igual tanto en **Kind local** como en **iximiuz Labs**, tanto para **Helm (Misión 3)** como para **Argo CD (Misión 5)**.
 
+Usa estas instrucciones solo en un laboratorio aislado: modifican DNS y configuración de Docker y de los nodos, y reinician servicios. En Kind con Docker Desktop, las IP internas de los nodos pueden no ser accesibles desde el host; si no configuraste conectividad hacia Harbor, utiliza la alternativa `kind load docker-image` de la Misión 3.
+
 ---
 
 ## 1️⃣ Instalar Harbor en el Clúster mediante Helm
@@ -39,7 +41,7 @@ kubectl wait --for=condition=Available deployment/harbor-registry -n harbor --ti
 kubectl get pods,pvc -n harbor
 ```
 
-> 💡 **Persistencia y Trivy activos:** Harbor creará `PVC`s para `registry`, `database`, `redis`, `jobservice` y `trivy` usando el `StorageClass` por defecto del clúster (configurado en Misión 0) y habilitará el escaneo automático de vulnerabilidades con **Trivy** desde la UI.
+> 💡 **Persistencia y Trivy activos:** Harbor creará `PVC`s para `registry`, `database`, `redis`, `jobservice` y `trivy` usando el `StorageClass` por defecto del clúster (configurado en Misión 0). Trivy queda disponible en la UI; configura el escaneo automático en el proyecto si lo necesitas.
 
 ---
 
@@ -77,13 +79,21 @@ Para no quemar direcciones IP en tu `mi-sucursal.yaml` de GitHub, usaremos el DN
 > Por defecto, `containerd` puede tener `config_path = ""` en `/etc/containerd/config.toml` e ignorar `/etc/containerd/certs.d/`. Por eso debemos crear `hosts.toml`, habilitar `config_path = "/etc/containerd/certs.d"` y reiniciar `containerd` en cada nodo.
 
 - **🅰️ Si usas Kind (Local):**
+  Comprueba que cada nodo tenga `python3` y `systemctl`, necesarios para este procedimiento; si faltan, usa la alternativa `kind load` en vez de continuar.
   ```bash
   KIND_CONTEXT="$(kubectl config current-context)"
   if [[ "$KIND_CONTEXT" != kind-* ]]; then
     echo "El contexto activo no es de Kind; comprueba el clúster antes de continuar." >&2
-    exit 1
+  else
+    KIND_CLUSTER="${KIND_CONTEXT#kind-}"
+    for node in $(kind get nodes --name "$KIND_CLUSTER"); do
+      docker exec "$node" python3 --version
+      docker exec "$node" systemctl --version | head -n 1
+    done
   fi
-  KIND_CLUSTER="${KIND_CONTEXT#kind-}"
+  ```
+  Solo si las comprobaciones tuvieron éxito, ejecuta:
+  ```bash
   export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
   for node in $(kind get nodes --name "$KIND_CLUSTER"); do
     docker exec "$node" bash -c "
@@ -158,7 +168,7 @@ Para no quemar direcciones IP en tu `mi-sucursal.yaml` de GitHub, usaremos el DN
 ```bash
 # Ingresa la contraseña de Harbor cuando curl y Docker la soliciten.
 # 1. Crear el proyecto público 'kubecafe' en Harbor vía API (evita necesitar imagePullSecrets)
-curl -sS -u admin -X POST "http://harbor.local:30002/api/v2.0/projects" \
+curl -fsS -u admin -X POST "http://harbor.local:30002/api/v2.0/projects" \
   -H "Content-Type: application/json" \
   -d '{"project_name":"kubecafe","public":true}'
 

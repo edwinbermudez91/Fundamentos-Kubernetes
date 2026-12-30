@@ -60,7 +60,7 @@ Ahora en la **Semana 01** abrimos nuestra cafetería de especialidad (**KubeCaf�
 | **Kubelet** | 👨‍🍳 **Barista de la mesa** | Agente en cada nodo: recibe órdenes de gerencia y vigila que las tazas no se enfríen. |
 | **Control Plane** | 🏢 **Oficina de Gerencia** | Coordina toda la cafetería sin preparar café directamente. |
 | **kube-apiserver** | 🛎️ **Caja / Mostrador** | Ventanilla única: todos tus comandos (`kubectl`) y reportes entran por aquí. |
-| **etcd** | 📖 **Libro contable** | Base de datos llave-valor inmutable donde se registran todas las órdenes activas y el estado de las mesas. |
+| **etcd** | 📖 **Libro contable** | Almacén clave-valor donde el plano de control guarda la configuración y el estado del clúster. |
 | **kube-scheduler** | 📋 **Despachador de mesas** | Mira qué mesa de barismo tiene cafetera y agua libre para asignar la bandeja (`Pod`). |
 | **Controller Manager** | 🧐 **Supervisor de salón** | Si una taza se derrama, detecta la falta y ordena preparar otra inmediatamente. |
 
@@ -176,9 +176,11 @@ Cuando ejecutes `kubectl get pods`, el estado (`STATUS`) te dará la primera pis
 
 ### Auto-chequeo rápido
 
-Con el Pod del ejemplo 01 aplicado, consulta su estado:
+Con el Pod del [ejemplo 01](./1.ejemplos/README.md#ejemplo-01) aplicado, consulta su estado. Si ya seguiste la limpieza de ese ejemplo, vuelve a aplicarlo desde la raíz del repositorio:
 
 ```bash
+kubectl apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml
+kubectl wait --for=condition=Ready pod/hola-medellin --timeout=120s
 kubectl get pod hola-medellin
 ```
 

@@ -6,6 +6,8 @@ Tu microservicio **Caja** ya expone métricas en formato Prometheus en `/metrics
 
 En esta guía instalarás **`kube-prometheus-stack`** (Prometheus + Grafana) mediante **Helm** en el namespace `monitoring` y conectarás las métricas en tiempo real de tu sucursal KubeCafé Express.
 
+Ejecuta los comandos desde la raíz de tu clon de `Fundamentos-Kubernetes`. Usa un clúster de práctica aislado y confirma el contexto con `kubectl config current-context`.
+
 ---
 
 ## 1️⃣ Instalar Prometheus y Grafana vía Helm (`kube-prometheus-stack`)
@@ -30,6 +32,7 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
   --set prometheus.service.nodePort=30090 \
   --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
   --set grafana.adminPassword="KubeCafe2026!" \
+  --set grafana.sidecar.dashboards.enabled=true \
   --set grafana.service.type=NodePort \
   --set grafana.service.nodePort=30300
 
@@ -82,6 +85,15 @@ export NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.
 echo "🔥 Prometheus: http://$NODE_IP:30090"
 echo "📊 Grafana:    http://$NODE_IP:30300 (usuario: admin / pass: KubeCafe2026!)"
 ```
+
+En Kind con Docker Desktop, si la IP del nodo no es accesible, consulta los nombres de Services con `kubectl get svc -n monitoring` y mantén un túnel por interfaz en terminales separadas:
+
+```bash
+kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090
+kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80
+```
+
+Abre `http://localhost:9090` y `http://localhost:3000`, respectivamente. Si el primer Service tiene otro nombre, usa el que muestre `kubectl get svc`.
 
 1. **En Prometheus (`:30090`):**
    - Ve a **Status → Targets** y confirma que `serviceMonitor/kubecafe-express/kubecafe-caja-monitor/0` aparece en estado **`UP`**.

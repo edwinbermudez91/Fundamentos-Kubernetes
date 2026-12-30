@@ -127,7 +127,7 @@ En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucci
 
 ### Auto-chequeo rápido
 
-Con el ejemplo 01 aplicado, inspecciona los destinos del Service:
+Con el [ejemplo 01](./1.ejemplos/README.md#lab-01) aplicado y sus Pods listos, inspecciona los destinos del Service antes de limpiar los laboratorios. Si ya lo eliminaste, vuelve a aplicarlo siguiendo ese ejemplo:
 
 ```bash
 kubectl get endpointslices -l kubernetes.io/service-name=cocina-svc

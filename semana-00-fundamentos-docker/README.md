@@ -144,7 +144,7 @@ Para entender Docker y cómo se conecta con Kubernetes, imagina que estamos mont
 | **Entrar a la terminal del contenedor** | `docker exec -it mi-servidor sh` | Abre una terminal interactiva (`-it`) dentro del contenedor. |
 | **Detener un contenedor** | `docker stop mi-servidor` | Envía una señal `SIGTERM` para apagarlo limpiamente. |
 | **Eliminar un contenedor** | `docker rm mi-servidor` | Elimina el contenedor detenido de tu disco. |
-| **Limpiar contenedores e imágenes huérfanas** | `docker system prune` | Libera espacio en disco eliminando capas que ya no usas. |
+| **Revisar contenedores detenidos** | `docker ps -a` | Identifica los contenedores de tu práctica antes de eliminarlos por nombre con `docker rm`. |
 
 </details>
 
@@ -218,7 +218,7 @@ Docker es excelente para empaquetar y correr contenedores en **una sola máquina
 | Pregunta de Producción | Con Docker solo | Con Kubernetes (Orquestador) |
 | :--- | :--- | :--- |
 | **¿Qué pasa si el servidor físico se apaga a las 3 a.m.?** | Tu contenedor muere hasta que alguien entre manualmente a levantarlo. | **Self-healing:** K8s detecta el nodo caído y recrea los Pods en otro servidor en segundos. |
-| **¿Llegó el Black Friday y el tráfico se multiplicó por 10?** | Tienes que entrar por SSH a varios servidores y hacer `docker run` a mano. | **Auto-scaling:** K8s escala automáticamente las réplicas según uso de CPU/RAM. |
+| **¿Llegó el Black Friday y el tráfico se multiplicó por 10?** | Tienes que entrar por SSH a varios servidores y hacer `docker run` a mano. | **Auto-scaling:** con un HPA configurado y métricas disponibles, K8s puede ajustar las réplicas según la carga. |
 | **¿Cómo actualizo la versión sin cortar el servicio?** | Detienes el contenedor viejo y arrancas el nuevo (caída de servicio de unos segundos/minutos). | **Rolling Updates:** K8s levanta la versión nueva, espera que esté lista (`Ready`) y luego apaga la vieja con cero caída. |
 | **¿Quién balancea la carga entre 15 réplicas?** | Tienes que configurar un Nginx o HAProxy externo manualmente. | **Service:** K8s te entrega una IP interna estable y balancea el tráfico automáticamente entre todos los Pods. |
 
@@ -243,7 +243,7 @@ Docker es excelente para empaquetar y correr contenedores en **una sola máquina
 
 ### Auto-chequeo rápido
 
-Con el servidor del ejemplo 01 ejecutándose, verifica la respuesta en el puerto publicado:
+Con el servidor del [ejemplo 01](./1.ejemplos/01-servidor-web-html/README.md) ejecutándose, verifica la respuesta en el puerto publicado. Si ya lo limpiaste, vuelve a iniciarlo siguiendo ese ejemplo:
 
 ```bash
 curl -I http://localhost:8080

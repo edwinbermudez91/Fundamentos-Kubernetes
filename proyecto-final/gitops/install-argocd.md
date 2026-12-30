@@ -43,7 +43,13 @@ echo "🐙 Argo CD UI: http://$NODE_IP:$ARGO_PORT (NodePort HTTP: $ARGO_PORT)"
 kubectl -n argocd get secret argocd-initial-admin-secret \
   -o jsonpath="{.data.password}" | base64 -d; echo
 ```
-Abre **`http://$NODE_IP:$ARGO_PORT`** desde el navegador Firefox del playground o expón el puerto **`ARGO_PORT`** (el de HTTP `80`) en **Expose HTTP(S) Ports**, e inicia sesión con usuario **`admin`** y la contraseña obtenida.
+Abre la URL que imprimió el comando `echo` desde el navegador del playground o expón el valor de `ARGO_PORT` (el de HTTP `80`) en **Expose HTTP(S) Ports**. En Kind con Docker Desktop, si la IP del nodo no es accesible desde tu equipo, mantén este túnel activo en otra terminal y abre `http://localhost:8081`:
+
+```bash
+kubectl port-forward -n argocd svc/argocd-server 8081:80
+```
+
+Inicia sesión con usuario **`admin`** y la contraseña obtenida. Este acceso HTTP es solo para el laboratorio.
 
 ---
 
@@ -57,12 +63,12 @@ Ejecuta estos comandos desde la raíz de tu clon de `Fundamentos-Kubernetes`.
 > 2. **En Kind (Local sin Harbor):** carga las imágenes desde la raíz del repositorio en el clúster del contexto activo:
 >    ```bash
 >    KIND_CONTEXT="$(kubectl config current-context)"
->    if [[ "$KIND_CONTEXT" != kind-* ]]; then
+>    if [[ "$KIND_CONTEXT" == kind-* ]]; then
+>      KIND_CLUSTER="${KIND_CONTEXT#kind-}"
+>      kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name "$KIND_CLUSTER"
+>    else
 >      echo "El contexto activo no es de Kind; comprueba el clúster antes de continuar." >&2
->      exit 1
 >    fi
->    KIND_CLUSTER="${KIND_CONTEXT#kind-}"
->    kind load docker-image kubecafe-caja:1.0.0 kubecafe-barista:1.0.0 kubecafe-mostrador:1.0.0 --name "$KIND_CLUSTER"
 >    ```
 
 ```bash
@@ -86,8 +92,14 @@ kubectl get applications -n argocd
    barista:
      replicaCount: 3
    ```
-2. Haz `git add`, `git commit` y `git push` a **tu Fork**.
-3. En la UI de Argo CD haz clic en **Refresh** (o espera el polling de ~3 min) ➔ verás cómo Argo CD escala automáticamente `kubecafe-barista` a **3 Pods** sin usar `kubectl` ni `helm`.
+2. Desde la raíz del clon, sustituye `TU-USUARIO-GITHUB` y publica el cambio en la rama `main` de **tu Fork**:
+   ```bash
+   git add aportes-comunidad/soluciones-retos/TU-USUARIO-GITHUB/proyecto-final/mi-sucursal.yaml
+   git commit -m "feat(proyecto-final): escalar baristas"
+   git pull --rebase origin main
+   git push origin main
+   ```
+3. En la UI de Argo CD haz clic en **Refresh** (o espera el polling, normalmente unos minutos) ➔ comprueba que Argo CD escala automáticamente `kubecafe-barista` a **3 Pods**. Mantén `hpa.enabled: false` para esta prueba.
 
 ### Prueba B: Self-Heal (Protección contra cambios manuales)
 1. Simula que alguien borra por error el Deployment del Mostrador directamente en el clúster:
@@ -95,7 +107,7 @@ kubectl get applications -n argocd
    kubectl delete deployment kubecafe-mostrador -n kubecafe-express
    ```
 2. Observa en la UI de Argo CD y con `kubectl get pods -n kubecafe-express -w`:  
-   Gracias a **`selfHeal: true`**, Argo CD detecta el desvío (`OutOfSync`) y **recrea automáticamente** `kubecafe-mostrador` en segundos.
+   Con **`selfHeal: true`**, Argo CD detecta el desvío y recrea `kubecafe-mostrador`. Espera a que vuelva a `Synced` y `Healthy`; presiona `Ctrl+C` para salir de la observación.
 
 ---
 
