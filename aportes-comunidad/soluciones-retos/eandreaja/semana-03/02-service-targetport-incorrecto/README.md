@@ -1,4 +1,4 @@
-# Reto 2: el Service que le toca la puerta a un puerto equivocado
+# ![Reto 2: el Service que le toca la puerta a un puerto equivocado](../../../../../recursos/titulos/readme-reto-2-el-service-que-le-toca-la-puerta-a-ccb503806e.svg)
 
 Mi solución del reto, semana 03 (@eandreaja).
 

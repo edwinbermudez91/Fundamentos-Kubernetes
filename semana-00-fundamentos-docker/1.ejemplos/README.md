@@ -1,4 +1,6 @@
-# 📂 Laboratorios y Ejemplos Prácticos de Docker (Semana 0)
+# ![📂 Laboratorios y Ejemplos Prácticos de Docker (Semana 0)](../../recursos/titulos/readme-laboratorios-y-ejemplos-pr-cticos-de-docke-084661161d.svg)
+
+> 🧭 **Navegación:** ⬅️ [Semana 00](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
 
 En esta carpeta encontrarás los **6 laboratorios prácticos oficiales** de la Semana 0, organizados de forma incremental. Cada laboratorio está diseñado para resolver un problema real de empaquetado, redes, persistencia, seguridad o distribución antes de dar el salto a Kubernetes.
 
@@ -6,7 +8,7 @@ En esta carpeta encontrarás los **6 laboratorios prácticos oficiales** de la S
 
 ## 📦 Paso 0: Prepara tu Entorno (Clonar y Ruta de Trabajo)
 
-Todos los comandos de esta semana se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**:
+Los comandos de los laboratorios se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**. Si ya tienes el repositorio clonado, abre la terminal en esa carpeta y omite este bloque; si no, ejecútalo desde la carpeta donde quieras guardar el clon:
 
 ```bash
 # 1. Clonar el repositorio oficial del workshop
@@ -47,6 +49,12 @@ flowchart LR
     style L4 fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000
     style L5 fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px,color:#000
     style L6 fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
 ```
 
 1. **[01-servidor-web-html](./01-servidor-web-html/README.md):** Tu primer contenedor web funcional. Aprende por qué Nginx necesita correr en primer plano para mantener vivo el contenedor y cómo servir archivos estáticos con imágenes ultra ligeras.
@@ -74,3 +82,11 @@ Para mantener estos laboratorios prácticos y concisos, la teoría profunda, ins
 > [!TIP]
 > 👉 **¿Cuándo entra Kubernetes?**  
 > En la **Semana 1** aprenderás a instalar tu clúster local con **Kind** y a orquestar estas mismas imágenes usando Pods, Services y Deployments en YAML.
+
+---
+
+<div align="center">
+
+⬅️ [Semana 00](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
+</div>

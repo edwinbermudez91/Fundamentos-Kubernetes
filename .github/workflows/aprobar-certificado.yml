@@ -1,0 +1,50 @@
+name: 🎓 Aprobar certificado
+run-name: ${{ inputs.tipo }} para @${{ inputs.usuario }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: Operación individual
+        required: true
+        type: choice
+        options: [Certificado, Proyecto final, Almirante, Regenerar]
+        default: Certificado
+      usuario:
+        description: Usuario de GitHub sin @
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    if: github.repository == 'edwinbermudez91/Fundamentos-Kubernetes' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      nombre: ${{ steps.candidato.outputs.nombre }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - run: bash scripts/ci/python/instalar.sh
+      - id: candidato
+        name: Comprobar registro, 32 retos y estado previo
+        env:
+          TIPO: ${{ inputs.tipo }}
+          USUARIO: ${{ inputs.usuario }}
+        run: python scripts/aprobaciones.py comprobar
+
+  aprobar:
+    name: ${{ inputs.tipo }} · ${{ needs.comprobar.outputs.nombre }} (@${{ inputs.usuario }})
+    needs: comprobar
+    runs-on: ubuntu-24.04
+    environment: certificados
+    permissions: {}
+    steps:
+      - run: echo "El emisor verificará la aprobación y las entregas actuales."

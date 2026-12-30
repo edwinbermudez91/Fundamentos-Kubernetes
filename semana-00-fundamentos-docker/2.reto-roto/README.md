@@ -1,6 +1,10 @@
-# 💥 Retos Rotos de la Semana 0: Docker y su Puente a Kubernetes
+# ![💥 Retos Rotos de la Semana 0: Docker y su Puente a Kubernetes](../../recursos/titulos/readme-retos-rotos-de-la-semana-0-docker-y-su-pue-241eed6691.svg)
+
+> 🧭 **Navegación:** ⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 00](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 01 ➡️](../../semana-01-arquitectura/README.md)
 
 ¡Bienvenido al laboratorio de investigación de fallos! Aquí aprenderás a depurar los **5 errores y malas prácticas más comunes y frustrantes** que todo desarrollador enfrenta al trabajar con Docker y Kubernetes.
+
+En los comandos, sustituye los marcadores `NOMBRE_...`, `ID_...` e `IMAGEN` por el nombre, ID o imagen que tengas en tu máquina.
 
 ---
 
@@ -22,7 +26,7 @@
 * **Síntoma:** Construyes la imagen con éxito (`docker build`), pero al correrla en segundo plano con `docker run -d`, el contenedor se apaga de inmediato y desaparece de `docker ps`.
 * **Herramientas de investigación:**
   * `docker ps -a` (para ver el código de salida).
-  * `docker logs <id-contenedor>`
+  * `docker logs ID_CONTENEDOR`
 * **Misión:** Modifica la instrucción `CMD` del `Dockerfile` para que el servidor Nginx corra en primer plano (*foreground*).
 
 ---
@@ -33,7 +37,7 @@
 * **Síntoma:** La aplicación requiere `APP_SECRET_TOKEN` para iniciar. Al hacer `docker run -d`, el contenedor termina de inmediato con `Exited (1)`.
 * **Herramientas de investigación:**
   * `docker ps -a`
-  * `docker logs <contenedor>`
+  * `docker logs NOMBRE_CONTENEDOR`
 * **Misión:** Definir un valor por defecto con `ENV` en el `Dockerfile` o pasar la variable en tiempo de ejecución con `docker run -e`.
 
 ---
@@ -41,10 +45,10 @@
 ## 🎯 Reto 3: El contenedor vulnerable que corre como root
 * **Ubicación:** [`03-contenedor-como-root/`](./03-contenedor-como-root)
 * **Nivel:** 🟡 Intermedio
-* **Síntoma:** Al auditar la imagen con `docker run --rm <imagen> whoami`, responde `root` (UID 0), violando las políticas de seguridad de la organización.
+* **Síntoma:** Al auditar la imagen con `docker run --rm IMAGEN whoami`, responde `root` (UID 0), violando las políticas de seguridad de la organización.
 * **Herramientas de investigación:**
-  * `docker run --rm <imagen> whoami` o `id -u`
-  * `docker inspect <contenedor> --format '{{.Config.User}}'`
+  * `docker run --rm IMAGEN whoami` o `id -u`
+  * `docker inspect NOMBRE_CONTENEDOR --format '{{.Config.User}}'`
 * **Misión:** Crear un usuario no privilegiado (`appuser`), asignar propiedad de archivos con `--chown` y definir `USER appuser` en el `Dockerfile`.
 
 ---
@@ -52,9 +56,9 @@
 ## 🎯 Reto 4: La fuga de secretos por falta de `.dockerignore`
 * **Ubicación:** [`04-dockerignore-y-archivos-secretos/`](./04-dockerignore-y-archivos-secretos)
 * **Nivel:** 🟢 Principiante
-* **Síntoma:** Un comando `COPY . .` sin `.dockerignore` empaquetó un archivo `.env` con credenciales dentro de las capas públicas de la imagen. Al hacer `docker run --rm <imagen> cat .env` se leen los secretos.
+* **Síntoma:** Un comando `COPY . .` sin `.dockerignore` empaquetó un archivo `.env` con credenciales dentro de las capas públicas de la imagen. Al hacer `docker run --rm IMAGEN cat .env` se leen los secretos.
 * **Herramientas de investigación:**
-  * `docker run --rm <imagen> ls -la`
+  * `docker run --rm IMAGEN ls -la`
 * **Misión:** Crear el archivo `.dockerignore` correcto y refinar la instrucción `COPY` en el `Dockerfile`.
 
 ---
@@ -64,14 +68,20 @@
 * **Nivel:** 🟢 Principiante
 * **Síntoma:** `docker ps` muestra el contenedor en estado `Up`, pero al abrir `http://localhost:8080` o hacer `curl http://localhost:8080` el servidor responde `Connection refused` o `Empty reply from server`.
 * **Herramientas de investigación:**
-  * `docker logs <contenedor>`
+  * `docker logs NOMBRE_CONTENEDOR`
   * Revisar la IP de enlace en el código fuente (`127.0.0.1` rechaza conexiones de fuera del contenedor).
 * **Misión:** Corregir el código para escuchar en `0.0.0.0` y alinear los puertos entre la aplicación, el `Dockerfile` y el comando `docker run`.
 
 ---
 
 ## 🏆 ¿Cómo enviar tu solución?
-1. Corrige los archivos en tu máquina.
-2. Cópialos a `aportes-comunidad/soluciones-retos/tu-usuario/semana-00/` con un comentario explicando qué causaba la falla.
-3. Envía tu **Pull Request** siguiendo la guía de [`CONTRIBUTING.md`](../../CONTRIBUTING.md) para subir de rango en [`ASISTENTES.md`](../../ASISTENTES.md).
 
+Sigue la [guía paso a paso para entregar retos](../../aportes-comunidad/soluciones-retos/README.md). Allí se explica cómo copiar y corregir los retos, verificarlos y abrir el Pull Request sin modificar estos archivos originales. El [ranking de asistentes](../../ASISTENTES.md) muestra el progreso.
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 00](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 01 ➡️](../../semana-01-arquitectura/README.md)
+
+</div>

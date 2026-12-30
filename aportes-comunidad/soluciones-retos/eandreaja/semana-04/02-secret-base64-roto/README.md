@@ -1,4 +1,4 @@
-# Reto 02: Secret con referencia rota
+# ![Reto 02: Secret con referencia rota](../../../../../recursos/titulos/readme-reto-02-secret-con-referencia-rota-46a6f7cfb5.svg)
 
 ## Síntoma
 

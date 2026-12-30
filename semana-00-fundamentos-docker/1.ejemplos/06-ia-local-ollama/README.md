@@ -1,4 +1,6 @@
-# 🤖 Ejemplo 06: IA Local en Docker con Ollama (Asistente DevOps sin GPU)
+# ![🤖 Ejemplo 06: IA Local en Docker con Ollama (Asistente DevOps sin GPU)](../../../recursos/titulos/readme-ejemplo-06-ia-local-en-docker-con-ollama-a-237eaacd33.svg)
+
+> 🧭 **Navegación:** ⬅️ [Ejemplo 05](../05-registro-imagenes-harbor/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Siguiente: Retos Rotos ➡️](../../2.reto-roto/README.md)
 
 En este laboratorio vas a correr un **modelo de lenguaje (LLM) dentro de un contenedor Docker**, usando solo la CPU, sin instalar Python, CUDA ni drivers de GPU. Luego crearás tu propio asistente **`devops-mini`** especializado en Linux, Docker y Kubernetes, y lo consultarás por terminal y por su **API REST**.
 
@@ -127,7 +129,7 @@ docker exec -i ollama ollama create devops-mini -f /dev/stdin \
 ```
 
 <details>
-<summary>💡 Alternativa: copiar el archivo dentro del contenedor con <code>docker cp</code></summary>
+<summary><img src="../../../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;💡 Alternativa: copiar el archivo dentro del contenedor con <code>docker cp</code></summary>
 
 ```bash
 docker cp semana-00-fundamentos-docker/1.ejemplos/06-ia-local-ollama/Modelfile ollama:/tmp/Modelfile
@@ -311,3 +313,11 @@ docker rmi ollama/ollama
 | `OOMKilled: true` | Estado `OOMKilled` en `kubectl describe pod`. |
 
 > ☸️ En las próximas semanas verás estos conceptos en YAML; por ahora, quédate con la idea de que **Kubernetes declara lo mismo que hoy escribiste con flags de `docker run`**.
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplo 05](../05-registro-imagenes-harbor/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Siguiente: Retos Rotos ➡️](../../2.reto-roto/README.md)
+
+</div>

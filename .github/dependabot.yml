@@ -7,3 +7,32 @@ updates:
     labels:
       - "dependencies"
       - "security"
+
+  - package-ecosystem: "pip"
+    directories:
+      - "/proyecto-final/app/caja"
+      - "/scripts/ci/python"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "security"
+
+  - package-ecosystem: "docker"
+    directory: "/scripts/ci/git"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "security"
+
+  - package-ecosystem: "docker"
+    directories:
+      - "/proyecto-final/app/caja"
+      - "/proyecto-final/app/barista"
+      - "/proyecto-final/app/mostrador"
+    schedule:
+      interval: "weekly"
+    labels:
+      - "dependencies"
+      - "security"

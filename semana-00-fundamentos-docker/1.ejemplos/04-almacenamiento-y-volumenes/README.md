@@ -1,4 +1,6 @@
-# 💾 Ejemplo 04: Almacenamiento y Volúmenes en Docker
+# ![💾 Ejemplo 04: Almacenamiento y Volúmenes en Docker](../../../recursos/titulos/readme-ejemplo-04-almacenamiento-y-vol-menes-en-d-d9e6cf34ab.svg)
+
+> 🧭 **Navegación:** ⬅️ [Ejemplo 03](../03-redes-comunicacion-contenedores/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 05 ➡️](../05-registro-imagenes-harbor/README.md)
 
 En este laboratorio aprenderás la diferencia crítica entre el **almacenamiento efímero** de un contenedor y el **almacenamiento persistente** con **Named Volumes** y **Bind Mounts**.
 
@@ -23,6 +25,10 @@ flowchart TD
     style S0_L4_E fill:#dc2626,color:#fff
     style S0_L4_NV fill:#16a34a,color:#fff
     style S0_L4_BM fill:#7c3aed,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
 ```
 
 ---
@@ -77,7 +83,9 @@ docker rm -f test-efimero
 
 Los **Named Volumes** son administrados por el Docker Engine en una zona aislada y segura del disco del host.
 
-1. Crea el volumen dedicado:
+1. Comprueba con `docker volume ls` que `datos-tintos` no exista. Si ya existe, elige otro nombre y sustitúyelo en todos los comandos; `docker volume create` reutiliza un volumen existente.
+
+   Crea el volumen dedicado:
    ```bash
    docker volume create datos-tintos
    ```
@@ -132,17 +140,18 @@ docker rm -f carrito-2
 
 Un **Bind Mount** conecta directamente una carpeta de tu máquina anfitrión (Host) con una ruta dentro del contenedor. Es ideal para desarrollo local.
 
-1. Crea una carpeta local en tu máquina y dale permisos de escritura para el usuario sin privilegios del contenedor (`appuser`, UID 10001):
+1. Desde la raíz del repositorio y con un usuario sin privilegios, crea una carpeta nueva y exclusiva para esta práctica. `mktemp` no reutiliza una carpeta existente. En este experimento el contenedor se ejecuta con el UID y GID de tu usuario para poder escribir en ella sin abrir permisos a otros usuarios:
    ```bash
-   mkdir -p ./mis-datos-locales
-   chmod 777 ./mis-datos-locales
+   DATOS_LOCALES="$(mktemp -d "$(pwd)/kubecafe-ventas.XXXXXX")"
+   printf '%s\n' "$DATOS_LOCALES"
    ```
 
-2. Corre el contenedor montando esa carpeta usando ruta absoluta con `$(pwd)`:
+2. Corre el contenedor montando esa carpeta:
    ```bash
    docker run -d -p 8080:8080 \
      --name carrito-bind \
-     -v "$(pwd)/mis-datos-locales:/app/datos" \
+     --user "$(id -u):$(id -g)" \
+     -v "$DATOS_LOCALES:/app/datos" \
      app-ventas:v1.0
    ```
 
@@ -153,10 +162,11 @@ Un **Bind Mount** conecta directamente una carpeta de tu máquina anfitrión (Ho
 
 4. Inspecciona el archivo directamente desde tu propia máquina:
    ```bash
-   cat ./mis-datos-locales/ventas.json
+   cat "$DATOS_LOCALES/ventas.json"
    ```
    ✨ **¡Magia!** El archivo existe en tu disco local. Si editas `ventas.json` desde tu editor de código o terminal, el contenedor verá el cambio en tiempo real.
 
+   Mantén la misma terminal para la limpieza. Si el montaje no permite escribir, revisa los permisos y la configuración de archivos compartidos de Docker Desktop; no abras los permisos de una carpeta existente.
 ---
 
 ### 🧪 Experimento 4: Auditoría de Seguridad con Trivy (CLI)
@@ -174,16 +184,27 @@ trivy config semana-00-fundamentos-docker/1.ejemplos/04-almacenamiento-y-volumen
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL app-ventas:v1.0
 ```
 
-> 🛡️ **Resultado esperado:** La imagen reportará **0 vulnerabilidades de severidad alta o crítica**. Al separar los datos en volúmenes y mantener la imagen inmutable y limpia, tu aplicación cumple con los estándares para Kubernetes. Consulta la [Guía de Seguridad con Trivy](../../../recursos/guia-trivy-seguridad.md).
+> 🛡️ **Resultado esperado:** Trivy muestra las vulnerabilidades conocidas y los hallazgos de configuración que detecte. El número depende de la imagen y de la base de datos de Trivy; revisa cada resultado antes de decidir cómo corregirlo. Separar los datos de la imagen no garantiza por sí solo su seguridad. Consulta la [Guía de Seguridad con Trivy](../../../recursos/guia-trivy-seguridad.md).
 
 ---
 
 ### Limpieza Final
+
+Detén y elimina el contenedor de esta práctica:
+
 ```bash
 docker rm -f carrito-bind
-docker volume rm datos-tintos
-rm -rf ./mis-datos-locales
 ```
+
+**Opcional: eliminar datos.** Ejecuta el siguiente bloque solo si el volumen y la carpeta son los que creaste para esta práctica y ya no necesitas sus datos. Conserva la ruta impresa en el paso 1: si abriste otra terminal, identifica y revisa esa carpeta antes de limpiar.
+
+```bash
+docker volume rm datos-tintos
+rm "${DATOS_LOCALES:?Identifica la carpeta de la práctica}/ventas.json"
+rmdir "${DATOS_LOCALES:?Identifica la carpeta de la práctica}"
+```
+
+`rmdir` solo elimina la carpeta si está vacía; si contiene otros archivos, revísalos antes de actuar. Si no registraste una venta, omite el comando `rm`.
 
 ---
 
@@ -195,3 +216,11 @@ rm -rf ./mis-datos-locales
 | **Bind Mount (`-v $(pwd):/cont`)** | **`hostPath`** | Monta una carpeta del nodo físico en el Pod (usado en DaemonSets y Kind). |
 | **Named Volume (`docker volume`)** | **`PersistentVolume (PV)` + `PVC`** | Almacenamiento desacoplado del ciclo de vida del Pod (disco en la nube: AWS EBS, Azure Disk, NFS, etc.). |
 | Docker Volume Driver | **`StorageClass` + CSI** | Aprovisiona discos automáticamente cuando un Pod lo solicita. |
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplo 03](../03-redes-comunicacion-contenedores/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 05 ➡️](../05-registro-imagenes-harbor/README.md)
+
+</div>

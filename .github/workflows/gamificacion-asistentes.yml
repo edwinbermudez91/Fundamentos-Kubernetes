@@ -8,6 +8,12 @@ on:
       - 'asistentes.json'
       - 'ASISTENTES.md'
       - 'scripts/generar-asistentes.js'
+      - 'scripts/evaluacion/**'
+      - 'scripts/bonus-comunidad.js'
+      - '.github/bonus-verificados.json'
+      - 'proyecto-final/scripts/schemas/**'
+      - 'proyecto-final/scripts/verificar-proyecto-final.sh'
+      - 'proyecto-final/chart/kubecafe-express/**'
   workflow_dispatch:
     inputs:
       pr_number:
@@ -15,9 +21,7 @@ on:
         required: false
         type: string
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 concurrency:
   group: write-main
@@ -25,8 +29,14 @@ concurrency:
 
 jobs:
   actualizar-rango:
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
     name: Evaluar Ejercicios y Actualizar Ranking en ASISTENTES.md
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
+    if: >-
+      github.repository == 'edwinbermudez91/Fundamentos-Kubernetes' &&
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]'))
     runs-on: ubuntu-24.04
     steps:
       - name: 📥 Clonar repositorio
@@ -34,6 +44,15 @@ jobs:
         with:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Preparar validación de YAML, capturas y Helm
+        run: |
+          bash scripts/ci/python/instalar.sh
+          helm version --short
 
       - name: 🎖️ Evaluar ejercicios completados y actualizar ranking
         id: calcular
@@ -44,13 +63,16 @@ jobs:
           script: |
             const fs = require('fs');
             const {
+              CHALLENGE_VALIDATORS,
               INSTRUCTORS,
               cleanLinkedin,
+              sanitizeText,
               discoverOfficialChallenges,
               evaluateUserProgress,
               syncAllFiles
             } = require('./scripts/generar-asistentes.js');
 
+            await require('./scripts/bonus-comunidad').actualizar(github, 'aportes-comunidad/soluciones-retos');
             let pr = null;
             const inputPrNum = (process.env.INPUT_PR_NUMBER || '').trim();
 
@@ -125,14 +147,15 @@ jobs:
                 if (parts.length >= 6) {
                   const nameMatch = (parts[1] + ' ' + parts[2]).match(/\*\*(.+?)\*\*/);
                   const linkedinMatch = line.match(/linkedin\.com\/[^\s)"]+/i);
+                  const safeTitle = sanitizeText(pr.title.replace(/\|/g, ''));
                   manualEntry = {
                     github: user,
-                    nombre: nameMatch ? nameMatch[1].trim() : user,
-                    rol: parts[2] || 'Tripulante de la Comunidad',
+                    nombre: sanitizeText(nameMatch ? nameMatch[1].trim() : user) || user,
+                    rol: sanitizeText(parts[2] || 'Tripulante de la Comunidad') || 'Tripulante de la Comunidad',
                     linkedin: linkedinMatch ? cleanLinkedin('https://' + linkedinMatch[0]) : '',
                     redes: [],
                     rango: '⛵ Marinero',
-                    motivacion: parts[parts.length - 2] || `Aporte en PR #${pr.number}: ${pr.title.replace(/\|/g, '')}`
+                    motivacion: sanitizeText(parts[parts.length - 2] || '') || `Aporte en PR #${pr.number}: ${safeTitle}`
                   };
                 }
               }
@@ -143,12 +166,12 @@ jobs:
               data.push(
                 manualEntry || {
                   github: user,
-                  nombre: pr.user.name || user,
+                  nombre: sanitizeText(pr.user.name || user) || user,
                   rol: 'Tripulante de la Comunidad',
                   linkedin: '',
                   redes: [],
                   rango: '⛵ Marinero',
-                  motivacion: `Aporte en PR #${pr.number}: ${pr.title.replace(/\|/g, '')}`
+                  motivacion: `Aporte en PR #${pr.number}: ${sanitizeText(pr.title.replace(/\|/g, ''))}`
                 }
               );
             }
@@ -166,11 +189,17 @@ jobs:
               .map(r => {
                 const earnedXp = r.solvedCount * 10;
                 const bitacoraNote = r.hasBitacora ? ' • 📔 *Bitácora incluida*' : '';
+                const validators = CHALLENGE_VALIDATORS[r.weekKey];
+                const exerciseDetails = validators
+                  ? validators
+                      .map(v => `  - ${(r.solvedNums || []).includes(v.id) ? '✅' : '❌'} \`${v.name}\``)
+                      .join('\n')
+                  : '';
                 if (r.isComplete) {
-                  return `- ✅ **${r.weekKey}:** \`${r.solvedCount}/${r.totalExpected} retos validados\` *(¡Semana 100% completada! +${earnedXp} XP${bitacoraNote})*`;
+                  return `- ✅ **${r.weekKey}:** \`${r.solvedCount}/${r.totalExpected} retos validados\` *(¡Semana 100% completada! +${earnedXp} XP${bitacoraNote})*${exerciseDetails ? `\n${exerciseDetails}` : ''}`;
                 }
                 if (r.solvedCount > 0) {
-                  return `- ⏳ **${r.weekKey}:** \`${r.solvedCount}/${r.totalExpected} retos validados\` *(+${earnedXp} XP${bitacoraNote} — Faltan por resolver/corregir: ${r.missingNums.join(', ')})*`;
+                  return `- ⏳ **${r.weekKey}:** \`${r.solvedCount}/${r.totalExpected} retos validados\` *(+${earnedXp} XP${bitacoraNote} — Faltan por resolver/corregir: ${r.missingNums.join(', ')})*${exerciseDetails ? `\n${exerciseDetails}` : ''}`;
                 }
                 return `- 📔 **${r.weekKey}:** *Bitácora semanal registrada en tu Portafolio*`;
               });
@@ -195,9 +224,16 @@ jobs:
             core.setOutput('report', reportMarkdown);
             core.setOutput('missing_bitacora_week', latestMissingBitacora);
 
+      - name: Obtener token temporal de publicación
+        id: bot_app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
       - name: 💾 Guardar cambios en el repositorio
-        if: steps.calcular.outputs.has_updates == 'true'
         env:
+          GH_TOKEN: ${{ steps.bot_app.outputs.token }}
           GH_USER: ${{ steps.calcular.outputs.user }}
           POINTS: ${{ steps.calcular.outputs.points }}
           NEW_RANK: ${{ steps.calcular.outputs.new_rank }}
@@ -205,9 +241,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add aportes-comunidad/soluciones-retos/ asistentes.json ASISTENTES.md README.md
+          git add .github/bonus-verificados.json aportes-comunidad/soluciones-retos/ asistentes.json ASISTENTES.md README.md recursos/insignias/
           if ! git diff --staged --quiet; then
             git commit -m "chore(gamificacion): actualizar puntaje y portafolio de @${GH_USER} (${POINTS:-10} XP - ${NEW_RANK}) [skip ci]"
+            : "${GH_TOKEN:?Falta el token temporal de la GitHub App}"
+            gh auth setup-git
             git pull --rebase origin "${DEFAULT_BRANCH}"
             git push origin HEAD:"${DEFAULT_BRANCH}"
           fi

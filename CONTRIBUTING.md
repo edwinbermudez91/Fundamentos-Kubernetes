@@ -1,209 +1,88 @@
-# 🤝 Guía de la Comunidad: Cómo Contribuir y Dar tus Primeros Pasos en Fundamentos-Kubernetes
+# 🤝 Guía de la Comunidad: Cómo Contribuir en Fundamentos-Kubernetes
+
+> 🏠 [Inicio](./README.md) · 🤝 [Aportes de la comunidad](./aportes-comunidad/README.md) · 🏆 [Entregar Retos](./aportes-comunidad/soluciones-retos/README.md) · 👥 [Ranking (`ASISTENTES.md`)](./ASISTENTES.md) · 🎓 [Certificados](./certificados/README.md) · 🧰 [Recursos](./recursos/README.md)
 
 <div align="center">
 
-[![Registrarme en 30 seg](https://img.shields.io/badge/⛵_Registrarme_en_ASISTENTES-2ea44f?style=for-the-badge&logo=github)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=registro-asistente.yml)
-[![Llenar Bitácora (+10 XP)](https://img.shields.io/badge/📔_Bitácora_y_Portafolio_(+10_XP)-8B5CF6?style=for-the-badge&logo=github)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml)
-[![Sincronizar Fork](https://img.shields.io/badge/🔄_Cómo_Sincronizar_tu_Fork-00C7B7?style=for-the-badge&logo=git&logoColor=white)](./recursos/como-sincronizar-tu-fork.md)
-[![Ver Ranking](https://img.shields.io/badge/🏆_Ranking_y_Portafolios-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white)](./ASISTENTES.md)
+[![Registrarme en 30 seg](./recursos/insignias/botones/btn-registro.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=registro-asistente.yml)
+[![Llenar Bitácora (+10 XP)](./recursos/insignias/botones/btn-bitacora.svg)](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml)
+[![Sincronizar Fork](./recursos/insignias/botones/doc-sync-fork.svg)](./recursos/como-sincronizar-tu-fork.md)
+[![Ver Ranking](./recursos/insignias/botones/btn-insignias.svg)](./ASISTENTES.md)
 
 </div>
 
-¡Qué alegría que quieras aportar! Aquí **cualquier mejora cuenta**: desde agregar tu nombre a la lista de asistentes hasta resolver un reto técnico de Kubernetes.
-
-Si es tu primera vez usando **Git** o haciendo un **Pull Request (PR)** en GitHub, ¡respira tranquilo! Esta guía está diseñada paso a paso para que no te pierdas y aprendas haciendo.
-
-> [!IMPORTANT]
-> 🇨🇴 **Capítulo Oficial Cloud Native Medellín (CNCF):**  
-> Antes de empezar, asegúrate de estar registrado en la comunidad oficial de [**Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r) para enterarte de próximos meetups presenciales, talleres prácticos y noticias del ecosistema.
+Aquí **cualquier aporte cuenta**: registrarte en el Muro, resolver retos rotos, documentar tu bitácora o compartir trucos.  
+🇨🇴 **Comunidad oficial:** únete a [**Cloud Native Medellín (CNCF)**](https://ocgroups.dev/cncf/group/2majk4r).
 
 ---
 
-## 🎯 4 Formas Fáciles de Empezar Hoy Mismo
+## 🎯 4 Formas de Contribuir
 
-1. **Regístrate en el Muro de Asistentes ([`ASISTENTES.md`](./ASISTENTES.md)):** Puedes hacerlo en 30 segundos usando nuestro **[⛵ Formulario Visual de Registro](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=registro-asistente.yml)** (¡el bot agregará tu foto y tus datos automáticamente sin errores!) o agregando tus datos en [`asistentes.json`](./asistentes.json) vía Pull Request. ¡Con este paso zarpas con **+10 XP**!
-2. **Solucionar un "Reto Roto" (+10 XP por reto):** En cada semana encontrarás una carpeta `2.reto-roto/` con manifiestos YAML o Dockerfiles que fallan a propósito.
-   * ⚠️ **Regla de oro:** ¡Nunca modifiques los archivos originales de `2.reto-roto/`!
-   * Crea una carpeta personal: `aportes-comunidad/soluciones-retos/<tu-usuario-github>/semana-XX/` y pega allí tu archivo corregido con comentarios `#` explicando el error y la solución.
-3. **Registrar tu Bitácora Semanal y Construir tu Portafolio (+10 XP Bonus):** Documenta lo que aprendiste cada semana en 1 minuto usando el **[📔 Formulario Visual de Bitácora Semanal](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml)** (o copiando [`PLANTILLA-BITACORA.md`](./aportes-comunidad/soluciones-retos/PLANTILLA-BITACORA.md) como `bitacora.md`). El bot generará tu **Portafolio Profesional** con **Banner SVG**, **insignias hexagonales KubeCafé**, enlace directo `🎓 Portafolio` en el **README principal** (Podio Top 5) y texto listo para **LinkedIn** etiquetando a `@Cloud Native Colombia (Armenia, Bogota, Cali, Medellin)` (ver [`recursos/portafolio-y-badges.md`](./recursos/portafolio-y-badges.md)).
-4. **Compartir trucos o apuntes:** ¿Descubriste un comando útil o un alias genial? Agrégalo en [`aportes-comunidad/cheatsheets/`](./aportes-comunidad/cheatsheets) y revisa nuestra [**⚡ Guía Shell DX para Kubernetes (`recursos/guia-shell-dx-kubernetes.md`)**](./recursos/guia-shell-dx-kubernetes.md) y la [**🔄 Guía para Mantener tu Fork Sincronizado (`recursos/como-sincronizar-tu-fork.md`)**](./recursos/como-sincronizar-tu-fork.md).
+| Acción | Cómo hacerlo | Puntos |
+| :--- | :--- | :-: |
+| **1. Regístrate** | Usa el [Formulario Visual](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=registro-asistente.yml) *(sin Git)*. | **`+10 XP`** |
+| **2. Resuelve Retos Rotos** | Empieza por la semana 00 en [Aportes de la comunidad](./aportes-comunidad/README.md). | **`+10 XP` c/u** |
+| **3. Bitácora Semanal** | Usa el [Formulario de Bitácora](https://github.com/edwinbermudez91/Fundamentos-Kubernetes/issues/new?template=bitacora-semanal.yml) o copia [`PLANTILLA-BITACORA.md`](./aportes-comunidad/soluciones-retos/PLANTILLA-BITACORA.md). | **`+10 XP`** |
+| **4. Comparte Cheatsheets** | Comparte tus apuntes en tu carpeta personal y consulta las [cheatsheets de la comunidad](./aportes-comunidad/cheatsheets/). | **Comunidad** |
 
-> [!TIP]
-> **🤖 Gamificación Automática (+XP y Rangos):** ¡No te preocupes por cambiar tu rango a mano! Nuestro bot de GitHub Actions valida tus soluciones y bitácoras, suma tus XP y actualiza tu medalla en [`ASISTENTES.md`](./ASISTENTES.md):
-> * **+10 XP** por registro inicial • **+10 XP** por cada reto roto validado • **+10 XP Bonus** por cada bitácora semanal.
-> * ⛵ **Marinero (Bronce):** Registro inicial (`10 XP` base).
-> * 🧭 **Timonel K8s (Plata):** **2+ Semanas** completadas al 100%.
-> * ⚓ **Capitán K8s (Oro):** **7 Semanas** completadas al 100% + proyecto final.
+<details>
+<summary><img src="./recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🏆 Ver rangos automáticos, XP y certificados</b></summary>
+<br>
+
+El bot de GitHub Actions valida tus PRs y actualiza tu rango automáticamente en [`ASISTENTES.md`](./ASISTENTES.md):
+
+| Rango / Insignia | Requisito | XP |
+| :--- | :--- | :-: |
+| ⛵ **Marinero (Bronce)** | Registro inicial | **`10 XP`** |
+| 🧭 **Timonel K8s (Plata)** | 2+ semanas completadas al 100% | variable |
+| ⚓ **Capitán K8s (Oro)** | 7 semanas completas (32 retos) | **`330 XP`** *(+70 con bitácoras)* |
+| 🎓 **Arquitecto K8s** | [Proyecto Final](./proyecto-final/README.md) aprobado con bitácora | **`+250 XP`** |
+| 🏆 **Almirante K8s (Élite)** | 7 semanas + Proyecto Final + Bonus | **`1.000 XP`** |
+
+Al completar los **32 retos** (semanas `00`–`06`) obtienes tu [**Certificado PDF con QR**](./certificados/README.md) previa aprobación del organizador.
+
+</details>
 
 ---
 
-## 🚀 El Paso a Paso Ilustrado: Cómo Enviar tus Cambios (Pull Request)
+## 🚀 Entrega de retos
+
+Empieza por la **semana 00** y continúa en orden, entregando una semana por pull request. El índice de aportes te lleva a la guía de entrega y a los demás recursos de la comunidad.
+
+**[Ir a Aportes de la comunidad](./aportes-comunidad/README.md)**
+
+---
+
+## 🎨 Estándar de diagramas Mermaid
+
+Para que todos los diagramas del curso sean fáciles de leer tanto en tema claro como oscuro, todo bloque `flowchart` o `graph` debe incluir **`linkStyle`** con **`stroke-width:2.5px`** y nuestra paleta semántica:
+
+| Color | Código Hex | Uso recomendado |
+| :--- | :---: | :--- |
+| 🔵 **Azul Kubernetes** | `#38BDF8` | Flujo principal / entrada / API |
+| 🟢 **Verde esmeralda** | `#10B981` | Éxito / `Ready` / permitido / tráfico OK |
+| 🟡 **Ámbar** | `#F59E0B` | Decisión / advertencia / capa intermedia |
+| 🟠 **Naranja** | `#F97316` | Build / despliegue / alternativa |
+| 🟣 **Púrpura** | `#A855F7` | Seguridad / RBAC / observabilidad / nube |
+| 🩵 **Cian** | `#22D3EE` | Datos / almacenamiento / caché |
+| 🩷 **Rosa** | `#EC4899` | Integraciones / eventos adicionales |
+| 🔴 **Rojo** | `#EF4444` | Error / bloqueo / tráfico denegado |
 
 ```mermaid
-flowchart TD
-    A["1. Fork en GitHub\n(Creas tu copia en la nube)"] --> B["2. Clone en tu terminal\n(Descargas la copia a tu computador)"]
-    B --> C["3. Crear una Rama (Branch)\n(Creas tu espacio de trabajo de la semana)"]
-    C --> D["4. Haces tus cambios y guardas\n(git add . + git commit -m '...')"]
-    D --> E["5. Subes a tu GitHub\n(git push origin tu-rama)"]
-    E --> F["6. Abres el Pull Request en GitHub\n(Solicitas que revisen e integren tus cambios)"]
+flowchart LR
+    A["Cliente"] -->|"Petición"| B["Servicio"]
+    B -->|"OK"| C["Pod Ready"]
+    B -->|"Bloqueado"| D["Error 403"]
 
-    style A fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#000
-    style B fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
-    style C fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#000
-    style D fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000
-    style E fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
-    style F fill:#e0f2f1,stroke:#00796b,stroke-width:2px,color:#000
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#EF4444,stroke-width:2.5px
 ```
 
 ---
 
-### Paso 1: Haz un "Fork" (Tu copia en la nube)
-1. Entra en tu navegador a la página principal del proyecto: [**edwinbermudez91/Fundamentos-Kubernetes**](https://github.com/edwinbermudez91/Fundamentos-Kubernetes).
-2. Arriba a la derecha, haz clic en el botón que dice **Fork**.
-3. Haz clic en **Create fork**. Ahora tendrás tu propia copia idéntica del repositorio en tu cuenta personal de GitHub.
+<div align="center">
 
----
+⬅️ [Volver al inicio](./README.md) · 🏆 [Entregar Retos](./aportes-comunidad/soluciones-retos/README.md) · 👥 [Ranking](./ASISTENTES.md) · 🎓 [Certificados](./certificados/README.md)
 
-### Paso 2: Descarga tu copia a tu computador (Clone)
-Abre la terminal de tu computador y ejecuta estos comandos (reemplaza `TU-USUARIO` por tu nombre de usuario en GitHub):
-
-```bash
-git clone https://github.com/TU-USUARIO/Fundamentos-Kubernetes.git
-cd Fundamentos-Kubernetes
-```
-
-*(Esto solo lo haces la primera vez que descargas el proyecto).*
-
----
-
-### Paso 3: Crea una rama nueva para tu trabajo (Branch)
-Una **rama** (*branch*) es una línea de trabajo independiente para no mezclar tus experimentos con la rama principal (`main`).
-
-> [!TIP]
-> **La regla de oro para no confundirte:**  
-> Nombra tu rama usando siempre tu **usuario de GitHub** seguido de la semana:  
-> `TU-USUARIO/semana-XX`  
-> *(Por ejemplo, si tu usuario en GitHub es `carlos-dev`, tu rama será `carlos-dev/semana-01`). Esto evita colisiones y hace que tus aportes sean facilísimos de identificar.*
-
-```bash
-git checkout -b TU-USUARIO/semana-01
-```
-
-#### 📁 Crea tu carpeta personal y copia allí los retos (¡sin tocar los originales!)
-Trabaja **siempre** dentro de `aportes-comunidad/soluciones-retos/TU-USUARIO/semana-XX/`:
-
-```bash
-mkdir -p aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01
-cp semana-01-arquitectura/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/TU-USUARIO/semana-01/
-```
-
----
-
-### Paso 4: Valida y guarda tus cambios (`verificar-reto.sh`, `git add` y `git commit`)
-
-Cuando edites los archivos **dentro de `aportes-comunidad/soluciones-retos/TU-USUARIO/semana-XX/`** en VS Code y los guardes (`Cmd + S` o `Ctrl + S`), los cambios están en tu disco, pero Git todavía no los ha registrado en su historia oficial.
-
-#### 0. Valida tus retos localmente antes de subirlos (recomendado):
-```bash
-./scripts/verificar-reto.sh TU-USUARIO
-```
-* **¿Qué hace?** Verifica sintaxis YAML, comprueba que no hayas tocado archivos protegidos fuera de tu carpeta y te muestra localmente el resultado (`✅ OK` / `❌ FAIL`) antes de abrir el Pull Request.
-
-Para guardarlos en Git, ejecutas dos comandos:
-
-#### 1. Prepara **solo** tu carpeta personal:
-```bash
-git add aportes-comunidad/soluciones-retos/TU-USUARIO/
-```
-* **¿Qué hace?** Agrega únicamente tus soluciones en `aportes-comunidad/soluciones-retos/TU-USUARIO/` y evita subir por accidente cambios en los archivos originales de `2.reto-roto/`. Verifica con `git status` que no hayas modificado nada fuera de tu carpeta.
-
-> [!WARNING]
-> **🤖 Validación Automática en tu Pull Request:**  
-> Al abrir tu PR, nuestro bot evaluará cada reto automáticamente y publicará una tabla con el estado (`✅ OK` / `❌ FAIL`).  
-> Si modificas por error archivos protegidos como `ASISTENTES.md`, `README.md` o `asistentes.json`, el check fallará para evitar conflictos de merge (el bot los actualiza solo después del merge).
-
-#### 2. Sella y titula tu paquete:
-```bash
-git commit -m "Tu mensaje descriptivo aquí"
-```
-
-> [!IMPORTANT]
-> **¿El mensaje entre comillas debe ser exactamente ese texto?**  
-> **¡NO! Es solo un ejemplo.** El texto entre comillas es un mensaje libre donde tú describes brevemente lo que hiciste. Piensa en él como el asunto de un correo.
-
-#### 📋 Tabla oficial: Ramas y mensajes para cada semana:
-
-| Momento / Semana | Comando para crear tu rama (Usa tu usuario) | Comando de guardado (`commit`) con mensaje de ejemplo |
-| :--- | :--- | :--- |
-| **Registro inicial** | `git checkout -b TU-USUARIO/registro` | `git commit -m "Me registro como Marinero en ASISTENTES.md"` |
-| **Semana 00 (Docker)** | `git checkout -b TU-USUARIO/semana-00` | `git commit -m "Solución al reto roto de Dockerfile semana 0"` |
-| **Semana 01 (Pods)** | `git checkout -b TU-USUARIO/semana-01` | `git commit -m "Corrige error de imagen del pod rebelde semana 1"` |
-| **Semana 02 (Deployments)**| `git checkout -b TU-USUARIO/semana-02` | `git commit -m "Solución al reto de réplicas y deployments semana 2"` |
-| **Semana 03 (Redes)** | `git checkout -b TU-USUARIO/semana-03` | `git commit -m "Configura Service ClusterIP y Gateway API semana 3"` |
-| **Semana 04 (Almacenamiento)**| `git checkout -b TU-USUARIO/semana-04` | `git commit -m "Solución de ConfigMaps y PVC persistente semana 4"` |
-| **Semana 05 (Seguridad/Probes)**| `git checkout -b TU-USUARIO/semana-05` | `git commit -m "Ajuste de sondas de salud livenessProbe semana 5"` |
-| **Semana 06 (Helm/Proyecto)**| `git checkout -b TU-USUARIO/semana-06`| `git commit -m "Despliegue de Chart de Helm del proyecto final"` |
-| **Aporte de Cheatsheet** | `git checkout -b TU-USUARIO/cheatsheet` | `git commit -m "Agrega alias útiles para kubectl logs en cheatsheet"` |
-
----
-
-### Paso 5: Sube los cambios a tu GitHub (`git push`)
-Envía la rama con tus cambios guardados desde tu computador hacia tu repositorio en la nube de GitHub:
-
-```bash
-git push origin TU-USUARIO/semana-01
-```
-*(Usa el mismo nombre de rama que creaste en el Paso 3).*
-
----
-
-### Paso 6: Abre el Pull Request (PR) en GitHub
-1. Abre tu navegador y entra a tu repositorio en GitHub: `https://github.com/TU-USUARIO/Fundamentos-Kubernetes`.
-2. Verás una franja amarilla arriba que dice que tu rama tiene cambios recientes, con un botón verde que dice **"Compare & pull request"**. Haz clic en él.
-3. Escribe un título breve (por ejemplo: *"Solución al reto de la semana 01 - @tu-usuario"*).
-4. Haz clic en el botón verde **"Create pull request"**.
-
-¡Listo! 🎉 En ese momento:
-1. El bot de Cloud Native Medellín te dará la bienvenida automáticamente en los comentarios.
-2. Un facilitador o mentor revisará tu aporte.
-3. En cuanto hagan **Merge**, el bot de gamificación te ascenderá de rango automáticamente en [`ASISTENTES.md`](./ASISTENTES.md).
-
----
-
-## ❓ Preguntas Frecuentes de la Comunidad
-
-<details>
-<summary><b>1. ¿Tengo que hacer Fork y Clone cada semana?</b></summary>
-<br>
-
-**¡No!** El *Fork* y el *Clone* (Pasos 1 y 2) se hacen **una sola vez** al inicio del workshop.  
-En las semanas siguientes (Semana 2, 3, 4, etc.) solo tienes que:
-1. Volver a la rama principal: `git checkout main`
-2. Traer los cambios nuevos del curso (ver pregunta 2 abajo).
-3. Crear tu nueva rama para esa semana: `git checkout -b TU-USUARIO/semana-02`
-4. Copiar los retos a tu carpeta `aportes-comunidad/soluciones-retos/TU-USUARIO/semana-02/`, resolverlos, ejecutar `git add aportes-comunidad/soluciones-retos/TU-USUARIO/`, `git commit -m "..."`, `git push` y abrir el PR.
-</details>
-
-<details>
-<summary><b>2. ¿Cómo descargo los nuevos ejercicios que el profesor suba al repositorio original?</b></summary>
-<br>
-
-A medida que avancen las semanas, el repositorio principal tendrá nuevos ejemplos y retos. Para traerlos a tu copia:
-1. Entra a tu repositorio en GitHub desde el navegador: `https://github.com/TU-USUARIO/Fundamentos-Kubernetes`.
-2. Verás un botón debajo del botón verde de código que dice **"Sync fork"**.
-3. Haz clic en **"Sync fork"** y luego en **"Update branch"**.
-4. En la terminal de tu computador ejecuta:
-   ```bash
-   git checkout main
-   git pull origin main
-   ```
-¡Y listo! Tu computador tendrá todos los archivos y retos nuevos listos para practicar.
-</details>
-
-<details>
-<summary><b>3. ¿Qué pasa si me equivoco en un archivo o cometo un error?</b></summary>
-<br>
-
-¡Absolutamente nada malo! **Este repositorio está hecho para romper cosas sin miedo y aprender.**  
-Si algo no te cuadra o no compila, déjalo en el PR y pide ayuda en los comentarios; los mentores de la comunidad te guiarán con gusto.
-</details>
+</div>

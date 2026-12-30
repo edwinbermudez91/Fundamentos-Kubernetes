@@ -1,4 +1,6 @@
-# 💥 Retos Rotos de la Semana 02: Deployments y Réplicas
+# ![💥 Retos Rotos de la Semana 02: Deployments y Réplicas](../../recursos/titulos/readme-retos-rotos-de-la-semana-02-deployments-y-7037a3751a.svg)
+
+> 🧭 **Navegación:** ⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 02](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 03 ➡️](../../semana-03-services-gateway/README.md)
 
 ¡Bienvenido al laboratorio de investigación de incidentes de la **Semana 02**! Aquí aprenderás a depurar los **4 fallos y trampas más comunes** que ocurren al declarar y actualizar Deployments en Kubernetes.
 
@@ -19,6 +21,8 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. Sustituye `NOMBRE_DEPLOYMENT` en los comandos de diagnóstico por el nombre real del Deployment.
+
 1. **Investiga el error en tu clúster local:**
    Aplica cada archivo para reproducir el fallo:
    ```bash
@@ -27,16 +31,14 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
 2. **Usa tus herramientas de diagnóstico:**
    - Lee el mensaje de error inmediato que arroja la terminal.
    - `kubectl get deployments,replicasets,pods`
-   - `kubectl describe deployment <nombre>`
-   - `kubectl rollout status deployment <nombre>`
-3. **Copia los 4 archivos a tu carpeta personal:**
-   ```bash
-   mkdir -p aportes-comunidad/soluciones-retos/<tu-usuario-github>/semana-02
-   cp semana-02-deployments/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/<tu-usuario-github>/semana-02/
-   ```
-4. **Corrige los archivos dentro de tu carpeta:**
-   - Mantén los mismos nombres de archivo (`01-deployment-selector-roto.yaml`, `02-...`, `03-...`, `04-...`).
-   - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
-5. **Envía tu Pull Request:**
-   Sigue los pasos del [Manual de la Comunidad](../../aportes-comunidad/README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
+   - `kubectl describe deployment NOMBRE_DEPLOYMENT`
+   - `kubectl rollout status deployment NOMBRE_DEPLOYMENT`
+3. **Entrega tus soluciones:** la [guía paso a paso](../../aportes-comunidad/soluciones-retos/README.md) indica qué copiar para la semana 02, cómo corregirlo y verificarlo, y cómo abrir el Pull Request.
 
+---
+
+<div align="center">
+
+⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 02](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 03 ➡️](../../semana-03-services-gateway/README.md)
+
+</div>

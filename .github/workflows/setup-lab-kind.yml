@@ -1,0 +1,77 @@
+name: KubeCafé · integración de setup-lab
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab*'
+      - 'semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab/**'
+      - 'scripts/ci/*.sh'
+      - '.github/workflows/setup-lab-kind.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab*'
+      - 'semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab/**'
+      - 'scripts/ci/*.sh'
+      - '.github/workflows/setup-lab-kind.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: setup-lab-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  productos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - cni: calico
+            productos: metallb
+          - cni: cilium
+            productos: hubble
+          - cni: kindnet
+            productos: loki tempo alloy
+          - cni: kindnet
+            productos: cert-manager kyverno keda argo-rollouts cloudnative-pg
+    env:
+      CLUSTER: kc171-${{ github.run_id }}-${{ strategy.job-index }}
+      CNI: ${{ matrix.cni }}
+      PRODUCTS: ${{ matrix.productos }}
+      LAB: semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
+      KUBECAFE_NO_UPDATE_CHECK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Instalar herramientas del perfil actual
+        run: |
+          echo "KUBECONFIG=$RUNNER_TEMP/kind.config" >> "$GITHUB_ENV"
+          scripts/ci/compatibilidad.sh actual "$RUNNER_TEMP/ci-tools"
+      - name: Crear laboratorio aislado
+        run: |
+          bash "$LAB" create --name "$CLUSTER" --profile basico --workers 0 \
+            --cni "$CNI" --no-lb --no-headlamp --no-metrics
+      - name: Instalar, verificar, retirar y reinstalar
+        run: |
+          read -ra components <<< "$PRODUCTS"
+          bash scripts/ci/ciclo-productos.sh "$CLUSTER" "${components[@]}"
+      - name: Probar HTTP externo y aislamiento entre pods
+        if: matrix.cni == 'calico'
+        run: |
+          bash scripts/ci/red-calico.sh "$CLUSTER"
+          bash "$LAB" verify --name "$CLUSTER" --week 03
+      - name: Diagnóstico final
+        run: bash "$LAB" doctor --name "$CLUSTER"
+      - name: Recopilar eventos ante fallos
+        if: failure()
+        run: |
+          kubectl get pods -A
+          kubectl get events -A --sort-by=.lastTimestamp | tail -60
+      - name: Retirar el clúster temporal
+        if: always()
+        run: kind delete cluster --name "$CLUSTER"

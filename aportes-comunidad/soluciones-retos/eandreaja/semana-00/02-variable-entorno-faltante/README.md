@@ -1,4 +1,4 @@
-# Reto 2: el contenedor que se cae por falta de una variable de entorno
+# ![Reto 2: el contenedor que se cae por falta de una variable de entorno](../../../../../recursos/titulos/readme-reto-2-el-contenedor-que-se-cae-por-falta-ea3a938af2.svg)
 
 Mi solución del reto, semana 00 (@eandreaja).
 

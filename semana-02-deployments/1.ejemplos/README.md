@@ -1,4 +1,6 @@
-# 🧪 Ejemplos Prácticos de la Semana 02: Deployments y Auto-Curación
+# ![🧪 Ejemplos Prácticos de la Semana 02: Deployments y Auto-Curación](../../recursos/titulos/readme-ejemplos-pr-cticos-de-la-semana-02-deploym-878a5ad8ac.svg)
+
+> 🧭 **Navegación:** ⬅️ [Semana 02](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
 
 ¡Bienvenido a la carpeta de laboratorios de la **Semana 02**! Aquí aprenderás a operar Kubernetes como se hace en las empresas reales: con **Deployments**, réplicas garantizadas, cero tiempo de inactividad (*Zero Downtime*) y recuperación automática de fallos (*Self-Healing*).
 
@@ -6,7 +8,7 @@
 
 ## 📦 Paso 0: Prepara tu Entorno (Clonar y Ruta de Trabajo)
 
-Todos los comandos de esta semana se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**:
+Los comandos de los laboratorios se ejecutan desde la **raíz del repositorio (`Fundamentos-Kubernetes`)**. Si ya tienes el repositorio clonado, abre la terminal en esa carpeta y omite este bloque; si no, ejecútalo desde la carpeta donde quieras guardar el clon:
 
 ```bash
 # 1. Clonar el repositorio oficial del workshop
@@ -17,6 +19,8 @@ cd Fundamentos-Kubernetes
 ```
 
 ---
+
+<a id="indice"></a>
 
 ## 📑 Índice de Ejemplos
 
@@ -29,6 +33,8 @@ cd Fundamentos-Kubernetes
 | [`05-deployment-ia-inferencia.yaml`](./05-deployment-ia-inferencia.yaml) | Microservicio de Inferencia de IA escalable | Barista Virtual recomendador de café con escalado horizontal. |
 
 ---
+
+<a id="lab-01"></a>
 
 ## 🚀 Laboratorio 1: Tu Primer Deployment y la Magia del Self-Healing
 
@@ -44,11 +50,16 @@ flowchart TD
     style S2_P1 fill:#16a34a,color:#fff
     style S2_P2 fill:#16a34a,color:#fff
     style S2_P3 fill:#16a34a,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
 ```
 
 ### Paso 1: Aplica el Deployment básico
 ```bash
-kubectl apply -f $PWD/semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml
+kubectl apply -f semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml
 ```
 
 ### Paso 2: Observa la jerarquía (Deployment ➔ ReplicaSet ➔ Pods)
@@ -72,18 +83,23 @@ pod/cafecito-app-6d8bfd8858-m8p1q   1/1     Running   0          20s
 ```
 
 ### Paso 3: ¡El experimento del Self-Healing! 🔥
-En otra terminal o en la misma, copia el nombre de uno de los 3 Pods y bórralo a la fuerza:
+En otra terminal o en la misma, identifica uno de los Pods creados y reemplaza `NOMBRE_POD` por su nombre real:
 ```bash
-kubectl delete pod cafecito-app-6d8bfd8858-4k2lp
+kubectl delete pod NOMBRE_POD
 ```
 De inmediato corre:
 ```bash
 kubectl get pods -l app=cafecito
 ```
 **¿Qué ocurrió?**  
-El Pod que borraste dice `Terminating`, pero **en menos de 1 segundo nació un Pod nuevo** con otro nombre para mantener la promesa de las **3 réplicas** activas. ¡Esto es lo que salva a las empresas en incidentes de madrugada!
+Kubernetes crea un Pod nuevo con otro nombre para recuperar las **3 réplicas** deseadas. El tiempo hasta que esté listo depende del clúster.
+
+> ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 2](#lab-02)
+
 
 ---
+
+<a id="lab-02"></a>
 
 ## 📈 Laboratorio 2: Escalado Horizontal en Vivo (Hora Pico en KubeCafé)
 
@@ -97,14 +113,21 @@ Revisa las 6 bandejas naciendo:
 ```bash
 kubectl get pods -l app=cafecito -w
 ```
+Presiona `Ctrl+C` para dejar de observar y continuar.
 
 ### Forma Declarativa (Buena práctica en producción):
-Abre `01-primer-deployment-replicas.yaml`, cambia `replicas: 3` a `replicas: 4` y aplica:
+Abre `semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml`, cambia `replicas: 3` a `replicas: 4` y aplica:
 ```bash
-kubectl apply -f $PWD/semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml
+kubectl apply -f semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml
 ```
+Al terminar, restaura `replicas: 3` en el archivo para no incluir el cambio del laboratorio en una entrega.
+
+> ⬅️ [Laboratorio 1](#lab-01) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 3](#lab-03)
+
 
 ---
+
+<a id="lab-03"></a>
 
 ## 🔄 Laboratorio 3: Rolling Update (Actualización con Cero Caídas)
 
@@ -116,11 +139,14 @@ flowchart TD
     style S2_RU fill:#2563eb,color:#fff
     style S2_V1 fill:#d97706,color:#fff
     style S2_V2 fill:#16a34a,color:#fff
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
 ```
 
 Aplica el Deployment con estrategia `RollingUpdate`:
 ```bash
-kubectl apply -f $PWD/semana-02-deployments/1.ejemplos/02-rolling-update-cero-caidas.yaml
+kubectl apply -f semana-02-deployments/1.ejemplos/02-rolling-update-cero-caidas.yaml
 ```
 
 Verifica que esté corriendo con 4 réplicas:
@@ -143,7 +169,12 @@ kubectl rollout status deployment/api-pedidos-rolling
 kubectl rollout history deployment/api-pedidos-rolling
 ```
 
+> ⬅️ [Laboratorio 2](#lab-02) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 4](#lab-04)
+
+
 ---
+
+<a id="lab-04"></a>
 
 ## 🚨 Laboratorio 4: El Botón de Pánico (*Rollback* en 3 Segundos)
 
@@ -156,9 +187,9 @@ kubectl set image deployment/api-pedidos-rolling api=python:imagen-fantasma-999
 
 Revisa el estado:
 ```bash
-kubectl rollout status deployment/api-pedidos-rolling
+kubectl rollout status deployment/api-pedidos-rolling --timeout=30s
 ```
-Verás que el despliegue se queda atascado porque `maxUnavailable: 0` le prohíbe apagar los Pods sanos viejos. ¡Tus usuarios siguen viendo la versión anterior y nadie sufrió la caída!
+El comando termina con un error de tiempo de espera porque la imagen no existe. El despliegue queda atascado y `maxUnavailable: 0` conserva los Pods anteriores; continúa con el rollback.
 
 ### Ejecuta el Rollback inmediato:
 ```bash
@@ -169,14 +200,19 @@ kubectl rollout undo deployment/api-pedidos-rolling
 kubectl rollout status deployment/api-pedidos-rolling
 ```
 
+> ⬅️ [Laboratorio 3](#lab-03) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 5](#lab-05)
+
+
 ---
+
+<a id="lab-05"></a>
 
 ## 🧹 Laboratorio 5: Estrategia `Recreate` (`03-estrategia-recreate.yaml`)
 
 A diferencia de `RollingUpdate`, la estrategia `Recreate` apaga todos los Pods antiguos **antes** de crear los nuevos (útil para migraciones de base de datos o volúmenes exclusivos `ReadWriteOnce`).
 
 ```bash
-kubectl apply -f $PWD/semana-02-deployments/1.ejemplos/03-estrategia-recreate.yaml
+kubectl apply -f semana-02-deployments/1.ejemplos/03-estrategia-recreate.yaml
 kubectl get pods -l app=batch-procesador
 ```
 
@@ -185,15 +221,21 @@ Prueba actualizar la imagen o el comando y observa en vivo cómo terminan primer
 kubectl set image deployment/batch-procesador-recreate worker=busybox:1.36
 kubectl get pods -l app=batch-procesador -w
 ```
+Presiona `Ctrl+C` cuando termines de observar.
+
+> ⬅️ [Laboratorio 4](#lab-04) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 6](#lab-06)
+
 
 ---
+
+<a id="lab-06"></a>
 
 ## 🛡️ Laboratorio 6: Estándar de Producción (`04-deployment-con-recursos-y-probes.yaml`)
 
 Este manifiesto (`portal-clientes-prod`) combina **usuario no-root (`10001`)**, `requests`/`limits`, variables de entorno y sondas `livenessProbe` / `readinessProbe`:
 
 ```bash
-kubectl apply -f $PWD/semana-02-deployments/1.ejemplos/04-deployment-con-recursos-y-probes.yaml
+kubectl apply -f semana-02-deployments/1.ejemplos/04-deployment-con-recursos-y-probes.yaml
 kubectl get pods -l app=portal-clientes
 ```
 
@@ -205,23 +247,28 @@ kubectl exec deployment/portal-clientes-prod -- id
 # Abrir túnel hacia el puerto 8080 del contenedor unprivileged:
 kubectl port-forward deployment/portal-clientes-prod 8080:8080
 ```
-Abre **[http://localhost:8080](http://localhost:8080)** en tu navegador para confirmar que Nginx responde correctamente.
+Abre **[http://localhost:8080](http://localhost:8080)** en tu navegador para confirmar que Nginx responde correctamente. Presiona `Ctrl+C` en la terminal del túnel antes de continuar.
+
+> ⬅️ [Laboratorio 5](#lab-05) · ⬆️ [Índice](#indice) · ➡️ [Siguiente: Laboratorio 7](#lab-07)
+
 
 ---
+
+<a id="lab-07"></a>
 
 ## 🤖 Laboratorio 7: Barista IA (Inferencia Escalable)
 
 Aplica el Deployment del Barista Virtual de KubeCafé:
 ```bash
-kubectl apply -f $PWD/semana-02-deployments/1.ejemplos/05-deployment-ia-inferencia.yaml
+kubectl apply -f semana-02-deployments/1.ejemplos/05-deployment-ia-inferencia.yaml
 ```
 
-Abre un túnel hacia una de las réplicas:
+Abre un túnel hacia una de las réplicas y déjalo activo:
 ```bash
 kubectl port-forward deployment/barista-ia 8080:8080
 ```
 
-Prueba pedir recomendaciones en tu terminal o navegador:
+En otra terminal, o en el navegador, prueba pedir recomendaciones:
 ```bash
 curl http://localhost:8080/
 ```
@@ -235,13 +282,25 @@ Respuesta esperada:
   "timestamp": 1793836800.0
 }
 ```
-Si escalas el deployment con `kubectl scale deployment barista-ia --replicas=5`, tendrás un clúster de microservicios de IA balanceado y altamente disponible.
+Presiona `Ctrl+C` en la terminal del túnel cuando termines. Si escalas el Deployment con `kubectl scale deployment barista-ia --replicas=5`, habrá cinco réplicas; el `port-forward` sigue conectado a un solo Pod y no demuestra balanceo entre ellas.
+
+> ⬅️ [Laboratorio 6](#lab-06) · ⬆️ [Índice](#indice) · ➡️ [Limpieza y cierre](#limpieza)
+
 
 ---
 
+<a id="limpieza"></a>
+
 ## 🧹 Limpieza del Laboratorio
-Cuando termines de practicar, puedes eliminar los deployments creados:
+Cuando termines de practicar, confirma el contexto y namespace con `kubectl config current-context` y `kubectl config view --minify -o 'jsonpath={..namespace}{"\n"}'` (vacío significa `default`). Comprueba que los Deployments de estos manifiestos pertenecen a tu práctica antes de eliminarlos:
 ```bash
-kubectl delete -f $PWD/semana-02-deployments/1.ejemplos/
+kubectl delete -f semana-02-deployments/1.ejemplos/
 ```
 
+---
+
+<div align="center">
+
+⬅️ [Semana 02](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Retos Rotos ➡️](../2.reto-roto/README.md)
+
+</div>

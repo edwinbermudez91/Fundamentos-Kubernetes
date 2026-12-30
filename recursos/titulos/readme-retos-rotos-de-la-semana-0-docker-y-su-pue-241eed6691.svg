@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="136" viewBox="0 0 840 136" role="img" aria-label="💥 Retos Rotos de la Semana 0: Docker y su Puente a Kubernetes">
+  <title>💥 Retos Rotos de la Semana 0: Docker y su Puente a Kubernetes</title>
+  <defs>
+    <linearGradient id="bg">
+      <stop stop-color="#101c33"/>
+      <stop offset="1" stop-color="#091222"/>
+    </linearGradient>
+  </defs>
+  <rect width="840" height="136" rx="15" fill="url(#bg)"/>
+  <g fill="#F97316">
+    <rect x="22" y="38" width="60" height="60" rx="15"/>
+    <path d="M12 2l9 5v10l-9 5-9-5V7z M8 12h8 M12 8v8" transform="translate(35 47) scale(1.3)" fill="none" stroke="#0b192e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="103" y="37" width="2" height="62" opacity=".4"/>
+    <g font-family="Arial, Helvetica, sans-serif" font-weight="700">
+      <text x="128" y="34" font-size="14" letter-spacing="1.6">RETO ROTO · SEMANA 00</text>
+      <text x="127" y="76" fill="#fff" font-size="30">💥 Retos Rotos de la Semana 0: Docker y</text>
+      <text x="127" y="108" fill="#fff" font-size="30">su Puente a Kubernetes</text>
+    </g>
+  </g>
+</svg>

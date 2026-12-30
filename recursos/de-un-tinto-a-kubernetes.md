@@ -120,7 +120,17 @@ flowchart TD
     style Mesa1 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
     style Mesa2 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
     style Almacen fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px,color:#000
+
+    %% Colores de flechas (verde=tráfico, amarillo=control plane, azul=órdenes, morado=config, rojo=secretos, naranja=storage)
+    linkStyle 0,1,2 stroke:#f59e0b,stroke-width:2.5px
+    linkStyle 3,4,5,6 stroke:#16a34a,stroke-width:2.5px
+    linkStyle 7,8 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 9 stroke:#9333ea,stroke-width:2.5px
+    linkStyle 10 stroke:#dc2626,stroke-width:2.5px
+    linkStyle 11 stroke:#ea580c,stroke-width:2.5px
 ```
+
+> 🎨 **Leyenda de flechas:** 🟢 **Verde** = tráfico de clientes · 🟡 **Amarillo** = Control Plane interno · 🔵 **Azul** = órdenes al `kubelet` · 🟣 **Morado** = `ConfigMap` · 🔴 **Rojo** = `Secret` · 🟠 **Naranja** = `PersistentVolume`
 
 ---
 
@@ -129,7 +139,7 @@ flowchart TD
 Haz clic en cada semana para descubrir cómo evoluciona nuestro negocio desde un grano de café casero hasta una franquicia automatizada:
 
 <details open>
-<summary><b>🐳 Semana 00 — El Tostador y la Receta (Fundamentos de Docker)</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🐳 Semana 00 — El Tostador y la Receta (Fundamentos de Docker)</b></summary>
 <br>
 
 Antes de abrir una gran cafetería, necesitas estandarizar tu producto para que **nunca cambie de sabor** sin importar quién lo prepare:
@@ -140,6 +150,11 @@ flowchart LR
     R -->|"docker build"| B["📦 Bolsa Sellada\n(Imagen Docker)"]
     B -->|"docker push"| H["🏪 Bodega Mayorista\n(Harbor / Docker Hub)"]
     B -->|"docker run"| T["☕ Taza de Café Servida\n(Contenedor Vivo)"]
+
+    linkStyle 0 stroke:#16a34a,stroke-width:2.5px
+    linkStyle 1 stroke:#2563eb,stroke-width:2.5px
+    linkStyle 2 stroke:#f59e0b,stroke-width:2.5px
+    linkStyle 3 stroke:#ea580c,stroke-width:2.5px
 ```
 
 1. **🌱 El Grano Verde (`Código Fuente`):** Es tu lógica en Python, Go, Node.js o HTML. Crudo no se puede tomar.
@@ -151,7 +166,7 @@ flowchart LR
 </details>
 
 <details>
-<summary><b>🌱 Semana 01 — Las Bandejas, las Mesas y la Gerencia (Arquitectura y Pods)</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🌱 Semana 01 — Las Bandejas, las Mesas y la Gerencia (Arquitectura y Pods)</b></summary>
 <br>
 
 En **KubeCafé** está prohibido dejar tazas sueltas por ahí. Toda bebida se sirve en una **🍽️ Bandeja de Servicio (`Pod`)**:
@@ -169,7 +184,7 @@ En **KubeCafé** está prohibido dejar tazas sueltas por ahí. Toda bebida se si
 </details>
 
 <details>
-<summary><b>🔄 Semana 02 — El Supervisor y la Hora Pico (Deployments, ReplicaSets y Self-Healing)</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🔄 Semana 02 — El Supervisor y la Hora Pico (Deployments, ReplicaSets y Self-Healing)</b></summary>
 <br>
 
 Si creas una bandeja suelta (`Pod`) y alguien la tropieza, nadie prepara otra. Por eso en la Semana 02 contratamos al **🧐 Supervisor de Salón (`Controller Manager`)** mediante un **`Deployment`**:
@@ -182,7 +197,7 @@ Si creas una bandeja suelta (`Pod`) y alguien la tropieza, nadie prepara otra. P
 </details>
 
 <details>
-<summary><b>🌐 Semana 03 — Los Meseros y la Recepción (Services y Gateway API)</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🌐 Semana 03 — Los Meseros y la Recepción (Services y Gateway API)</b></summary>
 <br>
 
 Las bandejas (`Pods`) son efímeras: cada vez que se sirve una nueva bandeja, tiene un número de ticket distinto (una IP distinta). ¡No puedes mandar a los clientes a meterse a la cocina a buscar qué bandeja está libre!
@@ -192,7 +207,7 @@ Las bandejas (`Pods`) son efímeras: cada vez que se sirve una nueva bandeja, ti
 </details>
 
 <details>
-<summary><b>💾 Semana 04 — Azúcar, Recetas Secretas y Bodega (ConfigMaps, Secrets y PV)</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>💾 Semana 04 — Azúcar, Recetas Secretas y Bodega (ConfigMaps, Secrets y PV)</b></summary>
 <br>
 
 ¿Imaginas tener que volver a tostar y empacar miles de bolsas de café solo porque un cliente lo quiere con canela o leche de almendras?
@@ -203,7 +218,7 @@ Las bandejas (`Pods`) son efímeras: cada vez que se sirve una nueva bandeja, ti
 </details>
 
 <details>
-<summary><b>🛡️ Semana 05 — Control de Calidad, Dosificadores y Permisos (Probes, Recursos y RBAC)</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🛡️ Semana 05 — Control de Calidad, Dosificadores y Permisos (Probes, Recursos y RBAC)</b></summary>
 <br>
 
 Una cafetería profesional necesita estándares de calidad, control de costos y seguridad:
@@ -217,7 +232,7 @@ Una cafetería profesional necesita estándares de calidad, control de costos y 
 </details>
 
 <details>
-<summary><b>🚀 Semana 06 — El Kit de Franquicia (Helm y Proyecto Final)</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🚀 Semana 06 — El Kit de Franquicia (Helm y Proyecto Final)</b></summary>
 <br>
 
 KubeCafé fue un éxito rotundo en Medellín y ahora quieres abrir sucursales en Bogotá, Cali, Madrid y Ciudad de México. En lugar de copiar y pegar 25 hojas sueltas de YAML por cada ciudad, creas un **🍱 Kit de Franquicia (`Helm Chart`)**:
@@ -243,16 +258,22 @@ sequenceDiagram
     participant S as 📋 Despachador (Scheduler)
     participant M as 🤵 Mesero (Service)
 
-    Note over P,K: 💥 ¡Accidente! Se cae la taza (CrashLoopBackOff / Error)
-    K->>API: Reporta: "La Bandeja 1 en Mesa Norte se derramó"
-    API->>M: Retira la Bandeja 1 de la lista de entregas (Endpoints)
+    rect rgba(220, 38, 38, 0.14)
+        Note over P,K: 💥 ¡Accidente! Se cae la taza (CrashLoopBackOff / Error)
+        K->>API: Reporta: "La Bandeja 1 en Mesa Norte se derramó"
+        API->>M: Retira la Bandeja 1 de la lista de entregas (Endpoints)
+    end
     Note over M: El cliente sigue recibiendo café de la Bandeja 2 sin enterarse
-    CM->>API: Detecta: "La orden pide 2 bandejas sanas y solo hay 1. ¡Crear reemplazo!"
-    S->>API: Revisa mesas libres y asigna la nueva bandeja a la Mesa Sur
-    API->>K: Ordena al Barista: "Sirve una nueva bandeja usando la Bolsa de Café v1"
-    K->>P: 🍽️ Sirve nueva Bandeja lista (Running & Ready)
-    K->>API: "¡Bandeja lista!"
-    API->>M: Agrega la nueva bandeja al menú del Mesero
+    rect rgba(245, 158, 11, 0.16)
+        CM->>API: Detecta: "La orden pide 2 bandejas sanas y solo hay 1. ¡Crear reemplazo!"
+        S->>API: Revisa mesas libres y asigna la nueva bandeja a la Mesa Sur
+    end
+    rect rgba(22, 163, 74, 0.16)
+        API->>K: Ordena al Barista: "Sirve una nueva bandeja usando la Bolsa de Café v1"
+        K->>P: 🍽️ Sirve nueva Bandeja lista (Running & Ready)
+        K->>API: "¡Bandeja lista!"
+        API->>M: Agrega la nueva bandeja al menú del Mesero
+    end
 ```
 
 1. **💥 El Accidente:** Una taza de café se cae al piso (`CrashLoopBackOff` o falla del contenedor).
@@ -268,7 +289,7 @@ sequenceDiagram
 Pon a prueba lo que acabas de aprender. Lee cada situación, piensa tu respuesta y **haz clic en la tarjeta para revelar la solución técnica**:
 
 <details>
-<summary><b>🧩 Reto 1: "Si a las 7:00 a. m. llegan 10 veces más clientes a pedir café, ¿qué cambias primero: la receta (Dockerfile), la bolsa de café (Imagen) o la cantidad de bandejas (Pods)?"</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🧩 Reto 1: "Si a las 7:00 a. m. llegan 10 veces más clientes a pedir café, ¿qué cambias primero: la receta (Dockerfile), la bolsa de café (Imagen) o la cantidad de bandejas (Pods)?"</b></summary>
 <br>
 
 ✅ **Respuesta:** Aumentas **la cantidad de bandejas (`Pods`)** escalando tu `Deployment` (manualmente con `kubectl scale deployment kubecafe --replicas=10` o automáticamente con un **`HPA`**).  
@@ -276,7 +297,7 @@ No necesitas reescribir el código ni reconstruir la imagen de Docker solo porqu
 </details>
 
 <details>
-<summary><b>🧩 Reto 2: "El barista intenta preparar una bandeja, pero dice que la bolsa 'cafe-colombia:v99' no existe en la bodega mayorista. ¿Qué estado ves en kubectl?"</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🧩 Reto 2: "El barista intenta preparar una bandeja, pero dice que la bolsa 'cafe-colombia:v99' no existe en la bodega mayorista. ¿Qué estado ves en kubectl?"</b></summary>
 <br>
 
 ✅ **Respuesta:** Verás **`ErrImagePull`** o **`ImagePullBackOff`**.  
@@ -287,7 +308,7 @@ kubectl describe pod <nombre-del-pod>
 </details>
 
 <details>
-<summary><b>🧩 Reto 3: "Acabas de pedir una bandeja gigante que requiere 64 cafeteras (64 CPUs), pero tus mesas solo tienen 4 cafeteras cada una. ¿Qué pasa con tu pedido?"</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🧩 Reto 3: "Acabas de pedir una bandeja gigante que requiere 64 cafeteras (64 CPUs), pero tus mesas solo tienen 4 cafeteras cada una. ¿Qué pasa con tu pedido?"</b></summary>
 <br>
 
 ✅ **Respuesta:** El Pod se queda en estado **`Pending` (Pendiente)** indefinidamente.  
@@ -295,7 +316,7 @@ El **📋 Despachador (`kube-scheduler`)** busca en todas las mesas (`Worker Nod
 </details>
 
 <details>
-<summary><b>🧩 Reto 4: "Quieres que en Navidad todas las tazas salgan con un toque de canela (ENV SABOR_EXTRA=canela) sin volver a empaquetar las bolsas de café. ¿Qué objeto usas?"</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🧩 Reto 4: "Quieres que en Navidad todas las tazas salgan con un toque de canela (ENV SABOR_EXTRA=canela) sin volver a empaquetar las bolsas de café. ¿Qué objeto usas?"</b></summary>
 <br>
 
 ✅ **Respuesta:** Usas un **`ConfigMap`** (🧂 Azúcar y especias).  
@@ -303,7 +324,7 @@ Desacoplas la configuración de la imagen de contenedor para que la misma bolsa 
 </details>
 
 <details>
-<summary><b>🧩 Reto 5: "El mesero (Service) está llevando a la mesa de los clientes tazas que apenas llevan agua tibia porque la cafetera tarda 20 segundos en calentar. ¿Cómo lo evitas?"</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🧩 Reto 5: "El mesero (Service) está llevando a la mesa de los clientes tazas que apenas llevan agua tibia porque la cafetera tarda 20 segundos en calentar. ¿Cómo lo evitas?"</b></summary>
 <br>
 
 ✅ **Respuesta:** Configuras una **`readinessProbe`** (🌡️ Termómetro de entrega) en el Pod.  

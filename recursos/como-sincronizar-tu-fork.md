@@ -2,14 +2,32 @@
 
 <div align="center">
 
-[![Documentación Oficial GitHub](https://img.shields.io/badge/Docs_GitHub-Sincronizar_un_Fork-181717?style=for-the-badge&logo=github&logoColor=white)](https://docs.github.com/es/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork)
-[![Documentación Oficial Git](https://img.shields.io/badge/Docs_Git-Remotes_y_Upstream-F05032?style=for-the-badge&logo=git&logoColor=white)](https://git-scm.com/book/es/v2/Fundamentos-de-Git-Trabajar-con-Remotos)
+[![Documentación Oficial GitHub](./insignias/botones/doc-gh-fork.svg)](https://docs.github.com/es/pull-requests/collaborating-with-pull-requests/working-with-forks/syncing-a-fork)
+[![Documentación Oficial Git](./insignias/botones/doc-git-upstream.svg)](https://git-scm.com/book/es/v2/Fundamentos-de-Git-Trabajar-con-Remotos)
 
 </div>
 
 Cada semana publicamos nuevos laboratorios, diapositivas, mejoras en el simulador y nuevos **Retos Rotos** en el repositorio oficial (`edwinbermudez91/Fundamentos-Kubernetes`).
 
 Si hiciste **Fork** en la Semana 00 o 01, tu copia personal no recibe los archivos nuevos automáticamente a menos que la **sincronices**. Aquí tienes las **2 formas oficiales** de hacerlo en menos de 1 minuto.
+
+---
+
+## 🏷️ ¿Qué versión tienes?
+
+Mira la insignia **PROGRAMA** en la cabecera del [README de tu copia](../README.md). Púlsala para consultar su historial. Si la versión es anterior a la del [repositorio oficial](https://github.com/edwinbermudez91/Fundamentos-Kubernetes), sincroniza tu fork. La insignia indica la edición del curso. Para comprobar si hay otros cambios pendientes, usa **Sync fork**.
+
+## 🟢 ¿Qué verás en Actions después de sincronizar?
+
+A partir de la versión **1.0.1**, usa **Sync fork → Update branch** sin instalar una GitHub App ni copiar secretos. Puedes sincronizar aunque Actions esté desactivado en tu fork.
+
+| En tu fork | Qué esperar |
+| :--- | :--- |
+| 🧩 Ejercicios, YAML, enlaces y Helm | Si habilitas Actions, las comprobaciones se ejecutan según el evento y los archivos modificados. |
+| ⏭️ Ranking, formularios y certificados | Los trabajos quedan omitidos (`Skipped`). Es normal. El repositorio oficial procesa tus entregas. |
+| ☸️ Kind, Kubernetes avanzado y análisis de imágenes | En **Actions**, elige **KubeCafé en Kind**, **Kubernetes avanzado** o **Validar Proyecto Final (Helm y Seguridad)** y pulsa **Run workflow** para ejecutarlos en tu copia. |
+
+Si ves un fallo de `client-id` en una ejecución anterior, sincroniza con la versión actual y revisa la nueva ejecución. Reintentar la antigua conserva el código que falló. Para sumar XP, envía tu [Pull Request al repositorio oficial](../CONTRIBUTING.md).
 
 ---
 
@@ -43,6 +61,11 @@ flowchart TB
     style L2 fill:#3B0764,stroke:#C084FC,stroke-width:2px,color:#F3E8FF
     style O2 fill:#1E3A8A,stroke:#38BDF8,stroke-width:2px,color:#FFFFFF
     style U2 fill:#064E3B,stroke:#10B981,stroke-width:2px,color:#ECFDF5
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
 ```
 
 > [!NOTE]
@@ -115,7 +138,7 @@ git push origin main
 ## 🛟 Solución de Problemas Frecuentes al Sincronizar
 
 <details>
-<summary><b>❌ Error: "Your local changes to the following files would be overwritten by merge"</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>❌ Error: "Your local changes to the following files would be overwritten by merge"</b></summary>
 <br>
 
 Esto ocurre cuando modificaste algún archivo sin hacer commit o tocaste por accidente un archivo fuera de tu carpeta personal.
@@ -136,7 +159,7 @@ git stash pop
 </details>
 
 <details>
-<summary><b>❌ Error: "Not possible to fast-forward, aborting" al hacer `git merge --ff-only`</b></summary>
+<summary><img src="./insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>❌ Error: "Not possible to fast-forward, aborting" al hacer <code>git merge --ff-only</code></b></summary>
 <br>
 
 Esto pasa si hiciste commits directamente sobre tu rama `main` en lugar de crear una rama separada (`TU-USUARIO/semana-XX`).

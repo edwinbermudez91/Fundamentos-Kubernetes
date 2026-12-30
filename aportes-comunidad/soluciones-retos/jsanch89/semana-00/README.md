@@ -1,4 +1,4 @@
-# 💥 Retos Rotos de la Semana 0: Docker y su Puente a Kubernetes
+# ![💥 Retos Rotos de la Semana 0: Docker y su Puente a Kubernetes](../../../../recursos/titulos/readme-retos-rotos-de-la-semana-0-docker-y-su-pue-947b2a0c42.svg)
 
 ¡Bienvenido al laboratorio de investigación de fallos! Aquí aprenderás a depurar los **5 errores y malas prácticas más comunes y frustrantes** que todo desarrollador enfrenta al trabajar con Docker y Kubernetes.
 
@@ -73,5 +73,5 @@
 ## 🏆 ¿Cómo enviar tu solución?
 1. Corrige los archivos en tu máquina.
 2. Cópialos a `aportes-comunidad/soluciones-retos/tu-usuario/semana-00/` con un comentario explicando qué causaba la falla.
-3. Envía tu **Pull Request** siguiendo la guía de [`CONTRIBUTING.md`](../../CONTRIBUTING.md) para subir de rango en [`ASISTENTES.md`](../../ASISTENTES.md).
+3. Envía tu **Pull Request** siguiendo la guía de [`CONTRIBUTING.md`](../../../../CONTRIBUTING.md) para subir de rango en [`ASISTENTES.md`](../../../../ASISTENTES.md).
 

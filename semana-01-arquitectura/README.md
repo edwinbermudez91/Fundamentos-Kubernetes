@@ -1,14 +1,44 @@
-# 🌱 Semana 1: El motor por dentro y tu primer Pod
+# ![🌱 Semana 1: El motor por dentro y tu primer Pod](../recursos/titulos/readme-semana-1-el-motor-por-dentro-y-tu-primer-p-ec542b058b.svg)
+
+> ⬅️ [Anterior: Semana 00](../semana-00-fundamentos-docker/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 02](../semana-02-deployments/README.md) ➡️
 
 ¡Bienvenido a la primera semana! Hoy pasaremos de entender qué hace Kubernetes en teoría a levantar nuestro propio clúster local y desplegar nuestra primera aplicación.
 
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 📊 **Presentación de la Semana 01 (PDF):** [**Descargar `1.KubeCafe-De-Docker-a-Kubernetes.pdf`**](../recursos/diapositivas/1.KubeCafe-De-Docker-a-Kubernetes.pdf)  
-> 🎮 **Simulador Visual Interactivo (Paso a Paso):** [**Abrir Simulador de Arquitectura K8s en el Navegador**](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) *(o abre localmente [`../recursos/simulador-interactivo-kubernetes.html`](../recursos/simulador-interactivo-kubernetes.html))*  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial de Kubernetes:** [**Documentación Principal (Español)**](https://kubernetes.io/es/docs/home/) • [**Cheat Sheet Oficial de kubectl**](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/) • [**Componentes de la Arquitectura K8s**](https://kubernetes.io/es/docs/concepts/overview/components/) • [**Guía Oficial de Pods**](https://kubernetes.io/es/docs/concepts/workloads/pods/) • [**InitContainers**](https://kubernetes.io/es/docs/concepts/workloads/pods/init-containers/) • [**Documentación Oficial de Kind**](https://kind.sigs.k8s.io/)
+Consulta el [glosario inicial](../README.md#glosario-inicial) para repasar los términos de Docker y Kubernetes que aparecen en la ruta.
 
 ---
+
+## 🧭 Antes de empezar
+
+**Nivel** Inicial · **Duración estimada** 60–90 min de práctica guiada + tiempo de retos · **Requisito** Imágenes y puertos de Docker; Kind y `kubectl` o el playground en línea.
+
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | **Mira la clase y la presentación (PDF)** | <img src="../recursos/insignias/botones/icon-pdf.svg" height="14" align="absmiddle" alt="PDF" /> [**`1.KubeCafe-De-Docker-a-Kubernetes.pdf`**](../recursos/diapositivas/1.KubeCafe-De-Docker-a-Kubernetes.pdf) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 3](https://www.youtube.com/watch?v=wGE0L44AUaw) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 4](https://www.youtube.com/watch?v=k-BKF5hXW3s) |
+| **2** | **Prepara tu clúster** (local con Kind + Cilium + Headlamp o en línea) | [🛠️ `0.prepara-tu-laboratorio/`](./0.prepara-tu-laboratorio/README.md) · [🧪 Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) |
+| **3** | **Entiende la arquitectura** con KubeCafé y el simulador interactivo | [🧠 Resumen en 2 minutos](#-resumen-en-2-minutos-bienvenido-a--kubecafé) · [🎮 Simulador K8s](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) |
+| **4** | **Despliega los laboratorios de Pods** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 4 retos rotos** (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Cierra la semana y avanza** | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 02 ➡️](../semana-02-deployments/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial de Kubernetes:** [Documentación Principal (Español)](https://kubernetes.io/es/docs/home/) · [Cheat Sheet Oficial de `kubectl`](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/) · [Componentes de la Arquitectura K8s](https://kubernetes.io/es/docs/concepts/overview/components/) · [Guía Oficial de Pods](https://kubernetes.io/es/docs/concepts/workloads/pods/) · [InitContainers](https://kubernetes.io/es/docs/concepts/workloads/pods/init-containers/) · [Documentación Oficial de Kind](https://kind.sigs.k8s.io/)
+- **Simulador local:** [`../recursos/simulador-interactivo-kubernetes.html`](../recursos/simulador-interactivo-kubernetes.html)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+
+</details>
+
+---
+
+## 🎯 Objetivos de Aprendizaje
+
+1. Identificar el nodo que ejecuta un Pod y consultar sus eventos.
+2. Desplegar un Pod desde YAML y comprobar que está listo.
+3. Distinguir fallos de planificación, descarga de imagen y ejecución.
 
 ## 🧠 Resumen en 2 minutos: Bienvenido a ☕ KubeCafé
 
@@ -30,7 +60,7 @@ Ahora en la **Semana 01** abrimos nuestra cafetería de especialidad (**KubeCaf�
 | **Kubelet** | 👨‍🍳 **Barista de la mesa** | Agente en cada nodo: recibe órdenes de gerencia y vigila que las tazas no se enfríen. |
 | **Control Plane** | 🏢 **Oficina de Gerencia** | Coordina toda la cafetería sin preparar café directamente. |
 | **kube-apiserver** | 🛎️ **Caja / Mostrador** | Ventanilla única: todos tus comandos (`kubectl`) y reportes entran por aquí. |
-| **etcd** | 📖 **Libro contable** | Base de datos llave-valor inmutable donde se registran todas las órdenes activas y el estado de las mesas. |
+| **etcd** | 📖 **Libro contable** | Almacén clave-valor donde el plano de control guarda la configuración y el estado del clúster. |
 | **kube-scheduler** | 📋 **Despachador de mesas** | Mira qué mesa de barismo tiene cafetera y agua libre para asignar la bandeja (`Pod`). |
 | **Controller Manager** | 🧐 **Supervisor de salón** | Si una taza se derrama, detecta la falta y ordena preparar otra inmediatamente. |
 
@@ -64,6 +94,13 @@ flowchart TD
 
     style Gerencia fill:#fff8e1,stroke:#f57f17,stroke-width:2px,color:#000
     style Mesa1 fill:#e3f2fd,stroke:#1565c0,stroke-width:2px,color:#000
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
+    linkStyle 5 stroke:#22D3EE,stroke-width:2.5px
 ```
 
 ---
@@ -79,9 +116,9 @@ Si usas **Kind**, puedes crear un clúster básico con:
 ```bash
 kind create cluster --name cnm-lab
 ```
-O si quieres el **clúster completo del workshop en 1 solo comando** (multi-nodo configurable, **Cilium CNI**, **Gateway API CRDs**, **LoadBalancer IPPool** basado en Docker, **`metrics-server`** y **Headlamp**), clona el repo y ejecuta el script interactivo:
+O si quieres el **clúster completo del workshop en 1 solo comando** (multi-nodo configurable, **Cilium CNI**, **Gateway API CRDs**, **LoadBalancer IPPool** basado en Docker, **`metrics-server`** y **Headlamp**), clona el repo desde la carpeta donde quieras guardarlo y entra a su raíz. Si ya tienes el repositorio clonado, abre una terminal en su raíz y ejecuta solo el último comando:
 ```bash
-git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git 2>/dev/null || true
+git clone https://github.com/edwinbermudez91/Fundamentos-Kubernetes.git
 cd Fundamentos-Kubernetes
 bash semana-01-arquitectura/0.prepara-tu-laboratorio/setup-lab.sh
 ```
@@ -92,28 +129,10 @@ kubectl cluster-info
 kubectl get nodes
 ```
 
-### Paso 2: Despliega tu primer Pod (y explora los 7 ejemplos prácticos)
-Explora la carpeta [`1.ejemplos`](./1.ejemplos) y aplica el primer Pod básico en tu clúster:
-```bash
-kubectl apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml
-```
-> 💡 **Nota sobre los nombres:** El archivo es `01-mi-primer-pod.yaml`, pero el Pod creado en el clúster se llama **`hola-medellin`** (`metadata.name`).
+### Paso 2: Despliega los 7 ejemplos prácticos
+Sigue el [índice de ejemplos](./1.ejemplos/README.md) en orden. Es la guía paso a paso única para aplicar cada manifiesto, comprobar el estado esperado y limpiar sus recursos. El primer ejemplo crea el Pod `hola-medellin` y explica cómo abrirlo en el navegador con `port-forward`.
 
-Revisa que esté corriendo (`Running`):
-```bash
-kubectl get pods
-```
-
-*(Tienes **7 ejemplos progresivos** en [`1.ejemplos/`](./1.ejemplos): Pod básico `hola-medellin`, multi-contenedor/sidecar `pod-dos-contenedores`, recursos/variables `pod-recursos-y-variables`, initContainers `pod-con-init-container`, sondas de salud `pod-con-health-checks`, inferencia de IA local `pod-inferencia-ia` y observabilidad `pod-observabilidad-kubecafe` — [ver catálogo y comandos paso a paso](./1.ejemplos/README.md)).*
-
-### Paso 3: Conéctate a tu Pod desde tu navegador
-Usa `port-forward` para abrir un túnel desde tu computador hasta el Pod:
-```bash
-kubectl port-forward pod/hola-medellin 8080:80
-```
-👉 Abre en tu navegador **[http://localhost:8080](http://localhost:8080)** y verás tu servidor respondiendo.
-
-### Paso 4: Visualiza tu clúster con la consola Open Source (Headlamp)
+### Paso 3: Visualiza tu clúster con la consola Open Source (Headlamp)
 Para gestionar y entender mucho más rápido todo lo que pasa en tu clúster (nodos, pods, namespaces y eventos en tiempo real) sin depender exclusivamente de comandos en la terminal, te recomendamos usar **[Headlamp](https://headlamp.dev/)**, una consola visual open source moderna respaldada por Kubernetes SIGs.
 
 Puedes utilizarla de tres formas según lo que prefieras:
@@ -128,22 +147,17 @@ Puedes utilizarla de tres formas según lo que prefieras:
 
 ## 💥 Los Retos Rotos de la Semana 1 (`2.reto-roto/`)
 
-En la carpeta [`2.reto-roto/`](./2.reto-roto) encontrarás **4 incidentes reales en KubeCafé** (+10 XP por cada reto solucionado):
+En [`2.reto-roto/README.md`](./2.reto-roto/README.md) encontrarás las instrucciones completas y **4 incidentes reales en KubeCafé** (+10 XP por cada reto solucionado):
 
-| # | Archivo del Reto | ¿Qué pasó en ☕ KubeCafé? | Estado / Síntoma |
-| :-: | :--- | :--- | :--- |
-| **01** | [`01-pod-con-errores.yaml`](./2.reto-roto/01-pod-con-errores.yaml) | El barista buscó una 📦 **bolsa de café** con etiqueta mal escrita y puerto inválido. | `ImagePullBackOff` / Error de puerto |
-| **02** | [`02-pod-crashloop.yaml`](./2.reto-roto/02-pod-crashloop.yaml) | La ☕ **taza se sirve pero se derrama** al instante porque el comando falla. | `CrashLoopBackOff` |
-| **03** | [`03-pod-pendiente-infinito.yaml`](./2.reto-roto/03-pod-pendiente-infinito.yaml) | La orden del pedido pide **64 cafeteras (CPU)** y ninguna 🪵 mesa tiene capacidad. | `Pending` (`Insufficient cpu`) |
-| **04** | [`04-pod-yaml-molesto.yaml`](./2.reto-roto/04-pod-yaml-molesto.yaml) | El archivo de pedido entregado en 🛎️ **Caja (`apiserver`)** tiene errores de escritura y formato YAML. | Error de validación al hacer `apply` |
+| # | Archivo del Reto | ¿Qué pasó en ☕ KubeCafé? | Estado / Síntoma | Pista rápida | Guía |
+| :-: | :--- | :--- | :--- | :--- | :-: |
+| **01** | [`01-pod-con-errores.yaml`](./2.reto-roto/01-pod-con-errores.yaml) | El barista buscó una 📦 **bolsa de café** con etiqueta mal escrita y puerto inválido. | `ImagePullBackOff` / Error de puerto | Revisa `image:` y `containerPort:` con `kubectl describe pod`. | [📘 Guía](./2.reto-roto/README.md) |
+| **02** | [`02-pod-crashloop.yaml`](./2.reto-roto/02-pod-crashloop.yaml) | La ☕ **taza se sirve pero se derrama** al instante porque el comando falla. | `CrashLoopBackOff` | Mira la salida de `kubectl logs NOMBRE_POD` y corrige `command:`. | [📘 Guía](./2.reto-roto/README.md) |
+| **03** | [`03-pod-pendiente-infinito.yaml`](./2.reto-roto/03-pod-pendiente-infinito.yaml) | La orden del pedido pide **64 cafeteras (CPU)** y ninguna 🪵 mesa tiene capacidad. | `Pending` (`Insufficient cpu`) | Baja `resources.requests` a valores que quepan en tu nodo. | [📘 Guía](./2.reto-roto/README.md) |
+| **04** | [`04-pod-yaml-molesto.yaml`](./2.reto-roto/04-pod-yaml-molesto.yaml) | El archivo de pedido entregado en 🛎️ **Caja (`apiserver`)** tiene errores de escritura y formato YAML. | Error de validación al hacer `apply` | Revisa indentación, `apiVersion` y `kind` (o usa `--dry-run=client`). | [📘 Guía](./2.reto-roto/README.md) |
 
 ### ¿Cómo superarlos y ganar hasta +40 XP?
-1. Intenta aplicar cada archivo en tu clúster:
-   ```bash
-   kubectl apply -f semana-01-arquitectura/2.reto-roto/01-pod-con-errores.yaml
-   ```
-2. Investiga qué le duele usando `kubectl get pods`, `kubectl describe pod <nombre>` y `kubectl logs <nombre>`.
-3. Copia los 4 archivos a `aportes-comunidad/soluciones-retos/<tu-usuario>/semana-01/`, corrígelos conservando sus nombres (`01-pod-con-errores.yaml`, `02-pod-crashloop.yaml`, `03-pod-pendiente-infinito.yaml`, `04-pod-yaml-molesto.yaml`) y envía tu **Pull Request**.
+La [guía de retos de esta semana](./2.reto-roto/README.md) explica los síntomas y cómo investigarlos. Para copiar tus soluciones, verificarlas y abrir el PR, sigue la [guía paso a paso de entrega](../aportes-comunidad/soluciones-retos/README.md); no edites los manifiestos originales.
 
 ---
 
@@ -153,7 +167,54 @@ Cuando ejecutes `kubectl get pods`, el estado (`STATUS`) te dará la primera pis
 
 | Estado del Pod | En ☕ KubeCafé | ¿Qué significa técnicamente? | Comando para descubrir el culpable |
 | :--- | :--- | :--- | :--- |
-| **`Pending`** | 📋 El **Despachador (`scheduler`)** dejó el pedido en sala de espera porque ninguna mesa tiene tanta agua o cafeteras libres. | Ningún Worker Node tiene suficiente RAM/CPU libre o hay una restricción (`taint`/`nodeSelector`). | `kubectl describe pod <nombre>` *(Mira la tabla de `Events` al final)*. |
-| **`ImagePullBackOff`** / **`ErrImagePull`** | 👨‍🍳 El **Barista (`kubelet`)** fue a la bodega pero esa 📦 **bolsa de café** no existe o está bajo llave. | La imagen de Docker está mal escrita, el tag no existe o el repositorio es privado. | `kubectl describe pod <nombre>` *(Revisa qué imagen intentó descargar)*. |
-| **`CrashLoopBackOff`** | ☕ La **taza se sirve pero se cae al piso** una y otra vez apenas el barista la suelta. | El contenedor arrancó, pero el proceso principal adentro terminó con error o se apagó. | `kubectl logs <nombre>` *(Lee el error que arrojó la aplicación)*. |
+| **`Pending`** | 📋 El **Despachador (`scheduler`)** dejó el pedido en sala de espera porque ninguna mesa tiene tanta agua o cafeteras libres. | Ningún Worker Node tiene suficiente RAM/CPU libre o hay una restricción (`taint`/`nodeSelector`). | `kubectl describe pod NOMBRE_POD` *(Mira la tabla de `Events` al final)*. |
+| **`ImagePullBackOff`** / **`ErrImagePull`** | 👨‍🍳 El **Barista (`kubelet`)** fue a la bodega pero esa 📦 **bolsa de café** no existe o está bajo llave. | La imagen de Docker está mal escrita, el tag no existe o el repositorio es privado. | `kubectl describe pod NOMBRE_POD` *(Revisa qué imagen intentó descargar)*. |
+| **`CrashLoopBackOff`** | ☕ La **taza se sirve pero se cae al piso** una y otra vez apenas el barista la suelta. | El contenedor arrancó, pero el proceso principal adentro terminó con error o se apagó. | `kubectl logs NOMBRE_POD` *(Lee el error que arrojó la aplicación)*. |
 | **`Error de validación al hacer apply`** | 🛎️ La **Caja Registradora (`apiserver`)** rechazó la orden porque el formulario YAML está mal escrito o mal indentado. | El archivo YAML tiene un error de sintaxis, indentación o un campo mal escrito. | Usa `kubectl explain pod --recursive` o revisa la línea del error en terminal. |
+
+## Cierre de la semana
+
+### Auto-chequeo rápido
+
+Con el Pod del [ejemplo 01](./1.ejemplos/README.md#ejemplo-01) aplicado, consulta su estado. Si ya seguiste la limpieza de ese ejemplo, vuelve a aplicarlo desde la raíz del repositorio:
+
+```bash
+kubectl apply -f semana-01-arquitectura/1.ejemplos/01-mi-primer-pod.yaml
+kubectl wait --for=condition=Ready pod/hola-medellin --timeout=120s
+kubectl get pod hola-medellin
+```
+
+**Esperado:** `READY` muestra `1/1` y `STATUS` muestra `Running`.
+
+### Autoevaluación
+
+¿Cómo distinguirías un Pod sin nodo asignado de otro cuya imagen no se puede descargar?
+
+<details>
+<summary>Compara tu respuesta</summary>
+
+Consulta `kubectl describe pod NOMBRE`. Busca el nodo asignado y los eventos `FailedScheduling` o `Failed to pull image`.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **4 retos** (+40 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP. Para la carpeta de entrega y el Pull Request, sigue la [guía paso a paso](../aportes-comunidad/soluciones-retos/README.md).
+
+Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica la semana:
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-01
+```
+
+### Limpieza del laboratorio
+
+Confirma el contexto con `kubectl config current-context`. Retira el Pod con `kubectl delete pod hola-medellin` si lo creaste para la práctica. Conserva el clúster para la semana 02.
+
+---
+
+<div align="center">
+
+⬅️ [**Anterior: Semana 00 — Docker**](../semana-00-fundamentos-docker/README.md) • 🏠 [Inicio del Workshop](../README.md) • ➡️ [**Siguiente: Semana 02 — Deployments**](../semana-02-deployments/README.md)
+
+</div>

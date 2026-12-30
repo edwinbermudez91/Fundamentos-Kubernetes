@@ -42,6 +42,12 @@ flowchart TD
     style DockerCont fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px,color:#000
     style RedLocal fill:#e1f5fe,stroke:#0288d1,stroke-width:1px,color:#000
     style Vol fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
 ```
 
 ---

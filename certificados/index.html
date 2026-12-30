@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar certificado · Cloud Native Medellín</title>
+<link rel="stylesheet" href="./portal.css">
+<header><div class="cabecera-programa">
+  <b>Cloud Native Medellín</b>
+  <a class="version" href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes/blob/main/CHANGELOG.md" title="Ver las ediciones del programa"><img src="../recursos/insignias/botones/badge-programa.svg" height="24" alt="Versión del programa"></a>
+  <a href="../">KubeCafé</a>
+</div></header>
+<main>
+<form>
+<h1>Verifica un certificado</h1>
+<p>Consulta el estado de la credencial, los retos completados y las habilidades practicadas en el grupo de estudio.</p>
+<label for="codigo">Identificador impreso en el certificado</label>
+<input id="codigo" required maxlength="36" placeholder="KCF-…" autocomplete="off">
+<button>Consultar certificado</button>
+<p role="status"></p>
+</form>
+<section><h2>¿Quieres comparar un PDF?</h2>
+Abre la ficha mediante el ID o el QR y selecciona tu archivo. La comparación se hace en este navegador. El PDF permanece en tu equipo.</section>
+<section id="progreso" aria-labelledby="titulo-panel">
+<div class="panel-cabecera"><h2 id="titulo-panel">Progreso de la comunidad</h2>
+<a href="https://github.com/edwinbermudez91/Fundamentos-Kubernetes/blob/main/recursos/competencias.md">Ver competencias ↗</a></div>
+<p id="cifras" aria-live="polite">Consultando estadísticas…</p>
+<div id="panel" hidden>
+<dl id="resumen"></dl>
+<div class="panel-cabecera"><h3>Semanas completadas</h3>
+<div class="vista" role="group" aria-label="Mostrar resultados por">
+<button type="button" aria-pressed="true" id="personas">Personas</button>
+<button type="button" aria-pressed="false" id="porcentaje">Porcentaje</button>
+</div></div>
+<div id="semanas" aria-live="polite"></div>
+<h3>Insignias vigentes</h3>
+<dl id="insignias"></dl>
+<p id="emisiones"></p>
+<small>Última evaluación del grupo, sin instructores. Los porcentajes usan el total de inscritos. Una persona puede recibir varias insignias tras la aprobación.</small>
+</div>
+</section>
+<noscript>Activa JavaScript para consultar el registro por ID.</noscript>
+</main>
+<script src="./portal.js"></script>
+</html>

@@ -1,4 +1,6 @@
-# 💥 Retos Rotos de la Semana 04: Configuración y Almacenamiento Persistente
+# ![💥 Retos Rotos de la Semana 04: Configuración y Almacenamiento Persistente](../../recursos/titulos/readme-retos-rotos-de-la-semana-04-configuraci-n-aac398766f.svg)
+
+> 🧭 **Navegación:** ⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 04](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 05 ➡️](../../semana-05-operacion-seguridad/README.md)
 
 ¡Bienvenido al laboratorio de diagnóstico de configuración y almacenamiento de la **Semana 04**! Aquí repararás los **5 fallos más comunes** con `ConfigMaps`, `Secrets`, `Volumes` y `PV/PVC`.
 
@@ -20,21 +22,22 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+50 XP** en total) para subir d
 
 ## 🎯 Instrucciones para Resolver y Entregar
 
+> Las rutas de los comandos de esta guía son relativas a la raíz del repositorio (`Fundamentos-Kubernetes`); ejecútalos desde esa carpeta. Sustituye `NOMBRE_POD` y `NOMBRE_PVC` en los comandos de diagnóstico por los nombres reales de los recursos.
+
 1. **Reproduce e investiga cada fallo en tu clúster:**
    ```bash
    kubectl apply -f semana-04-configuracion-almacenamiento/2.reto-roto/01-configmap-clave-inexistente.yaml
    ```
 2. **Usa tus herramientas de diagnóstico:**
    - `kubectl get pods,cm,secrets,pv,pvc`
-   - `kubectl describe pod <nombre-pod>` (revisa `Events` para ver `CreateContainerConfigError`)
-   - `kubectl describe pvc <nombre-pvc>` (revisa por qué queda en `Pending`)
-3. **Copia los 4 archivos a tu carpeta personal:**
-   ```bash
-   mkdir -p aportes-comunidad/soluciones-retos/<tu-usuario-github>/semana-04
-   cp semana-04-configuracion-almacenamiento/2.reto-roto/*.yaml aportes-comunidad/soluciones-retos/<tu-usuario-github>/semana-04/
-   ```
-4. **Corrige los archivos dentro de tu carpeta:**
-   - Mantén los mismos nombres de archivo (`01-...`, `02-...`, `03-...`, `04-...`).
-   - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
-5. **Envía tu Pull Request:**
-   Sigue los pasos del [Manual de la Comunidad](../../aportes-comunidad/README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
+   - `kubectl describe pod NOMBRE_POD` (revisa `Events` para ver `CreateContainerConfigError`)
+   - `kubectl describe pvc NOMBRE_PVC` (revisa por qué queda en `Pending`)
+3. **Entrega tus soluciones:** la [guía paso a paso](../../aportes-comunidad/soluciones-retos/README.md) indica qué copiar para la semana 04, cómo corregirlo y verificarlo, y cómo abrir el Pull Request.
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplos](../1.ejemplos/README.md) · ↩️ [Semana 04](../README.md) · 🏠 [Inicio](../../README.md) · [Siguiente: Semana 05 ➡️](../../semana-05-operacion-seguridad/README.md)
+
+</div>

@@ -1,4 +1,6 @@
-# 🌐 Ejemplo 01: Servidor Web Estático con Nginx
+# ![🌐 Ejemplo 01: Servidor Web Estático con Nginx](../../../recursos/titulos/readme-ejemplo-01-servidor-web-est-tico-con-nginx-8c4bca599f.svg)
+
+> 🧭 **Navegación:** ⬅️ [Ejemplos](../README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 02 ➡️](../02-app-python-api/README.md)
 
 En este primer laboratorio aprenderás las directivas más fundamentales de Docker: `FROM`, `COPY`, `EXPOSE` y `CMD`, empaquetando una página web HTML servida por **Nginx** sobre **Alpine Linux**.
 
@@ -109,7 +111,7 @@ trivy config semana-00-fundamentos-docker/1.ejemplos/01-servidor-web-html
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity HIGH,CRITICAL mi-web-estatica:v1.0
 ```
 
-> 🛡️ **Resultado esperado:** Gracias a `nginx:alpine`, Trivy mostrará **0 vulnerabilidades de severidad ALTA o CRÍTICA**. Consulta la [Guía de Seguridad con Trivy](../../../recursos/guia-trivy-seguridad.md) para más opciones de filtrado.
+> 🛡️ **Resultado esperado:** Trivy muestra las vulnerabilidades conocidas y los hallazgos de configuración que detecte. El número depende de la imagen y de la base de datos de Trivy; revisa el reporte para decidir cómo actuar. Consulta la [Guía de Seguridad con Trivy](../../../recursos/guia-trivy-seguridad.md) para más opciones de filtrado.
 
 ---
 
@@ -128,3 +130,11 @@ docker rm -f mi-servidor-web
 2. **`COPY`**: Transfiere archivos desde tu máquina física (contexto de build) hacia el sistema de archivos de la imagen.
 3. **`EXPOSE`**: Documenta qué puerto espera tráfico la aplicación (no publica el puerto hacia afuera por sí solo; eso lo hace el flag `-p` de `docker run`).
 4. **`CMD` en primer plano (`daemon off;`)**: Los contenedores viven mientras su proceso principal (PID 1) esté activo. Si Nginx corriera en segundo plano (*daemon*), el contenedor terminaría inmediatamente.
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplos](../README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 02 ➡️](../02-app-python-api/README.md)
+
+</div>

@@ -1,0 +1,21 @@
+# producto       tipo      namespace       versión             CNI      requiere   instalación
+metrics-server   base      kube-system     METRICS_VERSION     -        -          metrics-server
+headlamp         base      kube-system     HEADLAMP_VERSION    -        -          headlamp
+cilium           red       kube-system     CILIUM_VERSION      cilium   -          cilium
+calico           red       kube-system     CALICO_VERSION      calico   -          calico
+loadbalancer     red       kube-system     CILIUM_VERSION      cilium   cilium     loadbalancer
+prometheus       extra     monitoring      PROMETHEUS_VERSION  -        -          prometheus
+grafana          extra     monitoring      PROMETHEUS_VERSION  -        -          prometheus
+argocd           extra     argocd          ARGOCD_VERSION      -        -          argocd
+harbor           extra     harbor          HARBOR_VERSION      -        -          harbor
+trivy            extra     trivy-system    TRIVY_VERSION       -        -          trivy
+hubble           cloud     kube-system       CILIUM_VERSION           cilium   cilium         hubble
+loki             cloud     loki              LOKI_VERSION             -        -              loki
+tempo            cloud     tempo             TEMPO_VERSION            -        -              tempo
+alloy            cloud     alloy             ALLOY_VERSION            -        loki,tempo     alloy
+cert-manager     cloud     cert-manager      CERT_MANAGER_VERSION     -        -              cert-manager
+kyverno          cloud     kyverno           KYVERNO_VERSION          -        -              kyverno
+keda             cloud     keda              KEDA_VERSION             -        -              keda
+argo-rollouts    cloud     argo-rollouts     ARGO_ROLLOUTS_VERSION    -        -              argo-rollouts
+metallb          cloud     metallb-system    METALLB_VERSION          -        -              metallb
+cloudnative-pg   cloud     cnpg-system       CLOUDNATIVE_PG_VERSION   -        -              cloudnative-pg

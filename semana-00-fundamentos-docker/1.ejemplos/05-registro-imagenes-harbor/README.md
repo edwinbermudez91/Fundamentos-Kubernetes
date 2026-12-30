@@ -1,4 +1,6 @@
-# ⚓ Ejemplo 05: Registro y Publicación de Imágenes con Harbor (Tag, Push y Pull)
+# ![⚓ Ejemplo 05: Registro y Publicación de Imágenes con Harbor (Tag, Push y Pull)](../../../recursos/titulos/readme-ejemplo-05-registro-y-publicaci-n-de-im-ge-f69d6757a9.svg)
+
+> 🧭 **Navegación:** ⬅️ [Ejemplo 04](../04-almacenamiento-y-volumenes/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 06 ➡️](../06-ia-local-ollama/README.md)
 
 En este laboratorio aprenderás cómo almacenar, versionar, escanear y distribuir de forma segura las imágenes que construiste en los laboratorios anteriores (`01`, `02`, `03` y `04`) utilizando **Harbor**, el registro de contenedores empresarial de código abierto graduado de la **CNCF**.
 
@@ -97,15 +99,10 @@ Tienes dos formas de realizar este laboratorio:
 Para interactuar con un registro remoto o protegido, debes iniciar sesión desde tu terminal:
 
 ```bash
-# Formato general:
-docker login <host-del-registro> -u <usuario> -p <contraseña>
-
-# Ejemplo con Harbor:
-docker login harbor.cloudnative.local:8080 -u "admin" -p "Harbor12345"
-
-# O usando el token de una Cuenta Robot (Buena práctica de seguridad):
-docker login harbor.cloudnative.local:8080 -u "robot$ci-deployer" -p "tu-token-secreto"
+docker login HOST_DEL_REGISTRO --username TU_USUARIO
 ```
+
+Sustituye `HOST_DEL_REGISTRO` y `TU_USUARIO` por los datos que te asignaron. Docker te pedirá la contraseña o el token de la cuenta robot en una solicitud separada; no los incluyas como argumento `-p` en el comando.
 
 > ✅ **Resultado exitoso:**
 > ```text
@@ -217,7 +214,7 @@ Al ingresar a **[http://localhost:8082](http://localhost:8082)** observarás:
 > # O usando Docker Scout (si está disponible en tu cliente Docker):
 > docker scout cves mi-api-cnm:v1.0
 > ```
-> Verás el reporte completo en consola confirmando que, gracias a `python:3.12-alpine`, obtienes **0 vulnerabilidades de severidad alta o crítica**.
+> Verás en consola las vulnerabilidades conocidas que detecte la herramienta. El resultado depende de la imagen y de la base de datos utilizada; revisa el reporte para decidir cómo actuar.
 
 #### ⚓ En la Web de Harbor Empresarial (Opción A)
 Si tu empresa o laboratorio cuenta con una instancia completa de Harbor:
@@ -296,3 +293,11 @@ En este laboratorio trabajamos **100% con Docker**. Pero podrías preguntarte:
 ---
 
 > 📖 **Guía Complementaria:** Si deseas conocer a fondo la arquitectura interna de Harbor o aprender cómo se instala en un clúster con Helm, consulta la [**Guía Empresarial de Harbor**](../../../recursos/guia-harbor-registry.md).
+
+---
+
+<div align="center">
+
+⬅️ [Ejemplo 04](../04-almacenamiento-y-volumenes/README.md) · ↩️ [Semana 00](../../README.md) · 🏠 [Inicio](../../../README.md) · [Ejemplo 06 ➡️](../06-ia-local-ollama/README.md)
+
+</div>

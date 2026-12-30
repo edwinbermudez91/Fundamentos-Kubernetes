@@ -55,6 +55,19 @@ flowchart TD
     style Harbor fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px,color:#000
     style K8sCluster fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#000
     style Reject fill:#ffebee,stroke:#d32f2f,stroke-width:2px,color:#000
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
+    linkStyle 5 stroke:#22D3EE,stroke-width:2.5px
+    linkStyle 6 stroke:#10B981,stroke-width:2.5px
+    linkStyle 7 stroke:#EF4444,stroke-width:2.5px
+    linkStyle 8 stroke:#EC4899,stroke-width:2.5px
+    linkStyle 9 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 10 stroke:#10B981,stroke-width:2.5px
+    linkStyle 11 stroke:#F59E0B,stroke-width:2.5px
 ```
 
 ---
@@ -113,6 +126,16 @@ graph TD
     JobService --> ScannerAdapter
     JobService --> Registry
     Registry --> StateAndCache
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
+    linkStyle 5 stroke:#22D3EE,stroke-width:2.5px
+    linkStyle 6 stroke:#EC4899,stroke-width:2.5px
+    linkStyle 7 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 8 stroke:#10B981,stroke-width:2.5px
 ```
 
 1. **Proxy (Nginx):** Punto de entrada único que gestiona certificados SSL/TLS y enruta el tráfico web (UI), las llamadas a la API REST y las descargas de imágenes de Docker (`/v2/`).
@@ -209,6 +232,9 @@ graph LR
     subgraph K8S ["Clúster Kubernetes"]
         K8sNode["Worker Node"] -->|"docker pull\n(Usa robot$k8s-deployer)"| HarborPrj
     end
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
 ```
 
 ---

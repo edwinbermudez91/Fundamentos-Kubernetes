@@ -1,12 +1,33 @@
-# ☕ Semana 02: Despliegues sin Caídas y Autorreparación
+# ![☕ Semana 02: Despliegues sin Caídas y Autorreparación](../recursos/titulos/readme-semana-02-despliegues-sin-ca-das-y-autorre-3cc8694f12.svg)
+
+> ⬅️ [Anterior: Semana 01](../semana-01-arquitectura/README.md) · 🏠 [Inicio](../README.md) · 🎓 [Certificados](../certificados/README.md) · [Siguiente: Semana 03](../semana-03-services-gateway/README.md) ➡️
 
 > *"En KubeCafé, si a un barista se le cae una jarra o se enferma a mitad del turno, no cerramos la tienda: hay un supervisor vigilando en todo momento que siempre haya exactamente tres baristas en la barra sirviendo café."*
->
-> 📊 **Presentación de la Semana 02 (PDF):** [**Descargar `2.KubeCafe-De-un-Pod-al-Deployment.pdf`**](../recursos/diapositivas/2.KubeCafe-De-un-Pod-al-Deployment.pdf)  
-> 🎮 **Simulador KubeCafé (Deployments y Self-Healing):** [**Ver cómo opera Kubernetes en vivo**](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html)  
-> 🧪 **Laboratorio Online (sin instalación):** [**Playground del Workshop en iximiuz**](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/)  
-> 🇨🇴 **Comunidad Oficial CNCF:** [**Únete a Cloud Native Medellín en CNCF Community Groups**](https://ocgroups.dev/cncf/group/2majk4r)  
-> 📚 **Documentación Oficial de Kubernetes:** [**Guía Oficial de Deployments**](https://kubernetes.io/es/docs/concepts/workloads/controllers/deployment/) • [**ReplicaSets**](https://kubernetes.io/es/docs/concepts/workloads/controllers/replicaset/) • [**Estrategias de Actualización (RollingUpdate)**](https://kubernetes.io/es/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment) • [**kubectl rollout Cheat Sheet**](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/#scaling-resources) • [**Sondas de Salud (Liveness/Readiness)**](https://kubernetes.io/es/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
+
+---
+
+## 🧭 Antes de empezar
+
+**Nivel** Intermedio · **Duración estimada** 75–105 min de práctica guiada + tiempo de retos · **Requisito** Pods, etiquetas y `kubectl` (`kubectl get nodes` en `Ready`).
+
+### 🗺️ Tu ruta guiada en esta semana (síguela en orden)
+
+| Paso | Qué hacer | Acceso directo |
+| :---: | :--- | :--- |
+| **1** | **Mira la clase y la presentación (PDF)** | <img src="../recursos/insignias/botones/icon-pdf.svg" height="14" align="absmiddle" alt="PDF" /> [**`2.KubeCafe-De-un-Pod-al-Deployment.pdf`**](../recursos/diapositivas/2.KubeCafe-De-un-Pod-al-Deployment.pdf) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 5](https://www.youtube.com/watch?v=n3wK2hJsmEM) · <img src="../recursos/insignias/botones/icon-youtube.svg" width="14" height="14" align="absmiddle" alt="YouTube" /> [Sesión 6](https://www.youtube.com/watch?v=dyfOd5MhiP8) |
+| **2** | **Prepara dónde practicar** (clúster local o en línea) | 🧪 [Playground iximiuz](https://labs.iximiuz.com/trainings/fundamentos-de-docker-y-kubernetes-2ae16ea8/) *(o verifica `kubectl get nodes`)* |
+| **3** | **Entiende ReplicaSets, Deployments y *Self-Healing*** | [☕ Analogía KubeCafé](#-la-analogía-de-kubecafé-el-supervisor-de-turno) · [🎮 Simulador K8s](https://edwinbermudez91.github.io/Fundamentos-Kubernetes/recursos/simulador-interactivo-kubernetes.html) |
+| **4** | **Practica Rolling Updates y Rollbacks** (`1.ejemplos/`) | [🧪 Abrir `1.ejemplos/`](./1.ejemplos/README.md) |
+| **5** | **Resuelve los 4 retos rotos** (`+40 XP`) | [💥 Abrir `2.reto-roto/`](./2.reto-roto/README.md) |
+| **6** | **Cierra la semana y avanza** | [📋 Cierre](#cierre-de-la-semana) · [Siguiente: Semana 03 ➡️](../semana-03-services-gateway/README.md) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📚 Documentación oficial, comunidad y recursos extra</b></summary>
+
+- **Documentación oficial de Kubernetes:** [Guía Oficial de Deployments](https://kubernetes.io/es/docs/concepts/workloads/controllers/deployment/) · [ReplicaSets](https://kubernetes.io/es/docs/concepts/workloads/controllers/replicaset/) · [Estrategias de Actualización (RollingUpdate)](https://kubernetes.io/es/docs/concepts/workloads/controllers/deployment/#rolling-update-deployment) · [`kubectl rollout` Cheat Sheet](https://kubernetes.io/es/docs/reference/kubectl/cheatsheet/#scaling-resources) · [Sondas de Salud (Liveness/Readiness)](https://kubernetes.io/es/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
+- **Comunidad oficial CNCF:** [Únete a Cloud Native Medellín en CNCF Community Groups](https://ocgroups.dev/cncf/group/2majk4r)
+
+</details>
 
 ---
 
@@ -57,6 +78,12 @@ graph TD
     class D k8s;
     class RS1,RS2 rs;
     class P1,P2,P3 pod;
+
+    linkStyle 0 stroke:#38BDF8,stroke-width:2.5px
+    linkStyle 1 stroke:#10B981,stroke-width:2.5px
+    linkStyle 2 stroke:#F59E0B,stroke-width:2.5px
+    linkStyle 3 stroke:#F97316,stroke-width:2.5px
+    linkStyle 4 stroke:#A855F7,stroke-width:2.5px
 ```
 
 - **Deployment**: Es la orden de contratación y la receta del café. Define: *"Quiero siempre 3 baristas con uniforme v1.0. Si sale el uniforme v2.0, cámbialos uno a uno sin parar la atención"*.
@@ -65,7 +92,20 @@ graph TD
 
 ---
 
-## 📂 Estructura de la Semana
+## 🧪 Ejemplos Prácticos (`1.ejemplos/`)
+
+Ejecuta los 5 ejemplos en orden. Guía detallada y comandos completos en [`1.ejemplos/README.md`](./1.ejemplos/README.md):
+
+| # | Archivo YAML | Qué aprenderás | Guía paso a paso |
+| :-: | :--- | :--- | :--- |
+| **01** | [`01-primer-deployment-replicas.yaml`](./1.ejemplos/01-primer-deployment-replicas.yaml) | 3 réplicas, `selector`, `labels` y *Self-Healing* (+ escalado) | [Lab 1](./1.ejemplos/README.md#lab-01) · [Lab 2](./1.ejemplos/README.md#lab-02) |
+| **02** | [`02-rolling-update-cero-caidas.yaml`](./1.ejemplos/02-rolling-update-cero-caidas.yaml) | `RollingUpdate` con cero caídas y *Rollback* | [Lab 3](./1.ejemplos/README.md#lab-03) · [Lab 4](./1.ejemplos/README.md#lab-04) |
+| **03** | [`03-estrategia-recreate.yaml`](./1.ejemplos/03-estrategia-recreate.yaml) | Estrategia `Recreate` para migraciones | [Ver paso a paso](./1.ejemplos/README.md#lab-05) |
+| **04** | [`04-deployment-con-recursos-y-probes.yaml`](./1.ejemplos/04-deployment-con-recursos-y-probes.yaml) | Estándar de producción: probes + `securityContext` | [Ver paso a paso](./1.ejemplos/README.md#lab-06) |
+| **05** | [`05-deployment-ia-inferencia.yaml`](./1.ejemplos/05-deployment-ia-inferencia.yaml) | Barista IA: inferencia escalable con JSON | [Ver paso a paso](./1.ejemplos/README.md#lab-07) |
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>📂 Ver árbol completo de carpetas</b></summary>
 
 ```text
 semana-02-deployments/
@@ -85,9 +125,20 @@ semana-02-deployments/
     └── 04-deployment-yaml-identacion.yaml   # Error: apiVersion y sintaxis de indentación
 ```
 
+</details>
+
 ---
 
-## 🚀 Laboratorio Práctico: Paso a Paso
+## ⚡ Vista rápida (resumen de Labs 1, 3 y 4)
+
+> [!NOTE]
+> **Para evitar confusión:** los **7 laboratorios completos** viven en [`1.ejemplos/README.md`](./1.ejemplos/README.md) (usa los enlaces de la tabla de arriba). Si solo quieres probar lo esencial sin salir de esta página, despliega este resumen:
+
+<details>
+<summary><img src="../recursos/insignias/botones/pill-desplegar.svg" height="20" align="absmiddle" alt="Desplegar" /> &nbsp;<b>🚀 Ejecutar resumen rápido (Self-Healing + Rolling Update + Rollback)</b></summary>
+<br>
+
+> Ejecuta los comandos de esta vista desde la raíz del repositorio (`Fundamentos-Kubernetes`); las rutas de los manifiestos son relativas a esa carpeta.
 
 ### 1. Asegurar tu clúster local activo
 Si utilizas **Kind** o **Minikube**:
@@ -161,33 +212,37 @@ kubectl rollout undo deployment/api-pedidos-rolling
 kubectl rollout status deployment/api-pedidos-rolling
 ```
 
+</details>
+
 ---
 
 ## 🛠️ Comandos Esenciales para Deployments
 
+En estos comandos, sustituye `NOMBRE_DEPLOYMENT` por el nombre real de tu Deployment.
+
 | Comando | Descripción |
 | :--- | :--- |
 | `kubectl get deployments` | Lista los deployments y sus réplicas deseadas/actuales |
-| `kubectl describe deployment <nombre>` | Muestra eventos, estrategia, selector y réplicas |
-| `kubectl scale deployment <nombre> --replicas=5` | Escala horizontalmente el número de Pods |
-| `kubectl rollout status deployment <nombre>` | Monitorea en tiempo real el progreso de actualización |
-| `kubectl rollout history deployment <nombre>` | Muestra las revisiones del historial de despliegue |
-| `kubectl rollout undo deployment <nombre>` | Vuelve a la versión anterior inmediatamente |
-| `kubectl rollout undo deployment <nombre> --to-revision=1` | Vuelve a una revisión específica |
-| `kubectl rollout restart deployment <nombre>` | Reinicia todos los Pods en secuencia ordenada |
+| `kubectl describe deployment NOMBRE_DEPLOYMENT` | Muestra eventos, estrategia, selector y réplicas |
+| `kubectl scale deployment NOMBRE_DEPLOYMENT --replicas=5` | Escala horizontalmente el número de Pods |
+| `kubectl rollout status deployment NOMBRE_DEPLOYMENT` | Monitorea en tiempo real el progreso de actualización |
+| `kubectl rollout history deployment NOMBRE_DEPLOYMENT` | Muestra las revisiones del historial de despliegue |
+| `kubectl rollout undo deployment NOMBRE_DEPLOYMENT` | Vuelve a la versión anterior inmediatamente |
+| `kubectl rollout undo deployment NOMBRE_DEPLOYMENT --to-revision=1` | Vuelve a una revisión específica |
+| `kubectl rollout restart deployment NOMBRE_DEPLOYMENT` | Reinicia todos los Pods en secuencia ordenada |
 
 ---
 
-## 🥊 Los 4 Retos Rotos de la Semana (+40 XP)
+## 💥 Retos Rotos de la Semana 02 (`2.reto-roto/` · `+40 XP`)
 
 En la carpeta [`2.reto-roto/`](./2.reto-roto/) encontrarás 4 manifiestos dañados que impiden que los pedidos de KubeCafé salgan a producción. Tu misión es corregirlos:
 
-| Reto | Archivo | Error que debes diagnosticar | XP |
-| :--- | :--- | :--- | :---: |
-| **01** | [`01-deployment-selector-roto.yaml`](./2.reto-roto/01-deployment-selector-roto.yaml) | `matchLabels` no coincide con las etiquetas de los Pods (`template.metadata.labels`). | **+10 XP** |
-| **02** | [`02-deployment-imagen-caida-rollback.yaml`](./2.reto-roto/02-deployment-imagen-caida-rollback.yaml) | Imagen inexistente que causa `ImagePullBackOff` y bloquea el servicio. | **+10 XP** |
-| **03** | [`03-deployment-estrategia-invalida.yaml`](./2.reto-roto/03-deployment-estrategia-invalida.yaml) | Typo en el valor de la estrategia y parámetros fuera del bloque `rollingUpdate`. | **+10 XP** |
-| **04** | [`04-deployment-yaml-identacion.yaml`](./2.reto-roto/04-deployment-yaml-identacion.yaml) | `apiVersion` obsoleto (`v1`) e indentación rota en el bloque `template.spec`. | **+10 XP** |
+| Reto | Archivo | Error que debes diagnosticar | Pista rápida | Guía | XP |
+| :-: | :--- | :--- | :--- | :-: | :-: |
+| **01** | [`01-deployment-selector-roto.yaml`](./2.reto-roto/01-deployment-selector-roto.yaml) | `matchLabels` no coincide con `template.metadata.labels`. | Alinea ambos bloques de etiquetas exactamente. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **02** | [`02-deployment-imagen-caida-rollback.yaml`](./2.reto-roto/02-deployment-imagen-caida-rollback.yaml) | Imagen inexistente que causa `ImagePullBackOff`. | Verifica el tag válido en `describe` o usa `rollout undo`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **03** | [`03-deployment-estrategia-invalida.yaml`](./2.reto-roto/03-deployment-estrategia-invalida.yaml) | Typo en la estrategia y parámetros fuera de `rollingUpdate`. | Revisa `strategy.type` (`RollingUpdate`) con `kubectl explain`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
+| **04** | [`04-deployment-yaml-identacion.yaml`](./2.reto-roto/04-deployment-yaml-identacion.yaml) | `apiVersion` obsoleto (`v1`) e indentación rota. | Usa `apiVersion: apps/v1` y revisa `template.spec`. | [📘 Guía](./2.reto-roto/README.md) | **+10 XP** |
 
 👉 Revisa la [Guía de Retos Rotos](./2.reto-roto/README.md) para conocer las instrucciones exactas de validación y cómo enviar tu PR para quedar registrado en [ASISTENTES.md](../ASISTENTES.md).
 
@@ -201,3 +256,50 @@ En la carpeta [`2.reto-roto/`](./2.reto-roto/) encontrarás 4 manifiestos dañad
 4. **No uses la etiqueta `:latest` en producción**: Hace imposible saber qué versión de código corre en cada revisión y dificulta los rollbacks fiables. Usa tags semánticos (ej: `v1.2.3` o hash de commit git).
 5. **Alinea siempre `matchLabels` con `template.metadata.labels`**: La inmutabilidad del selector impedirá que apliques cambios si no coinciden.
 
+
+## Cierre de la semana
+
+### Auto-chequeo rápido
+
+Para repetir esta comprobación después de los laboratorios (que pueden cambiar las réplicas o limpiar el Deployment), aplica de nuevo el ejemplo 01 desde la raíz del repositorio:
+
+```bash
+kubectl apply -f semana-02-deployments/1.ejemplos/01-primer-deployment-replicas.yaml
+kubectl rollout status deployment/cafecito-app --timeout=120s
+kubectl get deployment cafecito-app
+```
+
+**Esperado:** `READY` vuelve a mostrar `3/3`, como declara el manifiesto.
+
+### Autoevaluación
+
+¿Por qué cambia el nombre del Pod y se mantiene el número de réplicas?
+
+<details>
+<summary>Compara tu respuesta</summary>
+
+El ReplicaSet crea un Pod nuevo para recuperar el número deseado. Comprueba su identidad con `kubectl get pods -o wide`.
+
+</details>
+
+### Criterios de aprobación
+
+La semana se completa al validar los **4 retos** (+40 XP en total). Cada reto suma 10 XP. La bitácora opcional (`bitacora.md`, más de 40 caracteres) suma otros 10 XP.
+
+Para copiar y enviar los retos, sigue la [guía paso a paso de entrega](../aportes-comunidad/soluciones-retos/README.md). Desde la raíz del repositorio, sustituye `TU_USUARIO` por tu usuario de GitHub y verifica la semana:
+
+```bash
+./scripts/verificar-reto.sh TU_USUARIO semana-02
+```
+
+### Limpieza del laboratorio
+
+Confirma el contexto con `kubectl config current-context`. Retira el Deployment del ejemplo 01 con `kubectl delete deployment cafecito-app` y comprueba que desaparecen sus réplicas.
+
+---
+
+<div align="center">
+
+⬅️ [**Anterior: Semana 01 — Arquitectura & Pods**](../semana-01-arquitectura/README.md) • 🏠 [Inicio del Workshop](../README.md) • ➡️ [**Siguiente: Semana 03 — Services & Gateway API**](../semana-03-services-gateway/README.md)
+
+</div>

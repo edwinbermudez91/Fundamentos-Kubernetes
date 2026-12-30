@@ -1,8 +1,8 @@
-# 💥 Retos Rotos de la Semana 02: Deployments y Réplicas
+# ![💥 Retos Rotos de la Semana 02: Deployments y Réplicas](../../../../../recursos/titulos/readme-retos-rotos-de-la-semana-02-deployments-y-267d8fec83.svg)
 
 ¡Bienvenido al laboratorio de investigación de incidentes de la **Semana 02**! Aquí aprenderás a depurar los **4 fallos y trampas más comunes** que ocurren al declarar y actualizar Deployments en Kubernetes.
 
-Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir de rango en [`ASISTENTES.md`](../../ASISTENTES.md).
+Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir de rango en [`ASISTENTES.md`](../../../../../ASISTENTES.md).
 
 ---
 
@@ -38,5 +38,5 @@ Cada reto resuelto te otorga **+10 XP** (hasta **+40 XP** en total) para subir d
    - Mantén los mismos nombres de archivo (`01-deployment-selector-roto.yaml`, `02-...`, `03-...`, `04-...`).
    - Agrega comentarios `#` explicando cuál era el error y cómo lo solucionaste.
 5. **Envía tu Pull Request:**
-   Sigue los pasos del [Manual de la Comunidad](../../aportes-comunidad/README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
+   Sigue los pasos del [Manual de la Comunidad](../../../../README.md). ¡El bot evaluará tus archivos y te sumará tus puntos automáticamente!
 

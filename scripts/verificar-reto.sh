@@ -59,6 +59,28 @@ fi
 echo ""
 echo "🔍 Validando sintaxis YAML en ${USER_DIR}..."
 YAML_ERRORS=0
+CHECKS_SKIPPED=0
+
+# Python solo sirve como validador si arranca de verdad y tiene PyYAML.
+# `command -v python3` no alcanza: en Windows, python3 puede ser el alias de la
+# Microsoft Store (existe en el PATH pero no ejecuta nada), y en Linux/macOS puede
+# faltar el módulo yaml. En ambos casos cada archivo se reportaba como error de sintaxis.
+YAML_PYTHON=""
+YAML_AVAILABLE=1
+for py in python3 python; do
+  if command -v "$py" >/dev/null 2>&1 && "$py" -c "import yaml" >/dev/null 2>&1; then
+    YAML_PYTHON="$py"
+    break
+  fi
+done
+
+if ! command -v yamllint >/dev/null 2>&1 && ! command -v ruby >/dev/null 2>&1 && [[ -z "$YAML_PYTHON" ]]; then
+  YAML_AVAILABLE=0
+  CHECKS_SKIPPED=1
+  echo "   ⚠️  No se encontró un validador YAML (yamllint, ruby o python con PyYAML): se omite la validación de sintaxis local."
+  echo "      El workflow de CI la ejecuta igual al abrir el Pull Request."
+fi
+
 while IFS= read -r -d '' yml; do
   if command -v yamllint >/dev/null 2>&1; then
     if ! yamllint -d "{extends: relaxed, rules: {line-length: disable}}" "$yml" >/dev/null 2>&1; then
@@ -67,39 +89,64 @@ while IFS= read -r -d '' yml; do
       YAML_ERRORS=$((YAML_ERRORS + 1))
     fi
   elif command -v ruby >/dev/null 2>&1; then
-    if ! ruby -ryaml -e "YAML.load_stream(File.read('$yml'))" >/dev/null 2>&1; then
+    if ! ruby -ryaml -e 'YAML.load_stream(File.read(ARGV[0]))' "$yml" >/dev/null 2>&1; then
       echo "   ❌ Error de sintaxis YAML: $yml"
       YAML_ERRORS=$((YAML_ERRORS + 1))
     fi
-  elif command -v python3 >/dev/null 2>&1; then
-    if ! python3 -c "import yaml, sys; list(yaml.safe_load_all(open(sys.argv[1])))" "$yml" >/dev/null 2>&1; then
+  elif [[ -n "$YAML_PYTHON" ]]; then
+    if ! "$YAML_PYTHON" -c "import yaml, sys; list(yaml.safe_load_all(open(sys.argv[1], encoding='utf-8')))" "$yml" >/dev/null 2>&1; then
       echo "   ❌ Error de sintaxis YAML: $yml"
       YAML_ERRORS=$((YAML_ERRORS + 1))
     fi
   fi
 done < <(find "$USER_DIR" -type f \( -name "*.yaml" -o -name "*.yml" \) ! -path "*/templates/*" -print0)
 
-# 3b. Validar Charts de Helm en semana-06 si helm está instalado
-if [[ -d "${USER_DIR}/semana-06" ]] && command -v helm >/dev/null 2>&1; then
-  echo ""
-  echo "⚓ Validando Charts de Helm en ${USER_DIR}/semana-06 con helm lint..."
-  for chart_dir in "${USER_DIR}"/semana-06/*/; do
-    if [[ -f "${chart_dir}Chart.yaml" ]]; then
-      if ! helm lint "$chart_dir" >/dev/null 2>&1; then
-        echo "   ❌ Error Helm (helm lint): $chart_dir"
-        helm lint "$chart_dir" || true
-        YAML_ERRORS=$((YAML_ERRORS + 1))
-      else
-        echo "   ✅ Helm OK: $chart_dir"
+# 3b. Validar Charts de Helm en semana-06
+if [[ -d "${USER_DIR}/semana-06" ]]; then
+  if [[ -d "${USER_DIR}/semana-06/2.reto-roto" ]]; then
+    echo "   ❌ La carpeta semana-06/2.reto-roto/ impide reconocer los retos anidados."
+    echo "      Copia las carpetas de los retos directamente dentro de semana-06/; conserva tus cambios."
+    YAML_ERRORS=$((YAML_ERRORS + 1))
+  fi
+  if command -v helm >/dev/null 2>&1; then
+    echo ""
+    echo "⚓ Validando Charts de Helm en ${USER_DIR}/semana-06 con helm lint..."
+    CHART_COUNT=0
+    for chart_dir in "${USER_DIR}"/semana-06/*/; do
+      if [[ -f "${chart_dir}Chart.yaml" ]]; then
+        CHART_COUNT=$((CHART_COUNT + 1))
+        if ! helm lint "$chart_dir" >/dev/null 2>&1; then
+          echo "   ❌ Error Helm (helm lint): $chart_dir"
+          helm lint "$chart_dir" || true
+          YAML_ERRORS=$((YAML_ERRORS + 1))
+        else
+          echo "   ✅ Helm OK: $chart_dir"
+        fi
       fi
+    done
+    if [[ $CHART_COUNT -eq 0 ]]; then
+      CHECKS_SKIPPED=1
+      echo "   ⚠️  No se encontraron charts directamente dentro de semana-06/: no se ejecutó helm lint."
     fi
-  done
+  else
+    CHECKS_SKIPPED=1
+    echo "   ⚠️  Helm no está instalado; se omitió helm lint para semana-06."
+  fi
 fi
 
-if [[ $YAML_ERRORS -eq 0 ]]; then
+if [[ $YAML_ERRORS -eq 0 && $YAML_AVAILABLE -eq 1 ]]; then
   echo "✅ Sintaxis YAML válida en todos tus manifiestos."
-else
-  echo "❌ Se encontraron ${YAML_ERRORS} archivo(s) YAML con errores."
+elif [[ $YAML_ERRORS -gt 0 ]]; then
+  echo "❌ Se encontraron ${YAML_ERRORS} error(es) de validación YAML, Helm o estructura."
+fi
+
+# 3c. Validar Proyecto Final si existe la carpeta proyecto-final/
+if [[ -d "${USER_DIR}/proyecto-final" ]] && [[ -z "$FILTER_WEEK" || "$FILTER_WEEK" == "proyecto-final" ]]; then
+  echo ""
+  echo "🎓 Detectada entrega de Proyecto Final; ejecutando verificar-proyecto-final.sh..."
+  if ! "${REPO_ROOT}/proyecto-final/scripts/verificar-proyecto-final.sh" "$GH_USER" "${USER_DIR}/proyecto-final"; then
+    YAML_ERRORS=$((YAML_ERRORS + 1))
+  fi
 fi
 
 # 4. Evaluar retos con el validador oficial de scripts/generar-asistentes.js
@@ -152,7 +199,11 @@ EOF
 
 echo ""
 if [[ $YAML_ERRORS -eq 0 && $NODE_EXIT -eq 0 ]]; then
-  echo "🎉 ¡Todo listo! Ya puedes hacer commit y abrir tu Pull Request."
+  if [[ $CHECKS_SKIPPED -eq 0 ]]; then
+    echo "🎉 ¡Todo listo! Ya puedes hacer commit y abrir tu Pull Request."
+  else
+    echo "⚠️  Algunas comprobaciones se omitieron; revisa los avisos antes de abrir tu Pull Request."
+  fi
 else
   echo "💡 Revisa los puntos marcados con ❌ antes de abrir tu Pull Request."
   exit 1

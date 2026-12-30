@@ -1,0 +1,181 @@
+name: 🎓 Emitir certificados de participación
+
+on:
+  workflow_run:
+    workflows:
+      - "🏆 Gamificación - Evaluar Ejercicios y Actualizar Ranking Automáticamente"
+      - "🎓 Aprobar certificado"
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '25 12 * * *'
+
+permissions: {}
+concurrency:
+  group: write-main
+  cancel-in-progress: false
+
+env:
+  KCF_AUTORIZACION: kcf-autorizaciones-001
+  KCF_SHA256: fb011f16a801747ad5835e24729adc3d7eed31688b8919df978b843724715e91
+  KCF_RELEASE: kcf-certificados-${{ github.run_id }}
+
+jobs:
+  evaluar:
+    if: >-
+      github.repository == 'edwinbermudez91/Fundamentos-Kubernetes' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.conclusion == 'success' ||
+         github.event.workflow_run.name == '🎓 Aprobar certificado')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      base: ${{ steps.plan.outputs.base }}
+      cambios: ${{ steps.plan.outputs.cambios }}
+      solicitudes: ${{ steps.plan.outputs.solicitudes }}
+      avisos: ${{ steps.plan.outputs.avisos }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - name: Probar el evaluador y el generador PDF
+        run: |
+          bash scripts/ci/python/instalar.sh
+          helm version --short
+          python scripts/test_certificados.py
+          python scripts/test_aprobaciones.py
+          node --test scripts/test-avisos.js
+      - name: Verificar originales, evaluar los 32 retos y preparar cambios
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$KCF_AUTORIZACION" | jq -e '.immutable == true'
+          gh release download "$KCF_AUTORIZACION" -p autorizados.json -D "$RUNNER_TEMP"
+          echo "$KCF_SHA256  $RUNNER_TEMP/autorizados.json" | sha256sum -c -
+          export CERTIFICADOS_AUTORIZADOS
+          CERTIFICADOS_AUTORIZADOS=$(cat "$RUNNER_TEMP/autorizados.json")
+          python scripts/aprobaciones.py procesar
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          git add -- certificados/ ':(glob)aportes-comunidad/soluciones-retos/*/README.md'
+          if ! git diff --cached --quiet; then
+            git diff --cached --binary > "$RUNNER_TEMP/emision.patch"
+            echo "cambios=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.plan.outputs.cambios == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: emision
+          path: ${{ runner.temp }}/emision.patch
+          retention-days: 3
+          overwrite: true
+
+  solicitar:
+    needs: evaluar
+    if: needs.evaluar.outputs.solicitudes != '[]'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          SOLICITUDES: ${{ needs.evaluar.outputs.solicitudes }}
+        with:
+          script: |
+            for (const {usuario, tipo} of JSON.parse(process.env.SOLICITUDES)) {
+              if (!/^[a-z0-9-]{1,39}$/.test(usuario) || !['Certificado','Proyecto final','Almirante'].includes(tipo))
+                throw Error('Solicitud inválida');
+              await github.rest.actions.createWorkflowDispatch({
+                ...context.repo, workflow_id: 'aprobar-certificado.yml', ref: 'main', inputs: {usuario, tipo}
+              });
+            }
+
+  publicar:
+    needs: evaluar
+    if: needs.evaluar.outputs.cambios == 'true'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: emision
+          path: ${{ runner.temp }}/emision
+      - name: Restringir el parche a los archivos generados
+        id: aplicar
+        env:
+          BASE: ${{ needs.evaluar.outputs.base }}
+        run: |
+          if [[ "$(git rev-parse HEAD)" != "$BASE" ]]; then
+            git log -1 --format=%s | grep -Fx "chore(certificados): $KCF_RELEASE [skip ci]"
+            git apply --reverse --check "$RUNNER_TEMP/emision/emision.patch"
+            exit 0
+          fi
+          git apply --index "$RUNNER_TEMP/emision/emision.patch"
+          git diff --cached --name-only | python scripts/control_certificados.py parche
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore(certificados): $KCF_RELEASE [skip ci]"
+          echo "subir=true" >> "$GITHUB_OUTPUT"
+      - name: Obtener token temporal de publicación
+        id: bot_app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-administration: read
+      - name: Publicar el commit y recuperar fallos transitorios sin cambiar el ID
+        env:
+          GH_TOKEN: ${{ steps.bot_app.outputs.token }}
+          SUBIR: ${{ steps.aplicar.outputs.subir }}
+        run: |
+          : "${GH_TOKEN:?Falta el token temporal de la GitHub App}"
+          gh auth setup-git
+          if [[ "$SUBIR" == true ]]; then
+            git push origin HEAD:main
+          fi
+          for espera in 0 10 30; do
+            sleep "$espera"
+            if python scripts/publicar-certificados.py; then exit 0; fi
+          done
+          exit 1
+
+  avisar:
+    needs: [evaluar, publicar]
+    if: needs.evaluar.outputs.avisos != '[]'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.evaluar.outputs.base }}
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+        env:
+          AVISOS: ${{ needs.evaluar.outputs.avisos }}
+        with:
+          script: |
+            const avisar = require('./scripts/avisar-certificados.js');
+            for (const ficha of JSON.parse(process.env.AVISOS)) {
+              await avisar({github, context, core}, ficha);
+            }
