@@ -1,8 +1,8 @@
 {
   "participantes": 60,
   "conProgreso": 25,
-  "completaron": 8,
-  "retosResueltos": 444,
+  "completaron": 9,
+  "retosResueltos": 450,
   "proyectos": 1,
   "semanas": [
     {
@@ -38,7 +38,7 @@
     {
       "semana": "semana-06",
       "tema": "Helm",
-      "completaron": 8
+      "completaron": 9
     }
   ],
   "insignias": {
