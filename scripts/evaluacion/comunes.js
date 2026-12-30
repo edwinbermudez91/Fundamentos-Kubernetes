@@ -5,6 +5,7 @@
  */
 function stripComments(text) {
   return text
+    .replace(/\{\{-?\s*\/\*[\s\S]*?\*\/\s*-?\}\}/g, '')
     .split(/\r?\n/)
     .map(line => line.replace(/#.*$/, '').trim())
     .filter(Boolean)
@@ -18,7 +19,8 @@ function stripComments(text) {
  * `contentRe` permite reconocerlo también por el recurso oficial que declara.
  */
 function belongsToReto(f, id, contentRe, useRawContent = false) {
-  const first = f.relPath.replace(/\\/g, '/').split('/')[0];
+  const parts = f.relPath.replace(/\\/g, '/').split('/');
+  const first = /^2\.reto-roto$/i.test(parts[0]) && parts[1] ? parts[1] : parts[0];
   const token = new RegExp(`(^|[^0-9])0?${parseInt(id, 10)}([^0-9]|$)`);
   if (token.test(first)) return true;
   if (!contentRe) return false;
