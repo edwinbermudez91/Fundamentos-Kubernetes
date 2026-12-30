@@ -1,0 +1,16 @@
+# replicaCount: 1
+# image:
+#   repository: nginx
+#   tag: alpine
+# service:
+#   port: 80
+#   targetPort: 8080 #error: el targetPort del service no coincide con el puerto en el que escucha Nginx (80), debería ser 80
+
+
+replicaCount: 1
+image:
+  repository: nginx
+  tag: alpine
+service:
+  port: 80
+  targetPort: 80 #corrección: el targetPort del service debe coincidir con el puerto en el que escucha Nginx (80)
