@@ -45,6 +45,16 @@ jobs:
     needs: comprobar
     runs-on: ubuntu-24.04
     environment: certificados
-    permissions: {}
+    permissions:
+      actions: write
     steps:
-      - run: echo "El emisor verificará la aprobación y las entregas actuales."
+      - run: echo "Aprobación registrada. Disparando el emisor de certificados..."
+      - name: Disparar emisión de certificados
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              ...context.repo,
+              workflow_id: 'certificados.yml',
+              ref: 'main'
+            });
