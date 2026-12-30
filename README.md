@@ -203,21 +203,21 @@ Un solo punto de entrada para los **7 módulos progresivos**, los **32 retos rot
     </td>
     <td align="center" width="165">
       <b>🎖️ #8</b><br/>
+      <a href="./aportes-comunidad/soluciones-retos/karolrojas68/README.md" title="Portafolio de Karol Rojas (@karolrojas68)">
+        <img src="https://github.com/karolrojas68.png?size=120" width="64" height="64" style="border-radius: 50%;" alt="karolrojas68"/><br/>
+        <b>Karol Rojas</b>
+      </a><br/>
+      <sub>🧭 Timonel K8s • 💎 <b>340 XP</b></sub><br/>
+      <a href="./aportes-comunidad/soluciones-retos/karolrojas68/README.md"><sub><b>🎓 Ver Portafolio</b></sub></a>
+    </td>
+    <td align="center" width="165">
+      <b>🎖️ #9</b><br/>
       <a href="./aportes-comunidad/soluciones-retos/Cuburi/README.md" title="Portafolio de Yorman Agudelo (@Cuburi)">
         <img src="https://github.com/Cuburi.png?size=120" width="64" height="64" style="border-radius: 50%;" alt="Cuburi"/><br/>
         <b>Yorman Agudelo</b>
       </a><br/>
       <sub>🧭 Timonel K8s • 💎 <b>330 XP</b></sub><br/>
       <a href="./aportes-comunidad/soluciones-retos/Cuburi/README.md"><sub><b>🎓 Ver Portafolio</b></sub></a>
-    </td>
-    <td align="center" width="165">
-      <b>🎖️ #9</b><br/>
-      <a href="./aportes-comunidad/soluciones-retos/karolrojas68/README.md" title="Portafolio de Karol Rojas (@karolrojas68)">
-        <img src="https://github.com/karolrojas68.png?size=120" width="64" height="64" style="border-radius: 50%;" alt="karolrojas68"/><br/>
-        <b>Karol Rojas</b>
-      </a><br/>
-      <sub>🧭 Timonel K8s • 💎 <b>330 XP</b></sub><br/>
-      <a href="./aportes-comunidad/soluciones-retos/karolrojas68/README.md"><sub><b>🎓 Ver Portafolio</b></sub></a>
     </td>
     <td align="center" width="165">
       <b>🎖️ #10</b><br/>
