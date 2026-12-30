@@ -1,0 +1,10 @@
+# 💥 Reto 06: Cambia esta etiqueta rota por 'alpine' después de practicar el rollback
+# replicaCount: 2
+# image:
+#   repository: nginx
+#   tag: version-fantasma-999 #error: etiqueta inexistente, provocaba ImagePullBackOff
+
+replicaCount: 2
+image:
+  repository: nginx
+  tag: alpine #corregido: etiqueta valida de nginx
