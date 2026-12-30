@@ -185,6 +185,15 @@ Un solo punto de entrada para los **7 módulos progresivos**, los **32 retos rot
   <tr>
     <td align="center" width="165">
       <b>🎖️ #6</b><br/>
+      <a href="./aportes-comunidad/soluciones-retos/karolrojas68/README.md" title="Portafolio de Karol Rojas (@karolrojas68)">
+        <img src="https://github.com/karolrojas68.png?size=120" width="64" height="64" style="border-radius: 50%;" alt="karolrojas68"/><br/>
+        <b>Karol Rojas</b>
+      </a><br/>
+      <sub>⚓ Capitán K8s • 💎 <b>400 XP</b></sub><br/>
+      <a href="./aportes-comunidad/soluciones-retos/karolrojas68/README.md"><sub><b>🎓 Ver Portafolio</b></sub></a>
+    </td>
+    <td align="center" width="165">
+      <b>🎖️ #7</b><br/>
       <a href="./aportes-comunidad/soluciones-retos/juanjosegonzalezrosales/README.md" title="Portafolio de Juan José González Rosales (@juanjosegonzalezrosales)">
         <img src="https://github.com/juanjosegonzalezrosales.png?size=120" width="64" height="64" style="border-radius: 50%;" alt="juanjosegonzalezrosales"/><br/>
         <b>Juan José</b>
@@ -193,22 +202,13 @@ Un solo punto de entrada para los **7 módulos progresivos**, los **32 retos rot
       <a href="./aportes-comunidad/soluciones-retos/juanjosegonzalezrosales/README.md"><sub><b>🎓 Ver Portafolio</b></sub></a>
     </td>
     <td align="center" width="165">
-      <b>🎖️ #7</b><br/>
+      <b>🎖️ #8</b><br/>
       <a href="./aportes-comunidad/soluciones-retos/RAVILA28/README.md" title="Portafolio de Fernando Avila (@RAVILA28)">
         <img src="https://github.com/RAVILA28.png?size=120" width="64" height="64" style="border-radius: 50%;" alt="RAVILA28"/><br/>
         <b>Fernando Avila</b>
       </a><br/>
       <sub>⚓ Capitán K8s • 💎 <b>390 XP</b></sub><br/>
       <a href="./aportes-comunidad/soluciones-retos/RAVILA28/README.md"><sub><b>🎓 Ver Portafolio</b></sub></a>
-    </td>
-    <td align="center" width="165">
-      <b>🎖️ #8</b><br/>
-      <a href="./aportes-comunidad/soluciones-retos/karolrojas68/README.md" title="Portafolio de Karol Rojas (@karolrojas68)">
-        <img src="https://github.com/karolrojas68.png?size=120" width="64" height="64" style="border-radius: 50%;" alt="karolrojas68"/><br/>
-        <b>Karol Rojas</b>
-      </a><br/>
-      <sub>🧭 Timonel K8s • 💎 <b>340 XP</b></sub><br/>
-      <a href="./aportes-comunidad/soluciones-retos/karolrojas68/README.md"><sub><b>🎓 Ver Portafolio</b></sub></a>
     </td>
     <td align="center" width="165">
       <b>🎖️ #9</b><br/>
