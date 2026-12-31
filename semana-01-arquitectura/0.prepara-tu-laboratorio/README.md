@@ -6,6 +6,8 @@
 ![CNI](https://img.shields.io/badge/CNI-Cilium_%7C_Calico_%7C_kindnet-F97316?style=flat-square)
 ![Plataformas](https://img.shields.io/badge/SO-macOS_%7C_Linux_%7C_WSL2-10B981?style=flat-square)
 
+> **Versión vigente:** el curso se refiere a la serie **1.7**; la versión exacta publicada de KubeCafé Lab Manager es **1.7.1**. Puedes verla en el encabezado al ejecutar `bash setup-lab.sh --help` o abrir el menú interactivo.
+
 Para empezar, elige cómo preparar tu clúster local. Si ya tienes un laboratorio, puedes añadir productos sin recrearlo siempre que sean compatibles con su red.
 
 | Quiero… | Por dónde empezar |
